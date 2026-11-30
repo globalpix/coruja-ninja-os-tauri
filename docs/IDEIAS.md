@@ -55,16 +55,46 @@ foi auditado.
 **Decisao pendente:** se vira ferramenta do projeto ou se fica dentro do
 processo de revisao que ja roda aqui.
 
-## 6. Conselho (aguardando o video)
+## 6. Conselho — The Roast Room (registrada 2026-11-30)
 
-**Origem:** o Fabricio mencionou em 2026-11-30 que e "uma ideia de outro", do
-Karpathy, e que vai mandar o video para depois vermos o que pode ser feito.
-Sem o video, nao ha conteudo para especificar.
+**Origem:** video *I Made AI Stop Agreeing With Me* — Sebastian Hardy, 45 s
+(`youtube.com/shorts/Pzdmej_I_Vc`). Transcrito por whisper nesta maquina.
 
-**Nao confundir com a #5.** A equipe de caca procura falha. O conselho decide
-entre caminhos. Sao processos diferentes, mesmo que os dois usem varias vozes.
+**O problema que ele ataca, com fonte verificada:** estudo de Stanford publicado
+na *Science* (`10.1126/science.aec8352`, Myra Cheng) mediu 11 modelos: eles
+endossam a posicao do usuario **49% mais** que humanos, e endossaram conduta
+problematica ou ilegal em **47%** dos casos. Pior: os participantes preferiram os
+modelos bajuladores e **nao conseguiram distinguir** qual era qual. Nao e falha
+de prompt, e incentivo perverso.
 
-**O que ja existe nesta maquina antes de escrever codigo:** as skills `council`
-(quatro vozes para decisao ambigua), `council-multi-model` (adiciona uma critica
-externa) e `santa-method` (verificacao adversarial por dois independentes).
-Antes de construir, medir se alguma delas ja resolve.
+**O que o video propoe, em cinco mecanismos:**
+
+1. **Varias vozes que brigam.** A resposta ao vies nao e um prompt melhor, e
+   varias IAs em conflito.
+2. **Lente fixa e estreita por conselheiro.** Buffett olha so o dinheiro que pode
+   queimar. Bezos olha so se existe saida quando flopar. Cada voz enxerga uma
+   coisa, nao "analisa tudo".
+3. **Detector de concordancia.** Quando os conselheiros concordam, isso **dispara
+   alarme** — e dois deles sao virados para atacar o plano. Acordo e sintoma, nao
+   consenso.
+4. **Tres rodadas antes do voto.** Ninguem vota antes de brigar por tres rodadas.
+5. **Sentenca escrita.** A saida e um veredito redigido, nao uma conversa.
+
+**O que eu aproveitaria:** os mecanismos 2, 3, 4 e 5. Sao operacionais e testaveis.
+
+**O que eu recusaria:** os nomes famosos. "Conselheiro Buffett" e persona, nao
+metodo — o que funciona e a lente ("quanto isso queima?"), nao o nome. E sete e
+numero arbitrario; o numero de vozes deve sair da decisao, nao do teatro.
+
+**Decisao pendente:** o conselho roda sobre decisoes do projeto (abrir frente,
+cortar escopo, escolher caminho) ou tambem sobre a especificacao que eu escrevo?
+Sao usos diferentes e a resposta muda o desenho.
+
+> **Contraste com a #5.** Equipe de caca procura **falha**. Conselho decide
+> **caminho**. A #5 precisa de duas equipes porque uma tenta derrubar a outra; a
+> #6 precisa de vozes com lentes diferentes porque o inimigo e a concordancia.
+>
+> **E o EGM nao substitui nenhum dos dois.** O EGM tem duas vozes: uma escreve,
+> uma revisa. Duas vozes que concordam nao detectam nada. A #6 so funciona porque
+> o acordo vira gatilho de ataque.
+
