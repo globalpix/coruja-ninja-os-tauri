@@ -6,7 +6,7 @@ usando o **EGM à mão** (elefante escreve, peixinho dourado cego revisa).
 
 | # | Seção | Estado |
 |---|---|---|
-| 1 | Acionamento — tecla, ícone, wake word "e aí Major" | pendente |
+| 1 | Acionamento — tecla, ícone, wake word "e aí Major" | **revisada — aguardando aprovação** |
 | 2 | Abertura — frase curta, abre janela, VERIFICA, anuncia, pronta | pendente |
 | 3 | Conversa — fala, pausa, responde; barge-in | pendente |
 | 4 | Comando — o que pode pedir, o que confirma, o que é proibido | pendente |
