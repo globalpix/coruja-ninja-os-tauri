@@ -1,0 +1,25 @@
+# Especificação — ordem das seções
+
+Decisão do Fabricio (2026-11-30): a especificação começa pelo **fluxo**, vai até
+o **painel de controle**, e é feita **só com features** (sem implementação),
+usando o **EGM à mão** (elefante escreve, peixinho dourado cego revisa).
+
+| # | Seção | Estado |
+|---|---|---|
+| 1 | Acionamento — tecla, ícone, wake word "e aí Major" | pendente |
+| 2 | Abertura — frase curta, abre janela, VERIFICA, anuncia, pronta | pendente |
+| 3 | Conversa — fala, pausa, responde; barge-in | pendente |
+| 4 | Comando — o que pode pedir, o que confirma, o que é proibido | pendente |
+| 5 | Escrita no cérebro — pedida (direta) vs espontânea (00_Inbox) | pendente |
+| 6 | Execução visível — tarefa longa, voz rádio, progresso por áudio | pendente |
+| 7 | Falha — como reporta, o que nunca esconde | pendente |
+| 8 | Parada — parar tudo, parar selecionado, destino do trabalho | pendente |
+| 9 | Painel de controle — o que aparece, em que ordem, o que vem por áudio | pendente |
+
+## Método por seção
+
+1. Escrever `docs/spec/<n>-<nome>.md` com a seção
+2. Rodar um revisor **cego** (subagente sem contexto, só o texto da seção)
+3. Corrigir o que ele apontar
+4. Mandar áudio curto: decisão + o que o revisor achou + o que mudei
+5. Fabricio aprova ou corrige, e segue
