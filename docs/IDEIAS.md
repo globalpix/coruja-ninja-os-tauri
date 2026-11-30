@@ -90,6 +90,27 @@ numero arbitrario; o numero de vozes deve sair da decisao, nao do teatro.
 cortar escopo, escolher caminho) ou tambem sobre a especificacao que eu escrevo?
 Sao usos diferentes e a resposta muda o desenho.
 
+### O que o Fabricio viu de mais valioso: importar pessoas
+
+Decisao dele (2026-11-30, por voz): o que mais chama atencao no Roast Room nao e
+a briga, e o **importador de conselheiros**. Voce da o nome, ele busca tudo que a
+pessoa escreveu e falou, e monta a lente dela a partir disso.
+
+Ele mesmo apontou o uso: **gurus e coaches**. Importar quem ja pensou o assunto
+em vez de eu improvisar uma lente generica.
+
+Isso muda a minha ressalva anterior. Eu tinha dito que nome famoso e teatro. O
+que ele esta pedindo nao e o nome — e a **lente documentada**: opiniao real da
+pessoa, com fonte, em vez de persona inventada por mim. Continua valendo que a
+lente precisa de evidencia, senao vira o mesmo bajulador com outro chapéu.
+
+**Risco registrado:** lente montada a partir de texto raspado da internet pode
+carregar opiniao velha, descontextualizada ou sem honestidade sobre a propria
+fonte. Se a lente nao cita onde tirou a ideia, ela e ficcao.
+
+Depois. Registrado para quando o Fabricio voltar ao assunto.
+
+
 > **Contraste com a #5.** Equipe de caca procura **falha**. Conselho decide
 > **caminho**. A #5 precisa de duas equipes porque uma tenta derrubar a outra; a
 > #6 precisa de vozes com lentes diferentes porque o inimigo e a concordancia.
