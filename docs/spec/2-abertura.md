@@ -1,6 +1,7 @@
 # 2 — Abertura
 
-Status: escrita (aguardando revisão cega).
+Status: escrita e revisada (revisão adversarial, NÃO cega — ver Histórico).
+Aguardando aprovação do Fabricio.
 Escopo: só features. Nada aqui descreve como é feito, só o que se observa.
 
 ## 2.1 O que esta seção decide
@@ -29,10 +30,12 @@ ela diz **qual**. Nunca anuncia o conjunto como bom quando uma peça está ruim.
 - **2.3.4 Pronta com ressalva** — uma ou mais checagens **não obrigatórias**
   falharam. Ela funciona, e diz o que está faltando.
 - **2.3.5 Degradada** — uma checagem **obrigatória** falhou. Ela fala a frase de
-  degradada (2.7.3) e não obedece comando que dependa da peça quebrada.
+  degradada (2.7.3) e não obedece comando que dependa da peça quebrada (o que ela
+  responde nesse caso é regra da seção 4).
 - **2.3.6 Frase de abertura** — a fala única que o Fabricio ouve por padrão.
-- **2.3.7 Timeout de verificação** — o teto de tempo da 2.9. Se a checagem não
-  termina no teto, o resultado dela é **desconhecido**, nunca "ok".
+- **2.3.7 Resultado desconhecido** — quando uma checagem **não termina** no teto
+  da 2.9, ou termina em **erro** em vez de resposta, o resultado dela é
+  **desconhecido**. Desconhecido nunca é tratado como "ok".
 
 ## 2.4 Quando a abertura acontece
 
@@ -79,9 +82,9 @@ frase.
 
 | # | Peça | Classe | Se falhar |
 |---|---|---|---|
-| 2.6.1 | Cérebro (a pasta de notas do segundo cérebro: existe, é legível, tem o índice) | obrigatória | degradada |
+| 2.6.1 | Cérebro (a pasta de notas do segundo cérebro existe, é legível, e a nota de entrada `AGENTS.md` abre) | obrigatória | degradada |
 | 2.6.2 | Ouvido (microfone disponível — já aberto pela seção 1, aqui só confirma) | obrigatória | degradada |
-| 2.6.3 | Boca (voz principal alcançável; se não, voz de reserva — RF-2.9) | obrigatória | degradada |
+| 2.6.3 | Boca (voz principal alcançável) | obrigatória | se **nenhuma** voz responde: degradada. Se só a **de reserva** responde: ressalva anunciada antes do atestado (RF-2.9) |
 | 2.6.4 | Tecla de abrir ainda registrada no Windows (mesma checagem do RF-1.37) | não obrigatória | ressalva |
 | 2.6.5 | Modelo de linguagem alcançável (uma resposta curta de teste) | não obrigatória | ressalva |
 | 2.6.6 | Tarefas pendentes ou que falharam desde a última abertura | informativa | nunca muda a frase |
@@ -100,21 +103,24 @@ frase.
 ## 2.7 O que ela diz em cada resultado
 
 - **2.7.1 Prioridade de fala** — se houver mais de uma coisa a dizer, a ordem é:
-  degradada, ressalva, pendência (mas a pendência não é falada na abertura — 2.7.5),
-  frase padrão. Ela **não fala duas frases
-  completas** quando uma respeita a prioridade; no máximo a principal mais uma
-  linha curta de detalhe, e só se ele pedir ("o que faltou?").
-- **RF-2.16 Prioridade é regra, não sugestão** — as frases de 2.7.3 e 2.7.4
-  **substituem** a padrão, nunca convivem competindo com ela. Uma abertura, uma
-  frase principal.
+  degradada, ressalva, frase padrão. A pendência **não entra** nesta lista porque
+  não é falada na abertura (2.7.5). Ela **não fala duas frases completas**: uma
+  abertura, uma frase principal, e no máximo uma linha curta de detalhe se ele
+  pedir ("o que faltou?").
+- **RF-2.16 Uma frase principal por abertura** — as frases de 2.7.3 e 2.7.4
+  **substituem** a padrão; nunca convivem competindo com ela. A única exceção é a
+  ressalva, que por definição (2.7.4) é a padrão **mais** a ressalva juntas, e
+  ainda assim conta como uma fala só.
 - **2.7.2 Abertura curta** (RF-2.4) — uma palavra de estado, sem atestado
   completo: por exemplo "aqui". Nunca repete a frase padrão.
 - **2.7.3 Frase de degradada** — diz o que quebrou e o que ainda funciona, em uma
   frase: por exemplo "estou sem o cérebro, mas falo e escuto". Não finge
   normalidade e não abre com a frase padrão.
-- **2.7.4 Frase de ressalva** — pode usar a frase padrão **seguida** da
-  ressalva, porque o essencial está de pé: "todos os sistemas online, menos a
-  tecla de abrir". A ordem é esta, e não o contrário.
+- **2.7.4 Frase de ressalva** — é a padrão **seguida** da ressalva, porque o
+  essencial está de pé: "todos os sistemas online, menos a tecla de abrir". A
+  ordem é esta, e não o contrário — **desde que** a ressalva venha na mesma
+  respiração, sem pausa longa entre a afirmação e a negação. Ressalva que chega
+  depois de uma pausa não corrige nada: quem parou de ouvir já ouviu "online".
 - **2.7.5 Pendência** (2.6.6) — **não** é falada na abertura. Ela existe para a
   seção 3, quando ele perguntar "e aí, o que tem?". Falar pendência na abertura
   atrasa o atestado e enterra o recado.
@@ -176,6 +182,11 @@ frase.
 - **CA-2.15** Verificação lenta de propósito (cérebro em disco lento/remoto): a
   abertura **não** passa do teto; ela fala o que sabe e depois completa.
 - **CA-2.16** Tela coberta em todos os critérios acima: nada depende de ver.
+- **CA-2.17** Derrubar a voz principal **e** a de reserva e acionar: ouve a frase
+  de degradada, **nunca** a padrão — e não há silêncio total (regra dura 1 da
+  seção 1).
+- **CA-2.18** Acionar duas vezes em menos de 2 segundos: o atestado sai **uma**
+  vez; a segunda chamada produz abertura curta, não um segundo atestado completo.
 
 ## 2.11 Fora de escopo desta seção
 
@@ -207,5 +218,27 @@ frase.
 
 ## Histórico de revisão
 
-- 2026-11-30 — seção escrita. Pendente de revisão cega (etapa 2 do método) e de
-  aprovação por voz.
+- 2026-11-30 — seção escrita. Pendente de aprovação por voz.
+- 2026-11-30 — **revisão adversarial feita pela própria Major** (o revisor cego
+  externo não recebeu o texto; ver nota abaixo). Cinco correções:
+  1. **RF-2.16 x 2.7.4** — a regra dizia que as frases "substituem" a padrão, e a
+     ressalva por definição é a padrão **mais** a ressalva. Corrigido: exceção
+     explícita da ressalva.
+  2. **2.7.4** — a ressalva podia chegar depois de pausa longa, o que anula o
+     aviso. Passou a exigir mesma respiração.
+  3. **2.6.3 (boca)** — dizia "obrigatória, se falhar degrada", mas RF-2.9 manda
+     usar a voz de reserva e só avisar. Duas leituras. Separado: só a reserva =
+     ressalva; nenhuma voz = degradada.
+  4. **2.3.7** — só cobria estouro de tempo, não erro. Erro agora também é
+     desconhecido.
+  5. **2.6.1** — "tem o índice" era ambíguo. Virou "a nota de entrada AGENTS.md
+     abre".
+  Entraram CA-2.17 (nenhuma voz) e CA-2.18 (dois acionamentos seguidos).
+  2.7.1 perdeu a pendência da lista de prioridade, que a contradizia.
+
+**Nota de método, para não maquiar o resultado:** a etapa 2 do método pede
+revisor **cego** (subagente sem contexto). Nesta rodada o texto não chegou até
+ele, e a revisão foi feita por mim, que escrevi a seção — portanto **não é
+cega**. Vale como revisão adversarial, não como validação independente. Se ele
+quiser o rigor do método, a seção deve passar por um revisor externo antes da
+aprovação.
