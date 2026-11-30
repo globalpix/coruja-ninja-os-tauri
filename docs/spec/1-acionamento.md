@@ -191,6 +191,26 @@ aplicação já usa).
 dele (`Ctrl+Alt+Space`) estão **as duas ocupadas** nesta máquina. Não dá para
 especificar nenhuma das duas como padrão.
 
+**Esquema fechado com o Fabricio em 2026-11-30 (por voz):**
+
+| Papel | Combinação | Medido |
+|---|---|---|
+| Abrir | `Win+Alt+Space` | livre |
+| Socorro | `Win+Alt+J` | livre (mesma família do abrir — ver exceção abaixo) |
+| Segurar para falar | `F9` | livre |
+
+**Exceção registrada:** ele aceitou `Win+Alt+J` como socorro, e o socorro fica na
+mesma família do abrir. Isso **contradiz RF-1.21.1** e o aceite CA-1.21. A
+decisão dele prevalece, mas o conflito fica escrito aqui e a especificação passa
+a exigir que a **tecla de falar** (`F9`) e o **botão do microfone** também
+funcionem como socorro — são eles que garantem a saída se a família `Win+Alt`
+inteira for capturada. Se um teste de captura provar que `Win+Alt` cede, trocar
+o socorro para `Ctrl+Alt+J` (livre) restaura a regra sem custo.
+
+**Se as teclas falharem, o acionamento não morre.** Ordem de saída, do mais
+rápido ao mais lento: (1) tecla de socorro, (2) `F9`, (3) botão do microfone na
+janela, (4) abrir o Coruja pelo menu Iniciar ou pelo ícone da bandeja.
+
 **Atribuição (hipótese, não confirmada):** nesta máquina rodam Alienware Command
 Center, NVIDIA GeForce Overlay e o VoiceStudio — os três capturam atalhos. Qual
 dos três segura qual combinação ainda não foi medido. Isso não muda a conclusão:
@@ -217,8 +237,47 @@ ocupada, ele ouve o motivo e escolhe outra na hora — nunca descobre pelo silê
   continua sendo a tecla de socorro e o botão do microfone.
 
 
-## 1.7 Regras duras
+## 1.7.1 Iniciar junto com o Windows
 
+Decisão do Fabricio (2026-11-30): se as teclas derem problema, o caminho é
+**abrir o programa**, e ele pode entrar junto com o Windows. Vai para o MVP.
+
+- **RF-1.32** Iniciar com o Windows é **opção**, ligada por ele na configuração.
+  Nunca ligada sem ele saber.
+- **RF-1.33** Ligado, ela sobe **sem abrir janela** e **sem anunciar nada**. Sobe
+  em silêncio, na bandeja, ouvindo a tecla. Não fala "bom dia" nem "sistemas
+  online" na inicialização — isso é da seção 2 e só quando ele chama.
+- **RF-1.34** Ela sobe **depois** que a área de trabalho estiver pronta, e espera
+  o VoiceStudio estar no ar para dizer que está completa. Se o VoiceStudio ainda
+  não subiu, ela não se declara pronta em silêncio — fica com voz de reserva até
+  ele subir, e avisa na primeira vez que for chamada.
+- **RF-1.35** Existe um **modo de recuperação**: se ela falhar três vezes
+  seguidas ao subir, sobe a próxima vez com atalhos e voz em valores de fábrica e
+  diz isso em voz. Autoinício ruim nunca vira computador que não abre voz.
+- **RF-1.36** Ele pode **desligar o autoinício por voz** ("Major, não abre junto
+  com o Windows"), sem entrar em menu nenhum.
+
+## 1.7.2 O que fazer quando as teclas falharem
+
+O Fabricio disse: *"se der algum problema, a gente não usa as teclas, só o fato de
+abrir o programa"*. Então a escada é esta, e cada degrau é som e não tela.
+
+| # | Caminho | Quando usar |
+|---|---|---|
+| 1 | Tecla de abrir (`Win+Alt+Space`) | normal |
+| 2 | Tecla de socorro (`Win+Alt+J`) | a de abrir não responde |
+| 3 | `F9` segurar-para-falar | família `Win+Alt` inteira capturada |
+| 4 | Botão do microfone na janela | teclado com defeito ou capturado |
+| 5 | Abrir pelo Iniciar / ícone da bandeja | tudo acima falhou |
+
+- **RF-1.37** O Coruja **detecta** que a tecla de abrir parou de responder (ele
+  registra a tecla na abertura; se o registro sumir na verificação periódica,
+  sabe). Quando detecta, **fala uma vez**: "a tecla parou de funcionar, use F9 ou
+  o botão do microfone". Não fica repetindo.
+- **RF-1.38** Nenhum degrau desta escada depende de enxergar a tela, exceto o 5,
+  que é o último e por isso é o único que pode depender do ícone.
+
+## 1.8 Regras duras
 1. Nenhum acionamento termina em silêncio total.
 2. Nenhum áudio é guardado, transcrito ou enviado antes do som de confirmação.
 3. Nunca existe mais de uma janela nem mais de uma instância.
@@ -226,7 +285,7 @@ ocupada, ele ouve o motivo e escolhe outra na hora — nunca descobre pelo silê
 5. Abertura, Estado e Erro soam diferentes entre si. Se soarem parecidos, a regra
    1 vira mentira.
 
-## 1.8 Como se mede (para os critérios não serem opinião)
+## 1.9 Como se mede (para os critérios não serem opinião)
 
 - **Tempo** — t0 é o registro da tecla pelo Coruja; t1 é o primeiro som audível;
   t2 é a escuta ativa registrada. Medir **20 repetições**: todas as 20 com t1
@@ -235,7 +294,7 @@ ocupada, ele ouve o motivo e escolhe outra na hora — nunca descobre pelo silê
   embaralhada, 10 vezes, e diz qual ouviu. Acerto em **10 de 10**; abaixo disso o
   desenho do som volta para a mesa.
 
-## 1.9 Critérios de aceite
+## 1.10 Critérios de aceite
 - **CA-1.1** Com o Coruja **sem janela** e outro programa em primeiro plano, a
   tecla produz som em menos de 300 ms e escuta ativa em menos de 1 s.
 - **CA-1.2** Com o Coruja **encerrado**, o mesmo critério de CA-1.1.
@@ -277,8 +336,19 @@ ocupada, ele ouve o motivo e escolhe outra na hora — nunca descobre pelo silê
   das três começa com a mesma modificadora das outras duas.
 - **CA-1.22** Forçar a combinação de socorro para a mesma família da principal:
   o Coruja recusa e explica.
+- **CA-1.23** Ligar o autoinício, reiniciar o Windows: o Coruja sobe sem janela e
+  **sem falar nada**. Nenhum som na inicialização.
+- **CA-1.24** Com autoinício ligado e o VoiceStudio fechado, a primeira vez que
+  ele chama, ela avisa que está em voz de reserva e por quê.
+- **CA-1.25** Simular três falhas seguidas na inicialização: na quarta, ela sobe
+  com valores de fábrica e diz isso em voz.
+- **CA-1.26** Dizer "Major, não abre junto com o Windows": o autoinício desliga e
+  a próxima inicialização não a sobe.
+- **CA-1.27** Capturar a família `Win+Alt` inteira em outro programa: `F9` e o
+  botão do microfone continuam acionando.
+- **CA-1.28** Toda a escada 1.7.2, do degrau 1 ao 4, funciona com a tela coberta.
 
-## 1.10 Fora de escopo desta seção
+## 1.11 Fora de escopo desta seção
 
 - Palma ou qualquer acionamento por gesto.
 - Wake word no MVP (fica para a fase 2, com as regras 1.11 a 1.15).
@@ -287,20 +357,19 @@ ocupada, ele ouve o motivo e escolhe outra na hora — nunca descobre pelo silê
 - Ligar o Coruja junto com o Windows (decidir depois; não é requisito do
   acionamento).
 
-## 1.11 O que preciso decidir com o Fabricio
+## 1.12 O que preciso decidir com o Fabricio
 
 Medido na máquina dele, então sem "acho":
 
-1. **Abrir:** `Ctrl+Alt+M` e `Ctrl+Alt+Space` estão **ocupados**. Proposta:
-   `Win+Alt+Space` (medido livre). Aceita?
-2. **Segurar para falar:** `F9` (medido livre) — tecla única, sem modificadora,
-   é o que menos briga. Aceita?
-3. **Socorro:** `Win+Alt+J` (medido livre e em família diferente da principal).
-   Aceita?
-4. O ícone fica na bandeja do sistema (canto) ou flutuando sobre a tela?
-5. O retorno de abertura é só bipe, ou ele quer a voz dizendo "oi"?
+Fechado por voz em 2026-11-30: abrir `Win+Alt+Space`, socorro `Win+Alt+J`,
+segurar-para-falar `F9`. **Falta só:**
 
-## 1.12 Uma decisão que tomei nesta revisão e ele pode derrubar
+1. O ícone fica na bandeja do sistema (canto) ou flutuando sobre a tela?
+2. O retorno de abertura é só bipe, ou ele quer a voz dizendo "oi"?
+3. Iniciar com o Windows fica **ligado** ou **desligado** de fábrica? (a opção
+   existe nos dois casos; muda só qual é o padrão)
+
+## 1.13 Uma decisão que tomei nesta revisão e ele pode derrubar
 
 **Tecla durante a fala corta e abre escuta** (RF-1.6). Escolhi isso porque tecla
 é intenção explícita, e quem não enxerga a tela não tem como "esperar a resposta
@@ -324,3 +393,8 @@ escuta, muda em uma linha.
   `Win+Alt+J`, `Win+Alt+V`, `Ctrl+Alt+J`, `F9` e `F8` livres. A especificação
   deixa de fixar combinação e passa a exigir famílias diferentes para os três
   papéis (RF-1.21.1) e anúncio do esquema na primeira abertura (RF-1.22.1).
+- 2026-11-30 — decisão por voz: aceito o esquema `Win+Alt+Space` / `Win+Alt+J` /
+  `F9`, com a **exceção registrada** de que socorro e abrir ficam na mesma família.
+  Entra o **autoinício com o Windows** (RF-1.32 a 1.36) e a **escada de saída quando
+  as teclas falham** (RF-1.37 e 1.38, tabela 1.7.2). CA-1.23 a CA-1.28 novos.
+  Seções renumeradas a partir de 1.9.
