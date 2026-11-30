@@ -1,0 +1,211 @@
+# 2 — Abertura
+
+Status: escrita (aguardando revisão cega).
+Escopo: só features. Nada aqui descreve como é feito, só o que se observa.
+
+## 2.1 O que esta seção decide
+
+O que acontece **entre o acionamento da seção 1 e a primeira fala sua**. A seção
+1 termina com o Coruja ouvindo. Esta começa exatamente ali e responde quatro
+perguntas: ela fala o quê, quando, depois de verificar o quê, e em quanto tempo.
+
+## 2.2 O princípio que manda em tudo
+
+**Ela nunca diz que está pronta antes de saber que está.** "Sistemas online" é
+uma afirmação, e afirmação falsa em voz é pior que silêncio — quem não vê a tela
+não tem como desconfiar dela. A frase de abertura é um **atestado**, não um
+cumprimento.
+
+Daí a regra: a abertura é curta, é **medida**, e quando uma peça está quebrada
+ela diz **qual**. Nunca anuncia o conjunto como bom quando uma peça está ruim.
+
+## 2.3 Definições (para não haver duas leituras)
+
+- **2.3.1 Abertura** — o intervalo entre a escuta ativa (1.3.3) e o fim da
+  primeira fala do Coruja.
+- **2.3.2 Verificação** — o conjunto de checagens de 2.6, feitas dentro da
+  abertura, antes de qualquer palavra.
+- **2.3.3 Pronta** — todas as checagens obrigatórias passaram.
+- **2.3.4 Pronta com ressalva** — uma ou mais checagens **não obrigatórias**
+  falharam. Ela funciona, e diz o que está faltando.
+- **2.3.5 Degradada** — uma checagem **obrigatória** falhou. Ela fala a frase de
+  degradada (2.7.3) e não obedece comando que dependa da peça quebrada.
+- **2.3.6 Frase de abertura** — a fala única que o Fabricio ouve por padrão.
+- **2.3.7 Timeout de verificação** — o teto de tempo da 2.9. Se a checagem não
+  termina no teto, o resultado dela é **desconhecido**, nunca "ok".
+
+## 2.4 Quando a abertura acontece
+
+- **RF-2.1** A abertura acontece **a cada acionamento vindo do estado sem janela
+  ou encerrado** (seção 1, tabela 1.5). É a primeira coisa que ela faz depois do
+  som de abertura.
+- **RF-2.2** A abertura **não** acontece quando o acionamento veio do estado
+  **ouvindo** ou **falando** — ali a seção 1 já define o que acontece e repetir o
+  atestado seria ruído.
+- **RF-2.3** A abertura **não** acontece na inicialização automática com o
+  Windows. Ela sobe em silêncio (RF-1.33). Quem chama é o Fabricio, é ele que
+  recebe o atestado.
+- **RF-2.4** Com a janela **já aberta e ociosa**, acionar de novo faz a abertura
+  **curta** (2.7.2), não a completa. O atestado completo é para quando ele
+  acabou de chegar.
+- **RF-2.5** A abertura **espera a verificação terminar** antes da primeira
+  palavra. Ela não fala "um instante" e depois o resultado: fala uma vez, já com
+  o resultado na mão. Exceção única: se estourar o teto da 2.9, ela fala o que
+  sabe e depois completa.
+
+## 2.5 A frase de abertura
+
+- **RF-2.6** Existe **uma frase padrão**, trocável por ele na configuração. A de
+  fábrica é: **"Senhor, todos os sistemas online."** Uma frase, uma vez.
+- **RF-2.7** A frase **não** repete o que já foi dito, não cumprimenta por
+  horário, e não faz pergunta. Ela informa estado e para — quem quiser conversa
+  abre conversa (seção 3).
+- **RF-2.8** A frase padrão **só é usada** quando a verificação passou inteira
+  (2.3.3). Nos outros dois resultados existem frases próprias (2.7.3 e 2.7.4), e
+  elas **não podem** ser confundidas com a padrão pelo ouvido (mesmo critério da
+  1.8.5: se soarem parecidas, a regra vira mentira).
+- **RF-2.9** A frase é dita em **voz principal** (a mesma das respostas). Voz de
+  reserva só se a principal não estiver disponível, e nesse caso ela **diz que é
+  reserva** antes de qualquer atestado (mesma regra do CA-1.24).
+- **RF-2.10** Trocar a frase é opção de configuração, aceita por voz ou por
+  texto, e vale a partir da abertura seguinte. Trocar não exige reiniciar (mesmo
+  espírito do CA-1.10).
+
+## 2.6 O que ela verifica (e o que cada resultado significa)
+
+Três classes: **obrigatória**, **não obrigatória**, **informativa**. Obrigatória
+quebrada degrada; não obrigatória quebrada ressalva; informativa nunca muda a
+frase.
+
+| # | Peça | Classe | Se falhar |
+|---|---|---|---|
+| 2.6.1 | Cérebro (a pasta de notas do segundo cérebro: existe, é legível, tem o índice) | obrigatória | degradada |
+| 2.6.2 | Ouvido (microfone disponível — já aberto pela seção 1, aqui só confirma) | obrigatória | degradada |
+| 2.6.3 | Boca (voz principal alcançável; se não, voz de reserva — RF-2.9) | obrigatória | degradada |
+| 2.6.4 | Tecla de abrir ainda registrada no Windows (mesma checagem do RF-1.37) | não obrigatória | ressalva |
+| 2.6.5 | Modelo de linguagem alcançável (uma resposta curta de teste) | não obrigatória | ressalva |
+| 2.6.6 | Tarefas pendentes ou que falharam desde a última abertura | informativa | nunca muda a frase |
+
+- **RF-2.11** A ordem da tabela é só de leitura. A verificação pode ser feita em
+  paralelo, desde que a fala respeite a prioridade de 2.7.1.
+- **RF-2.12** A verificação **não** escreve nada no cérebro, não altera nota, não
+  marca tarefa como vista. É leitura pura.
+- **RF-2.13** A checagem 2.6.5 tem custo. Se ela estourar o teto da 2.9 ou o
+  orçamento de abertura, o resultado é **desconhecido**, e desconhecido em peça
+  não obrigatória **conta como ressalva** (ela diz "não confirmei o modelo"), não
+  como ok.
+- **RF-2.14** Nenhuma checagem exige que o Fabricio faça algo, clique, ou espere
+  com a tela ligada.
+
+## 2.7 O que ela diz em cada resultado
+
+- **2.7.1 Prioridade de fala** — se houver mais de uma coisa a dizer, a ordem é:
+  degradada, ressalva, pendência (mas a pendência não é falada na abertura — 2.7.5),
+  frase padrão. Ela **não fala duas frases
+  completas** quando uma respeita a prioridade; no máximo a principal mais uma
+  linha curta de detalhe, e só se ele pedir ("o que faltou?").
+- **RF-2.16 Prioridade é regra, não sugestão** — as frases de 2.7.3 e 2.7.4
+  **substituem** a padrão, nunca convivem competindo com ela. Uma abertura, uma
+  frase principal.
+- **2.7.2 Abertura curta** (RF-2.4) — uma palavra de estado, sem atestado
+  completo: por exemplo "aqui". Nunca repete a frase padrão.
+- **2.7.3 Frase de degradada** — diz o que quebrou e o que ainda funciona, em uma
+  frase: por exemplo "estou sem o cérebro, mas falo e escuto". Não finge
+  normalidade e não abre com a frase padrão.
+- **2.7.4 Frase de ressalva** — pode usar a frase padrão **seguida** da
+  ressalva, porque o essencial está de pé: "todos os sistemas online, menos a
+  tecla de abrir". A ordem é esta, e não o contrário.
+- **2.7.5 Pendência** (2.6.6) — **não** é falada na abertura. Ela existe para a
+  seção 3, quando ele perguntar "e aí, o que tem?". Falar pendência na abertura
+  atrasa o atestado e enterra o recado.
+- **RF-2.15** Nenhuma dessas frases usa tom de humor ou deboche. O registro seco
+  do `persona-tom.md` é para quando ele fala besteira, não para informar estado.
+
+## 2.8 O que ela não faz na abertura
+
+- **RF-2.17** Não pergunta nada. Se precisar de decisão dele, espera ele falar.
+- **RF-2.18** Não lista tudo que verificou. Fala o resultado, não o relatório.
+- **RF-2.19** Não inicia tarefa, não abre arquivo, não sincroniza nada. A
+  abertura é atestado, não trabalho.
+- **RF-2.20** Não pede confirmação para continuar. Terminada a fala, ela já está
+  em escuta e obedece ao próximo comando sem passo intermediário.
+
+## 2.9 Como se mede (para os critérios não serem opinião)
+
+- **Tempo de abertura** — t0 é a escuta ativa (fim da seção 1); t1 é o **início
+  audível da primeira palavra**. Medir **20 repetições**: todas as 20 com t1
+  abaixo de **1,5 s**, e a mediana abaixo de **800 ms**. Esse é o orçamento de
+  abertura; é ele que a RF-2.13 usa.
+- **Teto de verificação** — nenhuma checagem isolada pode passar de **600 ms**.
+  Estourou, o resultado é desconhecido (2.3.7).
+- **Verdade do atestado** — teste de mentira deliberada: desligar uma peça
+  obrigatória e ouvir. Ela **nunca** pode dizer a frase padrão. **10 em 10** com
+  a tela coberta; uma única frase padrão com peça quebrada reprova o desenho.
+
+## 2.10 Critérios de aceite
+
+- **CA-2.1** Com tudo no lugar, acionar a partir de **encerrado**: som de
+  abertura (seção 1), depois a frase padrão, com o início audível dentro de
+  1,5 s.
+- **CA-2.2** O mesmo a partir de **sem janela**, mesmo critério.
+- **CA-2.3** Acionar com a janela aberta e ociosa: ouve a abertura curta, **não**
+  a frase padrão.
+- **CA-2.4** Acionar enquanto ela **fala**: ouve o corte da seção 1, **nenhum**
+  atestado.
+- **CA-2.5** Acionar com ela **executando**: ouve a frase de ocupação da seção 1,
+  sem atestado por cima.
+- **CA-2.6** Iniciar o Windows com autoinício ligado: **nenhum som**, nenhum
+  atestado; o atestado só quando ele chama.
+- **CA-2.7** Desligar a pasta do cérebro (renomear) e acionar: ouve a frase de
+  degradada, **nunca** a frase padrão.
+- **CA-2.8** Desligar o microfone no Windows e acionar: ouve a frase de
+  degradada dizendo o ouvido, não a padrão.
+- **CA-2.9** Fechar o VoiceStudio e acionar: ouve, **antes** de qualquer
+  atestado, que a voz é de reserva e por quê.
+- **CA-2.10** Capturar a tecla de abrir em outro programa e acionar pelo socorro
+  (seção 1): ouve a ressalva sobre a tecla, porque o essencial está de pé.
+- **CA-2.11** Tirar a rede e acionar: o modelo não responde ao teste; ela diz que
+  não confirmou o modelo e **não** trava a abertura até o teto.
+- **CA-2.12** Com uma tarefa que falhou desde a última abertura, acionar: a
+  abertura **não** fala da tarefa; perguntar "o que tem?" em seguida faz ela
+  dizer.
+- **CA-2.13** Falar por cima dela durante a abertura: ela para e escuta (regra
+  da seção 3), sem repetir o atestado ao terminar a fala dele.
+- **CA-2.14** Trocar a frase padrão na configuração e acionar de novo: ouve a
+  nova frase, sem reiniciar o Coruja.
+- **CA-2.15** Verificação lenta de propósito (cérebro em disco lento/remoto): a
+  abertura **não** passa do teto; ela fala o que sabe e depois completa.
+- **CA-2.16** Tela coberta em todos os critérios acima: nada depende de ver.
+
+## 2.11 Fora de escopo desta seção
+
+- O que ela faz quando ele fala por cima (barge-in): seção 3.
+- Quais comandos ela aceita e quais confirma: seção 4.
+- Escrita no cérebro: seção 5.
+- Como tarefa longa reporta progresso: seção 6.
+- O que aparece no painel: seção 9.
+
+## 2.12 O que preciso decidir com o Fabricio
+
+1. **A frase padrão** fica "Senhor, todos os sistemas online" ou ele quer outra?
+2. **Abertura curta** (janela já aberta) pode ser só "aqui", ou ele prefere o
+   atestado a cada vez? (custa repetição e atrasa comando)
+3. **Ressalva**: ele prefere ouvir a ressalva **antes** da frase ("menos a tecla
+   de abrir, o resto online") ou **depois** ("todos online, menos a tecla de
+   abrir")? A 2.7.4 escolheu depois; é uma linha para mudar.
+4. **Pendência** (2.7.5): fica fora da abertura, na seção 3, ou ele quer um
+   "tem três pendências" no fim da abertura?
+
+## 2.13 Duas decisões que tomei e ele pode derrubar
+
+- **Verificar antes de falar** (RF-2.5), em vez de falar "um instante" e depois
+  corrigir. Escolhi o atestado único porque frase corrigida ensina a desconfiar
+  dela — e desconfiança de voz é caro para quem depende do ouvido.
+- **Pendência fora da abertura** (2.7.5). Escolhi porque a abertura tem um teto
+  de 1,5 s e a pendência não é atestado; ela é conteúdo, e conteúdo tem lugar
+  na conversa. Se ele quiser na abertura, muda em uma linha.
+
+## Histórico de revisão
+
+- 2026-11-30 — seção escrita. Pendente de revisão cega (etapa 2 do método) e de
+  aprovação por voz.
