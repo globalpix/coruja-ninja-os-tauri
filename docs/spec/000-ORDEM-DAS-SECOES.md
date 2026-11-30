@@ -7,7 +7,7 @@ usando o **EGM à mão** (elefante escreve, peixinho dourado cego revisa).
 | # | Seção | Estado |
 |---|---|---|
 | 1 | Acionamento — tecla, ícone, wake word "e aí Major" | revisada — **aprovada por voz em 2026-11-30** (seção 2 liberada) |
-| 2 | Abertura — frase curta, abre janela, VERIFICA, anuncia, pronta | **escrita — aguardando revisão cega** |
+| 2 | Abertura — frase curta, abre janela, VERIFICA, anuncia, pronta | **revisada (adversarial) — aguardando aprovação por voz** |
 | 3 | Conversa — fala, pausa, responde; barge-in | pendente |
 | 4 | Comando — o que pode pedir, o que confirma, o que é proibido | pendente |
 | 5 | Escrita no cérebro — pedida (direta) vs espontânea (00_Inbox) | pendente |
