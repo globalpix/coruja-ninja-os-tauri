@@ -60,6 +60,17 @@ ela diz **qual**. Nunca anuncia o conjunto como bom quando uma peça está ruim.
 
 - **RF-2.6** Existe **uma frase padrão**, trocável por ele na configuração. A de
   fábrica é: **"Senhor, todos os sistemas online."** Uma frase, uma vez.
+- **RF-2.6.1 (a regra do Fabricio, por voz em 2026-11-30)** A frase só pode ser
+  dita quando for **verdadeira**. Isso significa duas coisas, e as duas valem:
+  (a) "todos os sistemas" quer dizer **o conjunto que ela verifica e que o
+  Fabricio pode usar naquele momento** — não é uma lista fixa inventada na
+  fábrica; (b) se qualquer coisa verificada estiver fora, ela **não** diz
+  "todos". Preferir uma frase menor e verdadeira a uma frase maior e falsa é a
+  regra, não a exceção.
+- **RF-2.6.2** Se uma peça nova entrar no conjunto verificado depois desta
+  seção, ela passa a valer automaticamente: a frase deixa de ser dita enquanto
+  essa peça estiver fora. Nenhuma peça verificada fica de fora por esquecimento
+  do texto.
 - **RF-2.7** A frase **não** repete o que já foi dito, não cumprimenta por
   horário, e não faz pergunta. Ela informa estado e para — quem quiser conversa
   abre conversa (seção 3).
@@ -97,6 +108,13 @@ frase.
   orçamento de abertura, o resultado é **desconhecido**, e desconhecido em peça
   não obrigatória **conta como ressalva** (ela diz "não confirmei o modelo"), não
   como ok.
+- **RF-2.13.1 Bloqueio na abertura é impedimento, não ressalva.** Se a checagem
+  2.6.5 encontrar um bloqueio conhecido — sem crédito, cota estourada, chave
+  inválida, conta suspensa — ela **não** diz "todos online" nem "menos o
+  modelo". Ela diz a frase de degradada e o motivo em uma palavra ("sem cota",
+  "sem crédito"). Diferente de rede fora, que é transitória: rede fora é
+  ressalva, porque volta sozinha; bloqueio não volta sozinho e fingir que é
+  ressalva esconde um problema que só ele pode resolver.
 - **RF-2.14** Nenhuma checagem exige que o Fabricio faça algo, clique, ou espere
   com a tela ligada.
 
@@ -187,6 +205,13 @@ frase.
   seção 1).
 - **CA-2.18** Acionar duas vezes em menos de 2 segundos: o atestado sai **uma**
   vez; a segunda chamada produz abertura curta, não um segundo atestado completo.
+- **CA-2.19** Com a cota do Google estourada (hoje, neste Honcho) e acionar: ouve
+  a frase de degradada com o motivo ("sem cota"), **nunca** "todos online".
+- **CA-2.20** Desligar de propósito uma peça **não obrigatória** (a tecla) e
+  acionar: ouve a frase com "menos a tecla", sem a palavra "todos" sozinha e
+  sem pausa entre a afirmação e a negação.
+- **CA-2.21** Adicionar uma peça nova ao conjunto de verificação (simulada como
+  fora do ar): a frase padrão **para de sair** sem precisar editar a seção.
 
 ## 2.11 Fora de escopo desta seção
 
@@ -198,12 +223,14 @@ frase.
 
 ## 2.12 O que preciso decidir com o Fabricio
 
-1. **A frase padrão** fica "Senhor, todos os sistemas online" ou ele quer outra?
+1. ~~**A frase padrão**~~ — **fechado por voz em 2026-11-30**: fica "Senhor,
+   todos os sistemas online", **desde que seja verdadeira** (RF-2.6.1). Se não
+   for, ela não é dita.
 2. **Abertura curta** (janela já aberta) pode ser só "aqui", ou ele prefere o
    atestado a cada vez? (custa repetição e atrasa comando)
 3. **Ressalva**: ele prefere ouvir a ressalva **antes** da frase ("menos a tecla
    de abrir, o resto online") ou **depois** ("todos online, menos a tecla de
-   abrir")? A 2.7.4 escolheu depois; é uma linha para mudar.
+   abrir")? A 2.7.4 escolheu depois, na mesma respiração; é uma linha para mudar.
 4. **Pendência** (2.7.5): fica fora da abertura, na seção 3, ou ele quer um
    "tem três pendências" no fim da abertura?
 
@@ -242,3 +269,13 @@ ele, e a revisão foi feita por mim, que escrevi a seção — portanto **não �
 cega**. Vale como revisão adversarial, não como validação independente. Se ele
 quiser o rigor do método, a seção deve passar por um revisor externo antes da
 aprovação.
+- 2026-11-30 — **regra do Fabricio, por voz:** "quando tiver tudo online mesmo,
+  tem que ser verdadeiro". Entrou RF-2.6.1 (a frase é verdadeira ou não é dita;
+  "todos os sistemas" = o conjunto verificado e utilizável naquele momento) e
+  RF-2.6.2 (peça nova passa a valer sem editar o texto). Entrou RF-2.13.1:
+  **bloqueio** — cota estourada, sem crédito, chave inválida — é degradada, não
+  ressalva; rede fora continua ressalva, porque volta sozinha. CA-2.19, CA-2.20
+  e CA-2.21 cobrem os três. Pergunta 1 de 2.12 fechada.
+  Este parágrafo é sobre o caso real de hoje: o Honcho está com a cota do Google
+  estourada desde 29/11. Com esta regra, a abertura diria "sem cota", não
+  "todos online".
