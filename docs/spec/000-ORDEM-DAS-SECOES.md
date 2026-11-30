@@ -16,8 +16,13 @@ usando o **EGM à mão** (elefante escreve, peixinho dourado cego revisa).
 | 8 | Parada — parar tudo, parar selecionado, destino do trabalho | pendente |
 | 9 | Painel de controle — o que aparece, em que ordem, o que vem por áudio | pendente |
 
-## Método por seção
+## Transversal (não é seção)
 
+| Documento | O que decide |
+|---|---|
+| `docs/persona-tom.md` | Registro **seco** para quando o Fabricio fala besteira (7 mecanismos tirados de um vídeo). Vale em todas as seções. |
+
+## Método por seção
 1. Escrever `docs/spec/<n>-<nome>.md` com a seção
 2. Rodar um revisor **cego** (subagente sem contexto, só o texto da seção)
 3. Corrigir o que ele apontar
