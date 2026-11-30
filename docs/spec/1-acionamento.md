@@ -112,6 +112,67 @@ que não funcionou. O retorno muda conforme o caso (1.3.4), mas nunca é silênc
 - **RF-1.20** Se ele abrir o Coruja pelo menu do Windows enquanto já existe uma
   instância, a segunda tentativa foca a existente. Nunca nasce uma segunda
   instância, nem órfã.
+- **RF-1.21** Existe uma **tecla de socorro**: abre escuta mesmo quando o atalho
+  principal está em conflito, bloqueado ou foi esquecido. Uma tecla só, também
+  trocável.
+- **RF-1.22** Antes de o Coruja entrar no ar, ele **testa** o atalho e as teclas
+  de socorro contra os programas que já capturam teclas no Windows. Se alguma
+  estiver ocupada, **diz isso em voz na primeira abertura** e propõe outra. Nunca
+  entrega um atalho que não funciona.
+
+### D. Microfone clicável na janela (novo, entra no MVP)
+
+Duas manias de uso, e as duas valem: **segurar** e **tocar**. O mesmo botão faz
+as duas, porque o sistema distingue um toque curto de uma pressão longa.
+
+- **RF-1.23** **Segurar** o botão do microfone abre escuta imediatamente, com o
+  som de abertura. **Soltar** encerra a fala e manda o que foi dito.
+- **RF-1.24** **Tocar e soltar** abre escuta **travada**: ela continua ouvindo
+  até a fala terminar sozinha ou até um segundo toque no mesmo botão.
+- **RF-1.25** O segundo toque **encerra a fala e manda o dito** — nunca descarta.
+  Existe comando separado de descartar (seção 8).
+- **RF-1.26** O limiar entre toque e pressão longa é **300 ms**. Abaixo disso é
+  toque; acima, é segurar. O limiar é ajustável por ele, porque quem tem tremor
+  ou dificuldade motora segura por mais tempo sem querer.
+- **RF-1.27** O botão é grande, com borda grossa, e o estado (parado, ouvindo,
+  travado) muda de **forma**, não só de cor. É para ser visto com a lupa, não
+  para o dedo acertar por tentativa.
+- **RF-1.28** O botão **não** depende do microfone ter sido aberto pela tecla. Ele
+  é entrada independente, com as mesmas regras de som.
+
+### E. Teclas do modo "segurar para falar" (acessibilidade sem mouse)
+
+- **RF-1.29** Uma tecla única, **segurar para falar**: segurar abre escuta,
+  soltar manda. Funciona igual ao botão segurado, sem mouse.
+- **RF-1.30** Ela **não** é a mesma do atalho principal. Uma abre e trava; a outra
+  só fala enquanto está apertada. Os nomes ficam distintos na configuração e a
+  diferença é dita em voz na primeira vez.
+- **RF-1.31** A escolhida não pode ser uma combinação que o Windows reserve para
+  o próprio sistema. Se for, o Coruja recusa, diz por quê e sugere outra.
+
+## 1.6.1 Combinações proibidas (reservadas pelo Windows)
+
+Estas nunca são aceitas silenciosamente: `Ctrl+Alt+Del` (o sistema não entrega a
+nenhum programa), `Alt+Tab`, `Alt+F4`, `Ctrl+Esc`, `Win+L`, `Ctrl+Shift+Esc`, e
+as combinações `Ctrl+Alt` com as **setas** (reservadas pelo driver de vídeo em
+muitas máquinas Windows). Se ele escolher uma destas, o Coruja explica e pede
+outra.
+
+## 1.6.2 Riscos de "pânico" do Windows conhecidos
+
+- **Tecla que sumiu.** Outro programa captura a combinação depois que o Coruja já
+  a registrou. Ele não recebe aviso: simplesmente para de responder. Por isso
+  RF-1.22: o teste acontece antes de entrar no ar, e de novo a cada abertura.
+- **Driver de vídeo.** Em máquinas Windows com driver Intel, `Ctrl+Alt` mais
+  setas pode ficar preso ao driver, e liberar no painel nem sempre funciona.
+  Evitar essa família, não brigar com ela.
+- **Modo elevado.** Quando outro programa roda como administrador, ele pode
+  "engolir" a tecla antes do Coruja. Se o Coruja estiver no nível normal, a tecla
+  pode falhar em janelas elevadas. Isso é limitação do Windows e o Coruja deve
+  dizer quando acontece, não fingir que funcionou.
+- **Jogos e tela cheia.** Alguns programas em tela cheia capturam tudo. A saída
+  continua sendo a tecla de socorro e o botão do microfone.
+
 
 ## 1.7 Regras duras
 
@@ -132,7 +193,6 @@ que não funcionou. O retorno muda conforme o caso (1.3.4), mas nunca é silênc
   desenho do som volta para a mesa.
 
 ## 1.9 Critérios de aceite
-
 - **CA-1.1** Com o Coruja **sem janela** e outro programa em primeiro plano, a
   tecla produz som em menos de 300 ms e escuta ativa em menos de 1 s.
 - **CA-1.2** Com o Coruja **encerrado**, o mesmo critério de CA-1.1.
@@ -154,6 +214,20 @@ que não funcionou. O retorno muda conforme o caso (1.3.4), mas nunca é silênc
 - **CA-1.11** Com outro programa ocupando `Ctrl+Alt+M`, o Coruja avisa em voz e
   aceita uma combinação nova escolhida por ele.
 - **CA-1.12** Os três retornos sonoros passam no teste de 10 acertos em 10.
+- **CA-1.13** Segurar o botão do microfone e soltar depois de 2 segundos: a
+  escuta abre no apertar com som, e o dito é enviado no soltar.
+- **CA-1.14** Tocar e soltar rápido (abaixo de 300 ms): a escuta fica travada e
+  continua depois de a mão sair. Um segundo toque encerra e **envia** o dito.
+- **CA-1.15** Segurar 10 segundos sem falar e soltar: ela não envia vazio e diz
+  que não ouviu nada.
+- **CA-1.16** Com o atalho principal ocupado por outro programa, a **tecla de
+  socorro** abre escuta no primeiro toque.
+- **CA-1.17** Escolher `Ctrl+Alt+Del` ou `Win+L` na configuração: o Coruja
+  recusa, explica por quê em voz e mantém a combinação anterior funcionando.
+- **CA-1.18** Na primeira abertura em uma máquina onde o atalho principal já
+  está ocupado, ela avisa em voz antes de ele tentar usar.
+- **CA-1.19** Segurar a tecla de falar, falar uma frase e soltar: a frase é
+  enviada no soltar, sem precisar de segunda tecla.
 
 ## 1.10 Fora de escopo desta seção
 
@@ -166,10 +240,13 @@ que não funcionou. O retorno muda conforme o caso (1.3.4), mas nunca é silênc
 
 ## 1.11 O que preciso decidir com o Fabricio
 
-1. `Ctrl+Alt+M` serve, ou ele prefere outra combinação? (testar conflito com o
-   que ele já usa hoje)
-2. O ícone fica na bandeja do sistema (canto) ou flutuando sobre a tela?
-3. O retorno de abertura é só bipe, ou ele quer a voz dizendo "oi"?
+1. `Ctrl+Alt+M` serve para abrir, ou ele prefere outra combinação? (já verificado
+   nesta máquina: o processo do driver Intel que costuma prender `Ctrl+Alt` com
+   setas **não está rodando**, mas isso pode mudar com atualização de driver)
+2. Qual tecla para **segurar e falar**? Candidatas: `Ctrl+Alt+Space` (polegar
+   esquerdo), `F9`, ou uma tecla lateral com software do teclado.
+3. O ícone fica na bandeja do sistema (canto) ou flutuando sobre a tela?
+4. O retorno de abertura é só bipe, ou ele quer a voz dizendo "oi"?
 
 ## 1.12 Uma decisão que tomei nesta revisão e ele pode derrubar
 
@@ -185,3 +262,8 @@ escuta, muda em uma linha.
   silêncio na tabela, saída do atalho bloqueado sem mouse, instância única,
   áudio antes da confirmação no modo wake word, janela travada, e três perguntas
   que reabriam decisão já tomada (removidas).
+- 2026-11-30 — decisão do Fabricio por voz: entra **microfone clicável** (segurar
+  e tocar) e **tecla segurar-para-falar** (RF-1.23 a RF-1.31, CA-1.13 a CA-1.19).
+  Entram também tecla de socorro, teste de conflito antes de entrar no ar, lista
+  de combinações reservadas pelo Windows e os riscos conhecidos de captura de
+  tecla (1.6.1 e 1.6.2).
