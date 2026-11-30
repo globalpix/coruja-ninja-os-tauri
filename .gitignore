@@ -1,0 +1,19 @@
+# segredos — nunca versionar
+.env
+.env.*
+*.key
+*.token
+secrets/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# runtime
+*.log
+logs/
+data/
+*.db
+*.sqlite
