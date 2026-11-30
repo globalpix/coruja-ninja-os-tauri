@@ -114,11 +114,19 @@ que não funcionou. O retorno muda conforme o caso (1.3.4), mas nunca é silênc
   instância, nem órfã.
 - **RF-1.21** Existe uma **tecla de socorro**: abre escuta mesmo quando o atalho
   principal está em conflito, bloqueado ou foi esquecido. Uma tecla só, também
-  trocável.
-- **RF-1.22** Antes de o Coruja entrar no ar, ele **testa** o atalho e as teclas
-  de socorro contra os programas que já capturam teclas no Windows. Se alguma
-  estiver ocupada, **diz isso em voz na primeira abertura** e propõe outra. Nunca
+  trocável. **Nunca** usa a mesma família do principal — se a principal for
+  `Ctrl+Alt+...`, a de socorro não é `Ctrl+Alt+...`.
+- **RF-1.21.1** Os dois papéis nunca usam a mesma modificadora inicial. A de
+  abrir, a de socorro e a de segurar-para-falar ficam em **famílias diferentes**
+  (por exemplo: uma com `Win`, uma só com tecla de função, uma com `Ctrl+Alt`),
+  para que a queda de uma não derrube a outra.
+- **RF-1.22** Antes de o Coruja entrar no ar, ele **testa** as três combinações
+  contra os programas que já capturam teclas no Windows. Se alguma estiver
+  ocupada, **diz isso em voz na primeira abertura** e propõe outra. Nunca
   entrega um atalho que não funciona.
+- **RF-1.22.1** A **primeira abertura** fala o esquema inteiro em voz, uma vez,
+  em ordem: "abrir é X, socorro é Y, segurar para falar é Z". Depois disso não
+  repete, só quando o esquema mudar.
 
 ### D. Microfone clicável na janela (novo, entra no MVP)
 
@@ -158,7 +166,42 @@ as combinações `Ctrl+Alt` com as **setas** (reservadas pelo driver de vídeo e
 muitas máquinas Windows). Se ele escolher uma destas, o Coruja explica e pede
 outra.
 
-## 1.6.2 Riscos de "pânico" do Windows conhecidos
+## 1.6.2 Teste real nesta máquina (verificado em 2026-11-30)
+
+Não é suposição: cada combinação abaixo foi **registrada de fato** no Windows do
+Fabricio e depois liberada. "Ocupada" é medida, não teoria (erro 1409 = outra
+aplicação já usa).
+
+| Combinação | Estado medido |
+|---|---|
+| `Ctrl+Alt+M` | **OCUPADA** |
+| `Ctrl+Alt+Space` | **OCUPADA** |
+| `Win+Alt+M` | OCUPADA |
+| `Win+Shift+Space` | OCUPADA |
+| `Win+Shift+C` | OCUPADA |
+| `Ctrl+Win+Space` | OCUPADA |
+| `Win+Alt+Space` | **LIVRE** |
+| `Win+Alt+J` | **LIVRE** |
+| `Win+Alt+V` | **LIVRE** |
+| `Ctrl+Alt+J` | LIVRE |
+| `F9` | LIVRE |
+| `F8` | LIVRE |
+
+**Consequência dura:** a combinação sugerida antes (`Ctrl+Alt+M`) e a preferida
+dele (`Ctrl+Alt+Space`) estão **as duas ocupadas** nesta máquina. Não dá para
+especificar nenhuma das duas como padrão.
+
+**Atribuição (hipótese, não confirmada):** nesta máquina rodam Alienware Command
+Center, NVIDIA GeForce Overlay e o VoiceStudio — os três capturam atalhos. Qual
+dos três segura qual combinação ainda não foi medido. Isso não muda a conclusão:
+ocupado é ocupado.
+
+**Regra que sai disto:** a especificação **não fixa** combinação padrão. Ela fixa
+que (a) o padrão proposto é medido em cada máquina com o mesmo teste acima, (b) a
+escolha final é dita em voz na primeira abertura, e (c) se a escolhida estiver
+ocupada, ele ouve o motivo e escolhe outra na hora — nunca descobre pelo silêncio.
+
+## 1.6.3 Riscos de "pânico" do Windows conhecidos
 
 - **Tecla que sumiu.** Outro programa captura a combinação depois que o Coruja já
   a registrou. Ele não recebe aviso: simplesmente para de responder. Por isso
@@ -228,6 +271,12 @@ outra.
   está ocupado, ela avisa em voz antes de ele tentar usar.
 - **CA-1.19** Segurar a tecla de falar, falar uma frase e soltar: a frase é
   enviada no soltar, sem precisar de segunda tecla.
+- **CA-1.20** Na primeira abertura, ela fala os três — abrir, socorro, segurar
+  para falar — na ordem, e não repete na segunda abertura.
+- **CA-1.21** As três combinações em uso pertencem a famílias diferentes: nenhuma
+  das três começa com a mesma modificadora das outras duas.
+- **CA-1.22** Forçar a combinação de socorro para a mesma família da principal:
+  o Coruja recusa e explica.
 
 ## 1.10 Fora de escopo desta seção
 
@@ -240,13 +289,16 @@ outra.
 
 ## 1.11 O que preciso decidir com o Fabricio
 
-1. `Ctrl+Alt+M` serve para abrir, ou ele prefere outra combinação? (já verificado
-   nesta máquina: o processo do driver Intel que costuma prender `Ctrl+Alt` com
-   setas **não está rodando**, mas isso pode mudar com atualização de driver)
-2. Qual tecla para **segurar e falar**? Candidatas: `Ctrl+Alt+Space` (polegar
-   esquerdo), `F9`, ou uma tecla lateral com software do teclado.
-3. O ícone fica na bandeja do sistema (canto) ou flutuando sobre a tela?
-4. O retorno de abertura é só bipe, ou ele quer a voz dizendo "oi"?
+Medido na máquina dele, então sem "acho":
+
+1. **Abrir:** `Ctrl+Alt+M` e `Ctrl+Alt+Space` estão **ocupados**. Proposta:
+   `Win+Alt+Space` (medido livre). Aceita?
+2. **Segurar para falar:** `F9` (medido livre) — tecla única, sem modificadora,
+   é o que menos briga. Aceita?
+3. **Socorro:** `Win+Alt+J` (medido livre e em família diferente da principal).
+   Aceita?
+4. O ícone fica na bandeja do sistema (canto) ou flutuando sobre a tela?
+5. O retorno de abertura é só bipe, ou ele quer a voz dizendo "oi"?
 
 ## 1.12 Uma decisão que tomei nesta revisão e ele pode derrubar
 
@@ -266,4 +318,9 @@ escuta, muda em uma linha.
   e tocar) e **tecla segurar-para-falar** (RF-1.23 a RF-1.31, CA-1.13 a CA-1.19).
   Entram também tecla de socorro, teste de conflito antes de entrar no ar, lista
   de combinações reservadas pelo Windows e os riscos conhecidos de captura de
-  tecla (1.6.1 e 1.6.2).
+  tecla (1.6.1 e 1.6.3).
+- 2026-11-30 — **teste real de registro de atalho** no Windows do Fabricio
+  (1.6.2). Resultado: `Ctrl+Alt+M` e `Ctrl+Alt+Space` **ocupados**; `Win+Alt+Space`,
+  `Win+Alt+J`, `Win+Alt+V`, `Ctrl+Alt+J`, `F9` e `F8` livres. A especificação
+  deixa de fixar combinação e passa a exigir famílias diferentes para os três
+  papéis (RF-1.21.1) e anúncio do esquema na primeira abertura (RF-1.22.1).
