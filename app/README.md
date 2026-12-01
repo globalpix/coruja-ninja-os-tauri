@@ -16,18 +16,22 @@ npm run start      # http://127.0.0.1:3900
 - **Serviços**: Honcho (contêineres Docker), gbrain (systemd, porta 3131) e cofre
   (pendências de git no Obsidian). Cada um com estado `funcionando`, `atenção` ou
   `quebrado` — sempre escrito, nunca só cor.
-- **Tarefas**: os cards do Kanban (`coruja-interface`), no máximo 12.
-- **Parar tudo**: em dois passos, com Escape para cancelar. É protótipo de tela:
-  não encerra processo nenhum, e a própria página diz isso.
+- **Tarefas**: os cards do Kanban (`coruja-interface`), no máximo 12, com ação por
+  tarefa: **Parar** (encerra o agente e trava o card) ou **Retomar** (devolve o card
+  para a fila).
+- **Parar tudo**: em dois passos, com Escape para cancelar. A prévia lista as tarefas
+  que seriam paradas; o segundo clique encerra os agentes de verdade
+  (`hermes kanban reclaim` = SIGTERM, depois SIGKILL) e trava as tarefas para não
+  voltarem. Gateway, painel e serviços continuam no ar.
 
 ## Acessibilidade (tudo medido pelo `autoteste.py`)
 
 | Critério | Meta | Medido |
 |---|---|---|
-| Contraste de texto | AAA (7:1 normal, 4.5:1 grande) | 38 textos, 0 abaixo |
+| Contraste de texto | AAA (7:1 normal, 4.5:1 grande) | 53 textos, 0 abaixo |
 | Alvo de clique | 44×44 px mínimo | 0 alvos pequenos |
 | Foco visível | contorno ≥ 3 px | regra presente em `button:focus` |
-| Região viva para leitor de trama | ≥ 1 | 2 |
+| Região viva para leitor de trama | ≥ 1 | 3 |
 | Idioma | `pt-BR` | ok |
 | Zoom | não bloqueado | `user-scalable=yes` |
 
@@ -54,6 +58,17 @@ Ele usa o Chromium que o Hermes já tem instalado, via CDP. Não baixa nada.
 
 ## Limitações conhecidas
 
-- O botão **Parar tudo** não para nada de verdade — é tela, não integração.
-- A lista de tarefas é somente leitura; não há ação por tarefa ainda.
+- **Parar** interrompe o agente imediatamente: o trabalho em andamento naquela tarefa
+  é perdido (não há checkpoint).
+- Parar tudo só alcança tarefas do quadro do painel; o gateway e os serviços ficam no ar.
 - O painel escuta só em `127.0.0.1`: não é exposto na rede.
+
+## Teste do "parar" de verdade
+
+```bash
+python3 app/test/parar.test.py
+```
+
+Isola um quadro temporário, registra um processo `sleep` como worker de uma tarefa e
+confere que o painel o encerra e trava o card — depois que **Retomar** devolve o card
+para a fila. Nenhuma tarefa real é tocada.

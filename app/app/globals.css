@@ -222,9 +222,76 @@ button:focus,
   border: 0;
 }
 
+/* ---- Barra lateral de navegação (activity bar) ---- */
+.estrutura {
+  display: grid;
+  /* minmax(0,1fr) impede o conteúdo largo (tabela, texto) de estourar a coluna. */
+  grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
+  gap: var(--md);
+  align-items: start;
+}
+
+.barra-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: sticky;
+  top: var(--md);
+  border-right: 2px solid var(--border);
+  padding-right: var(--sm);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sm);
+  min-height: var(--alvo);
+  min-width: var(--alvo);
+  padding: 0 var(--sm);
+  border-left: 4px solid transparent;
+  border-radius: 0 8px 8px 0;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.nav-item:hover { background: var(--surface-2); }
+
+/* Estado ativo: barra grossa + negrito + aria-current. Nunca só a cor. */
+.nav-item[aria-current] {
+  background: var(--surface-2);
+  border-left-color: var(--primary);
+  font-weight: 700;
+}
+
+.nav-icone { width: 28px; height: 28px; flex: none; }
+
+/* Tela estreita (ou zoom alto): a barra vira faixa em cima, ainda com 48px. */
+@media (max-width: 900px) {
+  .estrutura { grid-template-columns: minmax(0, 1fr); }
+  .barra-lateral {
+    flex-direction: row;
+    position: static;
+    border-right: 0;
+    border-bottom: 2px solid var(--border);
+    padding: 0 0 var(--sm);
+    overflow-x: auto;
+  }
+  .nav-item {
+    border-left: 0;
+    border-bottom: 4px solid transparent;
+    border-radius: 8px 8px 0 0;
+    white-space: nowrap;
+  }
+  .nav-item[aria-current] {
+    border-left-color: transparent;
+    border-bottom-color: var(--primary);
+  }
+}
+
 /* Windows Alto Contraste: nada de cor decorativa, só o essencial. */
 @media (forced-colors: active) {
-  .cartao, .aviso, .botao, .barra-lateral, .nav-item { border: 2px solid CanvasText; }
+  .cartao, .aviso, .botao { border: 2px solid CanvasText; }
+  .nav-item[aria-current] { border-left-color: Highlight; }
   a:focus, button:focus, [tabindex]:focus { outline: 3px solid Highlight; }
 }
 

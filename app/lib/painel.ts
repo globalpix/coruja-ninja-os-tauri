@@ -1,8 +1,14 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
 
 const exec = promisify(execFile);
+
+// O serviço do systemd não traz ~/.local/bin no PATH, e o CLI do Kanban mora lá.
+const HERMES =
+  [`${homedir()}/.local/bin/hermes`, "/usr/local/bin/hermes"].find(existsSync) ?? "hermes";
 
 export type Estado = "ok" | "aviso" | "erro";
 
@@ -115,7 +121,7 @@ async function checaCofre(): Promise<Servico> {
 
 export async function leTarefas(limite = 12): Promise<Tarefa[]> {
   try {
-    const saida = await roda("hermes", [
+    const saida = await roda(HERMES, [
       "kanban",
       "--board",
       BOARD,
@@ -149,7 +155,7 @@ export async function executaAcao(
 
   for (const t of alvo) {
     const kanban = (sub: string, extra: string[], timeout: number) =>
-      roda("hermes", ["kanban", "--board", BOARD, sub, t.id, ...extra], timeout);
+      roda(HERMES, ["kanban", "--board", BOARD, sub, t.id, ...extra], timeout);
     try {
       if (acao === "retomar") {
         await kanban("unblock", ["--reason", "retomada pelo painel"], 15000);

@@ -156,6 +156,21 @@ def main():
             )
             return r.get("result", {}).get("result", {}).get("value")
 
+        def tabula():
+            """Aperta Tab de verdade no Chromium: é o que o teclado faz."""
+            for tipo in ("rawKeyDown", "keyUp"):
+                cdp(
+                    alvo["webSocketDebuggerUrl"],
+                    "Input.dispatchKeyEvent",
+                    {
+                        "type": tipo,
+                        "key": "Tab",
+                        "code": "Tab",
+                        "windowsVirtualKeyCode": 9,
+                        "nativeVirtualKeyCode": 9,
+                    },
+                )
+
         print("\n== Conteúdo carregado ==")
         titulo = avalia("document.querySelector('h1')?.textContent")
         ok("título principal presente", bool(titulo), str(titulo))
@@ -312,6 +327,113 @@ def main():
             )
         else:
             ok("barra lateral de navegação presente", False, str(lateral))
+
+        print("\n== Barra lateral: itens, contraste do rótulo e seção atual ==")
+        barra = avalia(
+            """
+            (() => {
+              const px = (s) => {
+                const i = s.indexOf('(');
+                if (i < 0) return null;
+                return s.slice(i + 1, s.indexOf(')', i)).split(',').slice(0, 3).map(Number);
+              };
+              const lum = (c) => {
+                const [r,g,b] = c.map(v => {
+                  v /= 255;
+                  return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4);
+                });
+                return 0.2126*r + 0.7152*g + 0.0722*b;
+              };
+              const bgDe = (el) => {
+                let n = el;
+                while (n) {
+                  const c = getComputedStyle(n).backgroundColor;
+                  const p = px(c);
+                  if (p && !c.includes('rgba(0, 0, 0, 0)')) return p;
+                  n = n.parentElement;
+                }
+                return [0,0,0];
+              };
+              const itens = [...document.querySelectorAll('.barra-lateral .nav-item')].map(a => {
+                const rotulo = a.querySelector('span');
+                const cs = rotulo ? getComputedStyle(rotulo) : null;
+                const cor = cs ? px(cs.color) : null;
+                const bg = bgDe(a);
+                let razao = 0;
+                if (cor) {
+                  const l1 = lum(cor), l2 = lum(bg);
+                  razao = (Math.max(l1,l2) + 0.05) / (Math.min(l1,l2) + 0.05);
+                }
+                return {
+                  rotulo: (a.textContent || '').trim(),
+                  href: a.getAttribute('href'),
+                  contraste: Math.round(razao * 10) / 10,
+                  atual: a.getAttribute('aria-current')
+                };
+              });
+              return itens;
+            })()
+            """
+        )
+        ESPERADOS = ["Início", "Conversa", "Tarefas", "Sistema"]
+        rotulos = [i["rotulo"] for i in barra or []]
+        ok(
+            "barra tem os 4 itens da especificação",
+            rotulos == ESPERADOS,
+            ", ".join(rotulos) or "nenhum",
+        )
+        for item in barra or []:
+            ok(
+                f"contraste do rótulo {item['rotulo']} (AAA 7:1)",
+                item["contraste"] >= 7.0,
+                f"{item['contraste']}:1",
+            )
+
+        print("\n== Foco ao tabular na barra ==")
+        # Recarrega antes de tabular: o navegador guarda de onde o Tab parou, e a
+        # checagem anterior deixou o foco na barra. Carga limpa = primeiro Tab
+        # começa no topo da página, como para quem chega agora.
+        cdp(alvo["webSocketDebuggerUrl"], "Page.navigate", {"url": URL})
+        time.sleep(3)
+        focados = []
+        for _ in range(5):  # 1 = pular para o conteúdo; 2 a 5 = os itens da barra
+            tabula()
+            focados.append(
+                avalia(
+                    """
+                    (() => {
+                      const a = document.activeElement;
+                      if (!a) return null;
+                      const cs = getComputedStyle(a);
+                      return {
+                        txt: (a.textContent || '').trim().slice(0, 30),
+                        classe: String(a.className || ''),
+                        outline: cs.outlineWidth,
+                        sombra: cs.boxShadow
+                      };
+                    })()
+                    """
+                )
+            )
+        focados = [f for f in focados if f]
+        ok(
+            "Tab começa no pular para o conteúdo",
+            bool(focados) and "pular" in focados[0]["classe"],
+            focados[0]["txt"] if focados else "sem foco",
+        )
+        nomes_tab = [f["txt"] for f in focados[1:]]
+        ok(
+            "Tab percorre a barra na ordem escrita",
+            nomes_tab == ESPERADOS,
+            ", ".join(nomes_tab) or "nenhum",
+        )
+        for f in focados[1:]:
+            largura = float((f["outline"] or "0px").replace("px", "") or 0)
+            ok(
+                f"foco visível ao tabular em {f['txt']}",
+                largura >= 3 or f["sombra"] not in ("none", "", None),
+                f"outline={f['outline']}, box-shadow={f['sombra']}",
+            )
 
         print("\n== Contraste real dos textos ==")
         resultados = avalia(
@@ -505,6 +627,33 @@ def main():
             and isinstance(corpo.get("alvos"), list),
             f"{len(corpo.get('alvos', []))} tarefas na prévia",
         )
+
+        print("\n== aria-current acompanha a seção ==")
+
+        def atual_marcada():
+            return avalia(
+                """
+                (() => {
+                  const marcados = [...document.querySelectorAll('.barra-lateral [aria-current]')];
+                  return {
+                    qtd: marcados.length,
+                    rotulo: marcados[0] ? (marcados[0].textContent || '').trim() : null,
+                    valor: marcados[0] ? marcados[0].getAttribute('aria-current') : null
+                  };
+                })()
+                """
+            )
+
+        no_topo = atual_marcada() or {}
+        ok("só uma seção marcada como atual", no_topo.get("qtd") == 1, f"{no_topo.get('qtd')} marcadas")
+        ok("no topo, a atual é Início", no_topo.get("rotulo") == "Início", str(no_topo.get("rotulo")))
+        ok("aria-current usa o valor location", no_topo.get("valor") == "location", str(no_topo.get("valor")))
+
+        cdp(alvo["webSocketDebuggerUrl"], "Page.navigate", {"url": URL.rstrip("/") + "/#tarefas"})
+        time.sleep(3)
+        em_tarefas = atual_marcada() or {}
+        ok("em #tarefas, a atual é Tarefas", em_tarefas.get("rotulo") == "Tarefas", str(em_tarefas.get("rotulo")))
+        ok("depois de navegar, continua só uma marcada", em_tarefas.get("qtd") == 1, f"{em_tarefas.get('qtd')} marcadas")
 
         print(f"\n{CHECAGENS - len(FALHAS)}/{CHECAGENS} checagens passaram")
         return 0 if not FALHAS else 1

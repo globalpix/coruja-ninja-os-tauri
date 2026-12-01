@@ -45,8 +45,10 @@ def ok(nome, condicao, detalhe=""):
 
 def ambiente_limpo():
     env = {**os.environ}
-    # Dentro de uma sessão de agente o CLI do Kanban recusa mutações.
-    env.pop("HERMES_DELEGATED_CHILD_CONTEXT", None)
+    # Dentro de uma sessão de agente o CLI do Kanban recusa mutações, e a
+    # variável de banco prende o CLI ao quadro do worker, não ao do teste.
+    for chave in ("HERMES_DELEGATED_CHILD_CONTEXT", "HERMES_KANBAN_DB", "HERMES_KANBAN_BOARD"):
+        env.pop(chave, None)
     return env
 
 
@@ -100,9 +102,9 @@ def status_no_banco(task_id):
 
 
 def espera_painel():
-    for _ in range(60):
+    for _ in range(40):
         try:
-            with urllib.request.urlopen(BASE + "/api/painel", timeout=3) as r:
+            with urllib.request.urlopen(BASE + "/api/painel", timeout=25) as r:
                 if r.status == 200:
                     return True
         except Exception:

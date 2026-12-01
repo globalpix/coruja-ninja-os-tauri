@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import type { Painel } from "@/lib/painel";
 
 const ROTULOS: Record<string, string> = {
@@ -24,7 +24,13 @@ function horaLocal(iso: string): string {
   });
 }
 
-export default function MissionControl({ inicial }: { inicial: Painel }) {
+export default function MissionControl({
+  inicial,
+  children,
+}: {
+  inicial: Painel;
+  children?: ReactNode;
+}) {
   const [painel, setPainel] = useState<Painel>(inicial);
   const [atualizando, setAtualizando] = useState(false);
   const [aguardandoParada, setAguardandoParada] = useState(false);
@@ -141,99 +147,81 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
 
   return (
     <>
-      <div className="barra-topo">
-        <h1 style={{ margin: 0 }}>Coruja — Mission Control</h1>
-        <span
-          className="selo"
-          data-estado={temErro ? "erro" : painel.resumo.aviso > 0 ? "aviso" : "ok"}
-        >
-          {temErro
-            ? `${painel.resumo.erro} quebrado${painel.resumo.erro > 1 ? "s" : ""}`
-            : painel.resumo.aviso > 0
-              ? "atenção"
-              : "tudo no ar"}
-        </span>
-      </div>
-
-      <div className="aviso" role="status" aria-live="polite">
-        {temErro
-          ? "Tem serviço quebrado. Resolva antes de continuar."
-          : "Sistema no ar. Pode trabalhar."}
-      </div>
-
-      <div style={{ display: "flex", gap: "var(--sm)", flexWrap: "wrap", marginBottom: "var(--md)" }}>
-        <button
-          ref={botaoParar}
-          type="button"
-          className="botao botao-perigo"
-          onClick={paraTudo}
-          disabled={ocupado}
-          aria-busy={ocupado}
-          data-aguardando={aguardandoParada ? "sim" : "nao"}
-          aria-describedby="explica-parada"
-        >
-          {aguardandoParada ? "Confirmar (Escape cancela)" : "Parar tudo"}
-        </button>
-        <button
-          type="button"
-          className="botao"
-          onClick={recarregar}
-          disabled={atualizando || ocupado}
-          aria-busy={atualizando}
-        >
-          {atualizando ? "Atualizando…" : "Atualizar painel"}
-        </button>
-      </div>
-      <p id="explica-parada" className="muted">
-        Parar encerra o agente de cada tarefa (SIGTERM e, se preciso, SIGKILL) e trava a
-        tarefa para não ser reenviada. O gateway, este painel e os serviços continuam no ar.
-      </p>
-
-      {previa && aguardandoParada && (
-        <section className="cartao" data-estado="aviso" aria-labelledby="titulo-previa">
-          <h3 id="titulo-previa">Seriam paradas ({previa.alvos.length})</h3>
-          {previa.alvos.length === 0 ? (
-            <p className="muted" style={{ margin: 0 }}>Nada no momento.</p>
-          ) : (
-            <ul className="tarefas">
-              {previa.alvos.map((a) => (
-                <li key={`${a.tipo}-${a.nome}`}>
-                  <span className="status">{a.tipo}</span>
-                  <span>{a.nome}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {previa.avisos.map((a) => (
-            <p key={a} className="muted" style={{ margin: "var(--xs) 0 0" }}>
-              {a}
-            </p>
-          ))}
-        </section>
-      )}
-
       <main id="conteudo" tabIndex={-1}>
-        <h2 id="servicos" tabIndex={-1}>Serviços</h2>
-        <div className="grade">
-          {painel.servicos.map((s) => (
-            <section
-              key={s.id}
-              className="cartao"
-              data-estado={s.estado}
-              aria-labelledby={`servico-${s.id}`}
-            >
-              <h3 id={`servico-${s.id}`}>{s.nome}</h3>
-              <p style={{ margin: 0 }}>
-                <span className="selo" data-estado={s.estado}>
-                  {ROTULOS[s.estado]}
-                </span>
-              </p>
-              <p className="muted" style={{ margin: "var(--xs) 0 0" }}>
-                {s.detalhe}
-              </p>
-            </section>
-          ))}
+        <div className="barra-topo">
+          <h1 id="inicio" tabIndex={-1} style={{ margin: 0 }}>
+            Coruja — Mission Control
+          </h1>
+          <span
+            className="selo"
+            data-estado={temErro ? "erro" : painel.resumo.aviso > 0 ? "aviso" : "ok"}
+          >
+            {temErro
+              ? `${painel.resumo.erro} quebrado${painel.resumo.erro > 1 ? "s" : ""}`
+              : painel.resumo.aviso > 0
+                ? "atenção"
+                : "tudo no ar"}
+          </span>
         </div>
+
+        <div className="aviso" role="status" aria-live="polite">
+          {temErro
+            ? "Tem serviço quebrado. Resolva antes de continuar."
+            : "Sistema no ar. Pode trabalhar."}
+        </div>
+
+        <div style={{ display: "flex", gap: "var(--sm)", flexWrap: "wrap", marginBottom: "var(--md)" }}>
+          <button
+            ref={botaoParar}
+            type="button"
+            className="botao botao-perigo"
+            onClick={paraTudo}
+            disabled={ocupado}
+            aria-busy={ocupado}
+            data-aguardando={aguardandoParada ? "sim" : "nao"}
+            aria-describedby="explica-parada"
+          >
+            {aguardandoParada ? "Confirmar (Escape cancela)" : "Parar tudo"}
+          </button>
+          <button
+            type="button"
+            className="botao"
+            onClick={recarregar}
+            disabled={atualizando || ocupado}
+            aria-busy={atualizando}
+          >
+            {atualizando ? "Atualizando…" : "Atualizar painel"}
+          </button>
+        </div>
+        <p id="explica-parada" className="muted">
+          Parar encerra o agente de cada tarefa (SIGTERM e, se preciso, SIGKILL) e trava a
+          tarefa para não ser reenviada. O gateway, este painel e os serviços continuam no ar.
+        </p>
+
+        {previa && aguardandoParada && (
+          <section className="cartao" data-estado="aviso" aria-labelledby="titulo-previa">
+            <h3 id="titulo-previa">Seriam paradas ({previa.alvos.length})</h3>
+            {previa.alvos.length === 0 ? (
+              <p className="muted" style={{ margin: 0 }}>Nada no momento.</p>
+            ) : (
+              <ul className="tarefas">
+                {previa.alvos.map((a) => (
+                  <li key={`${a.tipo}-${a.nome}`}>
+                    <span className="status">{a.tipo}</span>
+                    <span>{a.nome}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {previa.avisos.map((a) => (
+              <p key={a} className="muted" style={{ margin: "var(--xs) 0 0" }}>
+                {a}
+              </p>
+            ))}
+          </section>
+        )}
+
+        {children}
 
         <h2 id="tarefas" tabIndex={-1}>Tarefas ({painel.tarefas.length})</h2>
         {painel.tarefas.length === 0 ? (
@@ -273,6 +261,28 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
             ))}
           </ul>
         )}
+
+        <h2 id="sistema" tabIndex={-1}>Sistema</h2>
+        <div className="grade">
+          {painel.servicos.map((s) => (
+            <section
+              key={s.id}
+              className="cartao"
+              data-estado={s.estado}
+              aria-labelledby={`servico-${s.id}`}
+            >
+              <h3 id={`servico-${s.id}`}>{s.nome}</h3>
+              <p style={{ margin: 0 }}>
+                <span className="selo" data-estado={s.estado}>
+                  {ROTULOS[s.estado]}
+                </span>
+              </p>
+              <p className="muted" style={{ margin: "var(--xs) 0 0" }}>
+                {s.detalhe}
+              </p>
+            </section>
+          ))}
+        </div>
 
         <p className="muted" style={{ marginTop: "var(--lg)" }}>
           Verificado às {horaLocal(painel.verificadoEm)}. Os dados vêm do Docker, do
