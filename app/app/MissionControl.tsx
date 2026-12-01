@@ -29,6 +29,7 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
   const [atualizando, setAtualizando] = useState(false);
   const [aguardandoParada, setAguardandoParada] = useState(false);
   const [anuncio, setAnuncio] = useState("");
+  const [previa, setPrevia] = useState<{ alvos: { tipo: string; nome: string }[]; avisos: string[] } | null>(null);
   const botaoParar = useRef<HTMLButtonElement>(null);
 
   const recarregar = useCallback(async () => {
@@ -63,17 +64,26 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
     return () => window.removeEventListener("keydown", aoTecla);
   }, [aguardandoParada]);
 
-  const paraTudo = () => {
+  const paraTudo = async () => {
     if (!aguardandoParada) {
       setAguardandoParada(true);
-      setAnuncio(
-        "Confirmar parada. Aperte de novo para parar tudo, ou Escape para cancelar.",
-      );
+      setAnuncio("Buscando o que seria parado. Escape cancela.");
+      try {
+        const resp = await fetch("/api/parar", { method: "POST" });
+        const dados = await resp.json();
+        setPrevia({ alvos: dados.alvos ?? [], avisos: dados.avisos ?? [] });
+        setAnuncio(
+          `Confirmar: ${dados.alvos?.length ?? 0} itens seriam parados. ` +
+            "Aperte de novo para confirmar, ou Escape para cancelar.",
+        );
+      } catch {
+        setAnuncio("Não consegui listar o que seria parado.");
+      }
       return;
     }
     setAguardandoParada(false);
     setAnuncio(
-      "Parada confirmada. Este é um protótipo: nenhum processo foi encerrado.",
+      "Parada confirmada. Nada foi encerrado: este painel só mostra a prévia.",
     );
   };
 
@@ -114,7 +124,7 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
           data-aguardando={aguardandoParada ? "sim" : "nao"}
           aria-describedby="explica-parada"
         >
-          {aguardandoParada ? "Confirmar parada (Escape cancela)" : "Parar tudo"}
+          {aguardandoParada ? "Confirmar (Escape cancela)" : "Parar tudo"}
         </button>
         <button
           type="button"
@@ -127,8 +137,32 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
         </button>
       </div>
       <p id="explica-parada" className="muted">
-        Protótipo de tela: o botão não encerra nenhum processo de verdade.
+        O botão lista o que seria parado. Ele não encerra nada: desligar de
+        verdade precisa de decisão sua, porque o gateway roda nesta máquina.
       </p>
+
+      {previa && aguardandoParada && (
+        <section className="cartao" data-estado="aviso" aria-labelledby="titulo-previa">
+          <h3 id="titulo-previa">Seriam parados ({previa.alvos.length})</h3>
+          {previa.alvos.length === 0 ? (
+            <p className="muted" style={{ margin: 0 }}>Nada no momento.</p>
+          ) : (
+            <ul className="tarefas">
+              {previa.alvos.map((a) => (
+                <li key={`${a.tipo}-${a.nome}`}>
+                  <span className="status">{a.tipo}</span>
+                  <span>{a.nome}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {previa.avisos.map((a) => (
+            <p key={a} className="muted" style={{ margin: "var(--xs) 0 0" }}>
+              {a}
+            </p>
+          ))}
+        </section>
+      )}
 
       <main id="conteudo" tabIndex={-1}>
         <h2>Serviços</h2>
