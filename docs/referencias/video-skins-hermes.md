@@ -56,3 +56,68 @@ status.
   a barra de status tem tokens próprios; o nosso arquivo tem, mas não comparei
   token a token com o `skin_engine.py`).
 - A aparência visual: não vi o vídeo, só a legenda.
+
+---
+
+# Segunda busca: o que mais existe sobre skins do Hermes (2026-12-01)
+
+Pesquisa no YouTube e na web, com as legendas dos vídeos lidas de verdade.
+
+## O achado principal: documentação oficial lista o que o nosso skin NÃO tem
+
+A página oficial `/docs/user-guide/features/skins` enumera **mais tokens** do que
+o nosso arquivo usa. Os que faltam no nosso:
+
+- `voice_status_bg` — fundo do selo do modo de voz. Relevante direto: é o
+  indicador que aparece quando o microfone está ativo.
+- `selection_bg` — fundo da seleção de texto do mouse.
+- `completion_menu_meta_bg` e `completion_menu_meta_current_bg`.
+- `status_bar_strong` e `status_bar_dim`.
+- `diff_added`, `diff_removed`, `diff_added_word`, `diff_removed_word`.
+- `syntax_*` (nós temos quatro; a doc cita como grupo).
+
+E dois recursos que não usamos e que são **de acessibilidade**:
+
+1. **`customCSS`** — CSS cru injetado no desktop e no dashboard, até 32 KiB,
+   sobrevive a atualização do app. É onde se conserta opacidade herdada de
+   `--ui-text-tertiary/quaternary`, foco, seleção e tooltip. (Já mapeado na
+   referência `themes.md` do skill.)
+2. **`branding`** completo: `agent_name`, `welcome`, `goodbye`, `response_label`,
+   `prompt_symbol`, `help_header`. Ou seja: o Coruja pode **se apresentar pelo
+   nome** na abertura do terminal, sem plugin.
+
+## O que os vídeos realmente ensinam
+
+- **Muse Glimmer + Hermes** (`cmENEolUtM4`, 13min58): o autor começa o vídeo
+  trocando o skin para `slate` e diz que isso "muda um pouco a UI". Fim da parte
+  de skin. O resto é modelo local. **Não agrega.**
+- **Tutorial Windows em francês** (`7V4K677znSI`, 24min18): troca para modo
+  escuro porque estava "ofuscado pela interface" e ajusta o layout. **O detalhe
+  útil**: o motivo da troca é conforto visual, não estética — o mesmo motivo do
+  Fabricio.
+- **`hermes-Custom-CLI-Themes`** (GitHub, Sahil-SS9): um pacote de skins com
+  `SCHEMA.md`, `template.yaml` e `CONTRIBUTING.md`. É o único lugar que vi com
+  **esquema documentado** para quem quer publicar skin.
+- **hermesskins.io**: site de terceiro que coleta skins e tem guia passo a passo.
+- **Hermes Mod** (cocktailpeanut): editor visual, instala com `npx -y hermes-mod`,
+  converte imagem em ASCII art para `banner_hero`, e salva em `~/.hermes/skins/`.
+  O vídeo do Harry já avisou: ele **apaga a configuração da barra de status**.
+
+## Conclusão para o Coruja
+
+Nada aqui muda a direção, mas mudam **três coisas concretas**:
+
+1. Nosso skin está **incompleto** — falta `voice_status_bg`, que é justamente o
+   indicador do microfone. Isso é bug de acessibilidade no nosso arquivo.
+2. `customCSS` é a alavanca certa para o que cor não resolve (foco, seleção,
+   opacidade herdada). Não precisamos de plugin para isso.
+3. `branding.agent_name` permite o Coruja/Marjorie se apresentar sem código.
+
+## O que NÃO foi verificado
+
+- Se o `dark-alto-contraste.yaml` atual passa nos testes de contraste que a doc
+  exige (7:1) — não calculei ainda.
+- Se o Hermes Mod ainda funciona (não instalei; e o vídeo avisa que ele apaga
+  configuração).
+- Se `voice_status_bg` realmente afeta o desktop ou só o CLI/TUI.
+
