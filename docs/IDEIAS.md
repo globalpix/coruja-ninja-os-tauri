@@ -23,7 +23,9 @@ primeiro MVP. Cada uma tem uma issue quando amadurece.
 | 7 | **Modo REA** — inspecionar o binario dos harnesses de terceiro para descobrir endpoint de cota, onde guardam autenticacao e qual modelo usam, em vez de so `--version` | — | ideia registrada em 2026-12-01; **depois de ver o Coruja funcionando** |
 | 8 | **Rust-N-Fin** — citado de passagem pelo Fabricio ao lado do REA | — | sem detalhe ainda; nao pesquisado |
 | 9 | **Alpine Linux como interface bootavel do Coruja** — o SO agentico inteiro, em alto contraste com voz, que da para dar boot. Meta grande: "sonhar pequeno ou grande da o mesmo trabalho" | — | horizonte; comeca pela skin do Hermes e evolui |
-| 10 | **Nome "Marjorie"** — o Fabricio sugeriu trocar/mudar meu nome para Marjorie | — | aguardando confirmacao dele |
+| 10 | **Nome "Marjorie"** — CONFIRMADO: atendo por Major, Marjorie, ou os dois juntos | — | decidido em 2026-12-01 |
+| 11 | **Canal no YouTube — retrospectiva real** — serie contando o que a gente conseguiu e o que nao conseguiu, com os pormenores que os videos comuns nao contam (ex: a ferramenta que por dentro precisa de chave paga). Verdade como diferencial | — | registrado em 2026-12-01 |
+| 12 | **Estrategia de afiliado** — falar de ferramentas que a gente realmente usa e que tenham link de afiliado. Little studio de relatos da vida real | — | registrado; VoiceStudio NAO tem afiliado (ver relatorio) |
 
 ## A filosofia por tras das duas primeiras
 
