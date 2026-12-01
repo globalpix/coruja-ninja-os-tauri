@@ -17,8 +17,9 @@ uma afirmação, e afirmação falsa em voz é pior que silêncio — quem não 
 não tem como desconfiar dela. A frase de abertura é um **atestado**, não um
 cumprimento.
 
-Daí a regra: a abertura é curta, é **medida**, e quando uma peça está quebrada
-ela diz **qual**. Nunca anuncia o conjunto como bom quando uma peça está ruim.
+Daí a regra: a abertura é **medida** (teto de 1,5 s, 2.9) e quando uma peça está
+quebrada ela diz **qual**. Nunca anuncia o conjunto como bom quando uma peça está
+ruim.
 
 ## 2.3 Definições (para não haver duas leituras)
 
