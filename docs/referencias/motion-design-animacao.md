@@ -34,3 +34,14 @@ escolhe o estilo por vídeo.
 - **Guardado como referência.** Não clonado, não instalado, licença não lida.
 - Próximo passo, quando for a hora: ler os três READMEs, ver licença, e só então
   testar em ambiente isolado (a instância de laboratório no Docker).
+
+## Segundo vídeo (2026-12-01)
+
+<https://youtube.com/shorts/_sb06AWnEJE> — "10 repositórios para criar interfaces
+incríveis", canal **afCodeHub | Automações e IA**.
+
+- **Só o título foi lido**: a descrição do vídeo está vazia e o YouTube recusou
+  as legendas (mesmo bloqueio por excesso de pedidos do vídeo anterior).
+- Sem a lista, este fica como **referência pendente**: os 10 repositórios ainda
+  não são conhecidos. Quando der, extrair a lista (legenda ou página do canal) e
+  completar esta seção.
