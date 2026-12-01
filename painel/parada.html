@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parada — Coruja</title>
+<style>
+  /* Tokens de DESIGN.md (Coruja Alto Contraste): preto, AAA, 48px de alvo. */
+  :root {
+    --bg:#000; --surface:#10151C; --border:#5A6B80; --text:#fff; --muted:#C8D2DE;
+    --primary:#7DE3FF; --danger:#FF7A7A; --ok:#5BE07A; --warn:#FFC24B;
+    --focus-in:#0B0F14; --focus-out:#FFD400;
+    --xs:8px; --sm:16px; --md:24px; --lg:40px;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; padding:var(--md); background:var(--bg); color:var(--text);
+    font:500 1.25rem/1.7 "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { font-size:2rem; font-weight:700; line-height:1.2; margin:0 0 var(--sm); }
+  h2 { font-size:1.5rem; font-weight:700; margin:var(--md) 0 var(--sm); }
+  p  { margin:0 0 var(--sm); max-width:60ch; }
+  .muted { color:var(--muted); }
+  :focus-visible { outline:3px solid var(--focus-out); outline-offset:2px; box-shadow:0 0 0 6px var(--focus-in); }
+
+  #aviso {
+    background:var(--surface); border:2px solid var(--border); border-radius:12px;
+    padding:var(--sm); font-size:1.5rem; font-weight:700;
+  }
+  #aviso[data-estado="parado"] { border-color:var(--warn); color:var(--warn); }
+
+  ul#lista { list-style:none; margin:0; padding:0; }
+  li { border:2px solid var(--border); border-radius:12px; background:var(--surface);
+       margin-bottom:var(--xs); }
+  li label {
+    display:flex; align-items:center; gap:var(--sm); min-height:56px;
+    padding:var(--xs) var(--sm); cursor:pointer;
+  }
+  li input { width:32px; height:32px; flex:none; accent-color:var(--primary); }
+  li .titulo { font-size:1.5rem; font-weight:600; line-height:1.3; }
+  li .meta { color:var(--muted); font-size:1.125rem; }
+
+  .acoes { display:flex; flex-wrap:wrap; gap:var(--sm); margin-top:var(--md); }
+  button {
+    min-height:48px; padding:var(--sm); border-radius:6px; border:0;
+    font:500 1.25rem/1.4 "Segoe UI", system-ui, sans-serif; cursor:pointer;
+  }
+  button.grande { min-height:72px; font-size:1.5rem; font-weight:700; flex:1 1 280px; }
+  #parar-tudo { background:var(--danger); color:var(--bg); }
+  #parar-sel { background:var(--primary); color:var(--bg); }
+  #ouvir, #retomar { background:var(--surface); color:var(--text); border:2px solid var(--border); }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  button[aria-pressed="true"] { outline:3px dashed var(--focus-out); outline-offset:-6px; }
+
+  details { margin-top:var(--lg); }
+  summary { min-height:48px; display:flex; align-items:center; font-size:1.25rem; cursor:pointer; }
+  details li { border-color:var(--border); }
+  .falhou { color:var(--danger); }
+</style>
+</head>
+<body>
+<h1>Parada</h1>
+<p id="aviso" role="status" aria-live="assertive" data-estado="">Carregando…</p>
+
+<h2>Rodando agora</h2>
+<ul id="lista"></ul>
+<p id="vazio" class="muted" hidden>Nada rodando.</p>
+
+<div class="acoes">
+  <button id="parar-tudo" class="grande" type="button">PARAR TUDO</button>
+  <button id="parar-sel" class="grande" type="button">PARAR SELECIONADOS</button>
+</div>
+<div class="acoes">
+  <button id="ouvir" type="button">OUVIR A LISTA</button>
+  <button id="retomar" type="button" hidden>RETOMAR</button>
+</div>
+
+<details>
+  <summary>Histórico (o que terminou ou falhou)</summary>
+  <ul id="historico"></ul>
+</details>
+
+<script>
+"use strict";
+// Estado do painel. `armado` = ação esperando a segunda pressão (confirmação),
+// porque parar não pode acontecer com um toque só.
+let est = { rodando: [], historico: [], parado: false };
+let marcados = new Set();
+let armado = null;
+let relogio = 0;
+
+const $ = (id) => document.getElementById(id);
+const falar = (texto) => {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = "pt-BR";
+    u.rate = 1.05;
+    speechSynthesis.speak(u);
+  } catch (e) { /* sem voz não perde a ação: o texto na tela continua */ }
+};
+const aviso = (texto, estado) => {
+  const el = $("aviso");
+  el.textContent = texto;
+  el.dataset.estado = estado || "";
+  falar(texto);
+};
+
+async function pega(url, opcoes) {
+  const r = await fetch(url, opcoes);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+function desenha() {
+  // Re-render não rouba o foco: guarda o id do elemento ativo e devolve.
+  const ativo = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.chave;
+  const lista = $("lista");
+  lista.textContent = "";
+  est.rodando.forEach((a, i) => {
+    const li = document.createElement("li");
+    const label = document.createElement("label");
+    const caixa = document.createElement("input");
+    caixa.type = "checkbox";
+    caixa.dataset.chave = "m" + a.id;
+    caixa.checked = marcados.has(a.id);
+    caixa.setAttribute("aria-label", `Marcar ${a.titulo}`);
+    caixa.addEventListener("change", () => {
+      caixa.checked ? marcados.add(a.id) : marcados.delete(a.id);
+      desenha();
+    });
+    const texto = document.createElement("span");
+    const titulo = document.createElement("span");
+    titulo.className = "titulo";
+    titulo.textContent = a.titulo;
+    const meta = document.createElement("span");
+    meta.className = "meta";
+    meta.textContent = ` — ${a.quem}, desde ${hora(a.desde)}`;
+    texto.append(titulo, meta);
+    label.append(caixa, texto);
+    li.append(label);
+    lista.append(li);
+  });
+  $("vazio").hidden = est.rodando.length > 0;
+  $("parar-tudo").disabled = est.rodando.length === 0;
+  $("parar-sel").disabled = marcados.size === 0;
+  $("retomar").hidden = !est.parado;
+  $("parar-tudo").textContent = armado === "tudo" ? "CONFIRMAR: PARAR TUDO" : "PARAR TUDO";
+  $("parar-sel").textContent = armado === "sel"
+    ? "CONFIRMAR: PARAR " + marcados.size
+    : "PARAR SELECIONADOS (" + marcados.size + ")";
+  $("parar-tudo").setAttribute("aria-pressed", String(armado === "tudo"));
+  $("parar-sel").setAttribute("aria-pressed", String(armado === "sel"));
+
+  const hist = $("historico");
+  hist.textContent = "";
+  est.historico.forEach((h) => {
+    const li = document.createElement("li");
+    li.textContent = `${h.titulo} — ${h.estado}${h.falhou ? " com falha" : ""}, ${hora(h.quando)}`;
+    if (h.falhou) li.className = "falhou";
+    hist.append(li);
+  });
+
+  if (ativo) {
+    const alvo = document.querySelector(`[data-chave="${ativo}"]`);
+    if (alvo) alvo.focus();
+  }
+}
+
+const hora = (ts) => {
+  if (!ts) return "hora desconhecida";
+  const min = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60));
+  if (min < 1) return "agora";
+  if (min < 60) return `há ${min} min`;
+  return `há ${Math.round(min / 60)} h`;
+};
+
+async function atualiza(falarSeMudou) {
+  try {
+    const novo = await pega("/api/estado");
+    const mudou = novo.rodando.map((a) => a.id).join() !== est.rodando.map((a) => a.id).join()
+      || novo.parado !== est.parado;
+    est = novo;
+    [...marcados].forEach((id) => { if (!novo.rodando.some((a) => a.id === id)) marcados.delete(id); });
+    desenha();
+    // Durante a confirmação armada, nada sobrescreve o aviso.
+    if (!armado) $("aviso").textContent = novo.fala_curta;
+    if (!armado) $("aviso").dataset.estado = novo.parado ? "parado" : "";
+    if (falarSeMudou && mudou) falar(novo.fala_curta);
+  } catch (e) {
+    $("aviso").textContent = "Perdi o servidor da parada. Aperte F5 quando ele voltar.";
+    $("aviso").dataset.estado = "parado";
+  }
+}
+
+async function acao(tipo) {
+  const quantos = tipo === "tudo" ? est.rodando.length : marcados.size;
+  if (!quantos) return;
+  if (armado !== tipo) {
+    armado = tipo;
+    desenha();
+    const alvo = tipo === "tudo" ? "parar tudo" : `parar ${quantos} selecionados`;
+    aviso(`${alvo}. Aperte o mesmo botão de novo para confirmar.`);
+    clearTimeout(relogio);
+    relogio = setTimeout(() => { armado = null; desenha(); $("aviso").textContent = est.fala_curta; }, 15000);
+    return;
+  }
+  armado = null;
+  clearTimeout(relogio);
+  const url = tipo === "tudo" ? "/api/parar-tudo" : "/api/parar";
+  const corpo = tipo === "tudo" ? {} : { ids: [...marcados] };
+  try {
+    const r = await pega(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Painel": "1" },
+      body: JSON.stringify(corpo),
+    });
+    marcados.clear();
+    aviso(r.fala, r.parado ? "parado" : "");
+    await atualiza(false);
+  } catch (e) {
+    aviso("Não consegui parar: o servidor não respondeu.");
+  }
+}
+
+$("parar-tudo").addEventListener("click", () => acao("tudo"));
+$("parar-sel").addEventListener("click", () => acao("sel"));
+$("ouvir").addEventListener("click", () => falar(est.fala_lista));
+$("retomar").addEventListener("click", async () => {
+  try {
+    const r = await pega("/api/retomar", { method: "POST", headers: { "X-Painel": "1" } });
+    aviso(r.fala);
+    await atualiza(false);
+  } catch (e) {
+    aviso("Não consegui retomar.");
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && armado) { armado = null; desenha(); $("aviso").textContent = est.fala_curta; }
+});
+
+atualiza(false);
+setInterval(() => atualiza(true), 4000);
+</script>
+</body>
+</html>

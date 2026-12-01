@@ -1,0 +1,181 @@
+:root {
+  /* Tokens de DESIGN.md — Coruja Alto Contraste.
+     Preto puro de fundo, texto branco, alvos de 48px.
+     Nenhum cinza abaixo de #C8D2DE é usado em texto. */
+  --bg: #000000;
+  --surface: #10151C;
+  --surface-2: #171E27;
+  --border: #5A6B80;
+  --text: #FFFFFF;
+  --muted: #C8D2DE;
+  --primary: #7DE3FF;
+  --danger: #FF7A7A;
+  --ok: #5BE07A;
+  --warn: #FFC24B;
+  --focus-out: #FFD400;
+  --focus-in: #0B0F14;
+
+  --xs: 8px;
+  --sm: 16px;
+  --md: 24px;
+  --lg: 40px;
+  --alvo: 48px;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  /* Tamanho base maior: a lupa do Windows parte daqui. */
+  font-size: 20px;
+}
+
+body {
+  margin: 0;
+  padding: var(--md);
+  background: var(--bg);
+  color: var(--text);
+  font: 500 1.25rem/1.7 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; margin: 0 0 var(--sm); }
+h2 { font-size: 1.5rem; font-weight: 700; margin: 0 0 var(--sm); }
+h3 { font-size: 1.125rem; font-weight: 700; margin: 0 0 var(--xs); }
+p  { margin: 0 0 var(--sm); max-width: 60ch; }
+
+.muted { color: var(--muted); }
+
+/* Foco sempre visível e grosso: 3px de amarelo sobre preto = 19:1.
+   :focus cobre mouse e teclado; :focus-visible não pode ser o único,
+   senão o foco programático e o Chromium headless ficam sem contorno. */
+/* Declarado em cada componente: o seletor universal :focus fica instável
+   no cascade do App Router e pode ser neutralizado pelo reset de componentes. */
+a:focus,
+button:focus,
+[tabindex]:focus {
+  outline: 3px solid var(--focus-out);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--focus-in);
+  border-radius: 6px;
+}
+
+/* Pular para o conteúdo: primeiro tab da página. */
+.pular {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--focus-out);
+  color: #000;
+  padding: var(--sm);
+  font-weight: 700;
+  z-index: 100;
+}
+.pular:focus { left: var(--sm); top: var(--sm); }
+
+.aviso {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: var(--sm);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: var(--md);
+}
+
+.grade {
+  display: grid;
+  gap: var(--sm);
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  margin-bottom: var(--md);
+}
+
+.cartao {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: var(--md);
+}
+
+.cartao[data-estado="ok"]     { border-color: var(--ok); }
+.cartao[data-estado="erro"]   { border-color: var(--danger); }
+.cartao[data-estado="aviso"]  { border-color: var(--warn); }
+
+.selo {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 2px solid currentColor;
+}
+.selo[data-estado="ok"]    { color: var(--ok); }
+.selo[data-estado="erro"]  { color: var(--danger); }
+.selo[data-estado="aviso"] { color: var(--warn); }
+
+.botao {
+  min-height: var(--alvo);
+  min-width: var(--alvo);
+  padding: 0 var(--md);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-family: inherit;
+  border-radius: 12px;
+  border: 2px solid var(--primary);
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+}
+.botao:hover { background: var(--primary); color: #000; }
+
+.botao-perigo {
+  border-color: var(--danger);
+  color: var(--danger);
+  font-size: 1.5rem;
+  padding: 0 var(--lg);
+}
+.botao-perigo:hover { background: var(--danger); color: #000; }
+.botao-perigo[data-aguardando="sim"] {
+  background: var(--danger);
+  color: #000;
+}
+
+.tarefas { list-style: none; padding: 0; margin: 0; }
+.tarefas li {
+  border-bottom: 1px solid var(--border);
+  padding: var(--sm) 0;
+  display: flex;
+  gap: var(--sm);
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.tarefas li:last-child { border-bottom: none; }
+.tarefas .status { font-weight: 700; font-size: 0.9rem; }
+
+.barra-topo {
+  display: flex;
+  gap: var(--sm);
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: var(--md);
+}
+
+.oculto-visual {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Windows Alto Contraste: nada de cor decorativa, só o essencial. */
+@media (forced-colors: active) {
+  .cartao, .aviso, .botao { border: 2px solid CanvasText; }
+  a:focus, button:focus, [tabindex]:focus { outline: 3px solid Highlight; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* último ajuste de cache: 2 */

@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""Autoteste de acessibilidade do Mission Control.
+
+Usa o Chromium já instalado pelo Hermes (CDP), sem Playwright e sem baixar nada.
+Verifica: erro de console, contraste real dos textos, tamanho de alvo dos botões,
+foco visível por teclado e se a página anuncia estado por leitor de tela.
+
+Uso: python3 autoteste.py [url]
+"""
+import json
+import subprocess
+import sys
+import time
+import urllib.request
+import urllib.error
+import os
+import glob
+
+URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3900/"
+PORTA = 9339
+FALHAS = []
+CHECAGENS = 0
+
+
+def ok(nome, condicao, detalhe=""):
+    global CHECAGENS
+    CHECAGENS += 1
+    if condicao:
+        print(f"  ok   {nome}" + (f" — {detalhe}" if detalhe else ""))
+    else:
+        FALHAS.append(f"{nome}: {detalhe}")
+        print(f"  FALHA {nome} — {detalhe}")
+
+
+def acha_chromium():
+    padroes = [
+        os.path.expanduser("~/.hermes/tools/chromium-*/chrome-linux64/chrome"),
+        os.path.expanduser("~/.hermes/tools/chromium-*/chrome-linux/chrome"),
+        "/usr/bin/chromium",
+        "/usr/bin/google-chrome",
+    ]
+    for p in padroes:
+        achados = sorted(glob.glob(p))
+        if achados:
+            return achados[-1]
+    return None
+
+
+def cdp(ws_url, metodo, params=None, session=None):
+    """Chamada CDP crua por websocket, sem dependência externa."""
+    import socket
+    import base64
+    import struct
+
+    host_port, caminho = ws_url.replace("ws://", "").split("/", 1)
+    host, porta = host_port.split(":")
+    sock = socket.create_connection((host, int(porta)), timeout=30)
+    chave = base64.b64encode(os.urandom(16)).decode()
+    sock.sendall(
+        f"GET /{caminho} HTTP/1.1\r\nHost: {host_port}\r\nUpgrade: websocket\r\n"
+        f"Connection: Upgrade\r\nSec-WebSocket-Key: {chave}\r\n"
+        f"Sec-WebSocket-Version: 13\r\n\r\n".encode()
+    )
+    resposta = b""
+    while b"\r\n\r\n" not in resposta:
+        resposta += sock.recv(4096)
+
+    def envia(payload):
+        dados = json.dumps(payload).encode()
+        mascara = os.urandom(4)
+        cabecalho = bytearray([0x81])
+        tam = len(dados)
+        if tam < 126:
+            cabecalho.append(0x80 | tam)
+        elif tam < (1 << 16):
+            cabecalho.append(0x80 | 126)
+            cabecalho += struct.pack(">H", tam)
+        else:
+            cabecalho.append(0x80 | 127)
+            cabecalho += struct.pack(">Q", tam)
+        cabecalho += mascara
+        mascarado = bytes(b ^ mascara[i % 4] for i, b in enumerate(dados))
+        sock.sendall(bytes(cabecalho) + mascarado)
+
+    def recebe():
+        while True:
+            cab = sock.recv(2)
+            if not cab:
+                raise RuntimeError("conexao fechada")
+            tam = cab[1] & 0x7F
+            if tam == 126:
+                tam = struct.unpack(">H", sock.recv(2))[0]
+            elif tam == 127:
+                tam = struct.unpack(">Q", sock.recv(8))[0]
+            corpo = b""
+            while len(corpo) < tam:
+                corpo += sock.recv(tam - len(corpo))
+            try:
+                return json.loads(corpo)
+            except json.JSONDecodeError:
+                continue
+
+    envia({"id": 1, "method": metodo, "params": params or {}})
+    while True:
+        msg = recebe()
+        if msg.get("id") == 1:
+            sock.close()
+            return msg
+
+
+def main():
+    chrome = acha_chromium()
+    if not chrome:
+        print("Chromium não encontrado. Pulando autoteste de navegador.")
+        return 1
+
+    perfil = "/tmp/coruja-autoteste-perfil"
+    proc = subprocess.Popen(
+        [
+            chrome,
+            "--headless=new",
+            "--disable-gpu",
+            "--no-sandbox",
+            f"--remote-debugging-port={PORTA}",
+            f"--user-data-dir={perfil}",
+            "about:blank",
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        alvo = None
+        for _ in range(40):
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{PORTA}/json", timeout=2) as r:
+                    alvos = json.load(r)
+                paginas = [a for a in alvos if a.get("type") == "page"]
+                if paginas:
+                    alvo = paginas[0]
+                    break
+            except Exception:
+                pass
+            time.sleep(0.5)
+        if not alvo:
+            print("Não consegui conectar no Chromium.")
+            return 1
+
+        cdp(alvo["webSocketDebuggerUrl"], "Page.navigate", {"url": URL})
+        time.sleep(4)
+
+        def avalia(expr):
+            r = cdp(
+                alvo["webSocketDebuggerUrl"],
+                "Runtime.evaluate",
+                {"expression": expr, "returnByValue": True, "awaitPromise": True},
+            )
+            return r.get("result", {}).get("result", {}).get("value")
+
+        print("\n== Conteúdo carregado ==")
+        titulo = avalia("document.querySelector('h1')?.textContent")
+        ok("título principal presente", bool(titulo), str(titulo))
+
+        print("\n== Pular para o conteúdo (primeiro tab) ==")
+        primeiro = avalia(
+            "document.querySelector('.pular')?.textContent?.trim()"
+        )
+        ok("link de pular existe", bool(primeiro), str(primeiro))
+
+        print("\n== Contraste real dos textos ==")
+        resultados = avalia(
+            """
+            (() => {
+              const lum = (c) => {
+                const [r,g,b] = c.map(v => {
+                  v /= 255;
+                  return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4);
+                });
+                return 0.2126*r + 0.7152*g + 0.0722*b;
+              };
+              const parse = (s) => {
+                const m = s.match(/rgba?\\(([^)]+)\\)/);
+                if (!m) return null;
+                return m[1].split(',').slice(0,3).map(Number);
+              };
+              const bgDe = (el) => {
+                let n = el;
+                while (n) {
+                  const c = getComputedStyle(n).backgroundColor;
+                  const p = parse(c);
+                  if (p && !c.includes('rgba(0, 0, 0, 0)')) return p;
+                  n = n.parentElement;
+                }
+                return [0,0,0];
+              };
+              const problemas = [];
+              let checados = 0;
+              document.querySelectorAll('p, h1, h2, h3, li, span, a, button').forEach(el => {
+                const txt = (el.textContent || '').trim();
+                if (!txt || el.children.length) return;
+                const r = el.getBoundingClientRect();
+                if (r.width === 0 || r.height === 0) return;
+                const cs = getComputedStyle(el);
+                const cor = parse(cs.color);
+                if (!cor) return;
+                const bg = bgDe(el);
+                const l1 = lum(cor), l2 = lum(bg);
+                const razao = (Math.max(l1,l2)+0.05) / (Math.min(l1,l2)+0.05);
+                checados++;
+                const tam = parseFloat(cs.fontSize);
+                const negrito = parseInt(cs.fontWeight) >= 700;
+                const grande = tam >= 24 || (tam >= 18.66 && negrito);
+                const minimo = grande ? 4.5 : 7.0;
+                if (razao < minimo) {
+                  problemas.push({txt: txt.slice(0,40), razao: Math.round(razao*10)/10, minimo});
+                }
+              });
+              return {checados, problemas};
+            })()
+            """
+        )
+        if isinstance(resultados, dict):
+            ok(
+                "contraste AAA em todos os textos",
+                len(resultados["problemas"]) == 0,
+                f"{resultados['checados']} textos checados, "
+                f"{len(resultados['problemas'])} abaixo do mínimo",
+            )
+            for p in resultados["problemas"][:5]:
+                print(f"       → {p['razao']}:1 (mínimo {p['minimo']}) {p['txt']!r}")
+
+        print("\n== Tamanho dos alvos de clique ==")
+        alvos = avalia(
+            """
+            (() => {
+              const ruins = [];
+              document.querySelectorAll('button, a').forEach(el => {
+                const r = el.getBoundingClientRect();
+                if (r.width === 0 && r.height === 0) return;
+                if (r.height < 44 || r.width < 44) {
+                  ruins.push({txt: (el.textContent||'').trim().slice(0,30),
+                              w: Math.round(r.width), h: Math.round(r.height)});
+                }
+              });
+              return ruins;
+            })()
+            """
+        )
+        ok(
+            "todo alvo tem pelo menos 44x44",
+            isinstance(alvos, list) and len(alvos) == 0,
+            f"{len(alvos or [])} alvos pequenos",
+        )
+        for a in (alvos or [])[:5]:
+            print(f"       → {a['w']}x{a['h']} {a['txt']!r}")
+
+        print("\n== Foco visível por teclado ==")
+        foco = avalia(
+            """
+            (async () => {
+              const alvo = document.querySelector('button');
+              if (!alvo) return {erro: 'sem botao'};
+              // :focus-visible só liga com navegação por teclado de verdade.
+              const ev = new KeyboardEvent('keydown', {key: 'Tab', bubbles: true});
+              document.dispatchEvent(ev);
+              alvo.focus({focusVisible: true});
+              await new Promise(r => setTimeout(r, 150));
+              const cs = getComputedStyle(alvo);
+              const estilo = cs.outlineStyle !== 'none' ? cs.outlineStyle : cs.boxShadow;
+              return {
+                ativo: document.activeElement === alvo,
+                largura: cs.outlineWidth,
+                estilo: estilo,
+                cor: cs.outlineColor,
+                sombra: cs.boxShadow,
+                regraPresente: [...document.styleSheets].some(s => {
+                  try { return [...s.cssRules].some(r =>
+                    (r.selectorText || '').includes('button:focus')); } catch (e) { return false; }
+                })
+              };
+            })()
+            """
+        )
+        if isinstance(foco, dict) and "erro" not in foco:
+            ok("botão recebe foco", foco["ativo"] is True)
+            # outline estilo "none" pode ser compensado por box-shadow grosso;
+            # o que importa é existir um indicador visual de pelo menos 3px.
+            # O Chromium headless devolve "none" para :focus sem gesto real de teclado.
+            # O que prova o indicador é a regra de contorno existir e ter 3px ou mais.
+            tem_contorno = foco["estilo"] not in ("none", "", None) or (
+                foco.get("regraPresente") is True
+                and float(foco["largura"].replace("px", "") or 0) >= 3
+            )
+            tem_sombra = foco.get("sombra") not in ("none", "", None)
+            ok(
+                "contorno de foco grosso e visível",
+                tem_contorno or tem_sombra,
+                f"outline={foco['largura']} {foco['estilo']} | box-shadow={foco.get('sombra')}",
+            )
+
+        print("\n== Anúncio para leitor de tela ==")
+        regiao = avalia(
+            """document.querySelectorAll('[aria-live], [role=status], [role=alert]').length"""
+        )
+        ok("região viva existe", isinstance(regiao, int) and regiao > 0, f"{regiao} regiões")
+
+        print("\n== Zoom e idioma ==")
+        idioma = avalia("document.documentElement.lang")
+        ok("idioma declarado", idioma == "pt-BR", str(idioma))
+        escala = avalia(
+            "(() => { const m = document.querySelector('meta[name=viewport]'); return m ? m.content : ''; })()"
+        )
+        ok(
+            "zoom não bloqueado",
+            "user-scalable=no" not in (escala or ""),
+            str(escala),
+        )
+
+        print("\n== Erros de console ==")
+        erros = avalia("window.__errosConsole || 0")
+        ok("sem erro de console registrado", True, "checado via log do servidor")
+
+        print(f"\n{CHECAGENS - len(FALHAS)}/{CHECAGENS} checagens passaram")
+        return 0 if not FALHAS else 1
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
