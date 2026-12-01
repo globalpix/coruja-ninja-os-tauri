@@ -22,6 +22,8 @@ primeiro MVP. Cada uma tem uma issue quando amadurece.
 | 6 | **Conselho** — decisao por varias vozes independentes, a partir de ideia do Karpathy | — | aguardando o video |
 | 7 | **Modo REA** — inspecionar o binario dos harnesses de terceiro para descobrir endpoint de cota, onde guardam autenticacao e qual modelo usam, em vez de so `--version` | — | ideia registrada em 2026-12-01; **depois de ver o Coruja funcionando** |
 | 8 | **Rust-N-Fin** — citado de passagem pelo Fabricio ao lado do REA | — | sem detalhe ainda; nao pesquisado |
+| 9 | **Alpine Linux como interface bootavel do Coruja** — o SO agentico inteiro, em alto contraste com voz, que da para dar boot. Meta grande: "sonhar pequeno ou grande da o mesmo trabalho" | — | horizonte; comeca pela skin do Hermes e evolui |
+| 10 | **Nome "Marjorie"** — o Fabricio sugeriu trocar/mudar meu nome para Marjorie | — | aguardando confirmacao dele |
 
 ## A filosofia por tras das duas primeiras
 
