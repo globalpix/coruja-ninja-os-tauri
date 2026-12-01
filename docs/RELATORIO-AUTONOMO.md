@@ -113,3 +113,14 @@ vermelhas na seção de voz (a árvore de trabalho, que é o painel em 3900, est
 **73/73**). `app/app/Inicio.tsx` continua em edição por outra sessão — o número
 publicado muda a cada commit dela. O que é desta seção não mudou: a barra está
 verde nas duas medições.
+
+Fechamento (14:20): a correção da espessura da borda (2px → 4px) tinha se
+perdido quando outra sessão reescreveu o `globals.css`; reaplicada e agora
+**presa por teste** — nova checagem "item atual da coluna de ícones muda de
+espessura, não só de cor", que falha se alguém voltar a mudar só a cor.
+Medido no painel em 127.0.0.1:3900: **74/74**, `atual 4px, outro 2px`.
+
+Terceira revisão (a que aprovaria): **não foi cega**. O orçamento de subagentes
+da execução (2) acabou e a revisão final foi feita por mim, no commit imutável
+`a6407b7`, por leitura e medição. Vale como conferência, não como validação
+independente — mesma ressalva que a seção 2 da spec já registra.
