@@ -79,6 +79,27 @@ A ordem é por **urgência**, não por importância estratégica:
   recompensa; falar "tudo bem" de novo é ruído.
 - **RF-3.7** O painel nunca fala mais de uma linha espontânea por abertura.
 
+## 3.5.1 Microfone na tela (decisão do Fabricio, 2026-12-01)
+
+O painel tem, na **lateral direita**, um bloco de microfone: um botão grande, do
+tamanho de um botão de ligar celular, com o ícone de microfone no meio.
+
+- **RF-3.22** Apertar o botão **abre a escuta** e falar depois é o padrão
+  (apertar, soltar, falar). Não é "segurar para falar": segurar dói e falha com
+  uma mão só, e a seção 1 já tem teclas para segurar quando ele quiser.
+- **RF-3.23** O mesmo botão **acende** enquanto escuta e **fala de volta** pelo
+  lado da Major: estado audível de "estou ouvindo" antes de qualquer
+  processamento.
+- **RF-3.24** Dentro do painel ele pode dizer **"Major"** e falar em seguida, sem
+  tocar em nada — o painel já está com a escuta aberta. Wake word aqui é dentro
+  da janela, não é a de sistema (seção 1, fase 2).
+- **RF-3.25** O microfone tem equivalente de teclado e área de clique de 44 px
+  (regra de acessibilidade 3.8), e nunca depende de cor para dizer que está
+  ouvindo: palavra ("ouvindo") ao lado.
+- **RF-3.26** Se o microfone não está disponível, o botão aparece como
+  **quebrado** com motivo em uma palavra ("sem microfone"), não desaparece. Botão
+  que some não ensina nada.
+
 ## 3.6 Perguntas dentro do painel
 
 - **RF-3.8** Cada cartão tem um nome falável. Com o painel aberto, ele pode
