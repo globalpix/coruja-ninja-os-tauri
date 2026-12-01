@@ -7,14 +7,15 @@ usando o **EGM à mão** (elefante escreve, peixinho dourado cego revisa).
 | # | Seção | Estado |
 |---|---|---|
 | 1 | Acionamento — tecla, ícone, wake word "e aí Major" | revisada — **aprovada por voz em 2026-11-30** (seção 2 liberada) |
-| 2 | Abertura — frase curta, abre janela, VERIFICA, anuncia, pronta | **revisada (adversarial) — aguardando aprovação por voz** |
-| 3 | Conversa — fala, pausa, responde; barge-in | pendente |
-| 4 | Comando — o que pode pedir, o que confirma, o que é proibido | pendente |
-| 5 | Escrita no cérebro — pedida (direta) vs espontânea (00_Inbox) | pendente |
-| 6 | Execução visível — tarefa longa, voz rádio, progresso por áudio | pendente |
-| 7 | Falha — como reporta, o que nunca esconde | pendente |
-| 8 | Parada — parar tudo, parar selecionado, destino do trabalho | pendente |
-| 9 | Painel de controle — o que aparece, em que ordem, o que vem por áudio | pendente |
+| 2 | Abertura — verifica em paralelo, narra, sincronia no fim, abre janela | **revisada (adversarial) — aguardando aprovação por voz** |
+| 3 | Painel de controle — o que aparece, em que ordem, o que fala, perguntas (status, banco, memória) | **escrita — aguardando revisão** |
+| 4 | Conversa — fala, pausa, responde; barge-in | pendente |
+| 5 | Comando — o que pode pedir, o que confirma, o que é proibido | pendente |
+| 6 | Escrita no cérebro — pedida (direta) vs espontânea (00_Inbox) | pendente |
+| 7 | Execução visível — tarefa longa, voz rádio, progresso por áudio | pendente |
+| 8 | Falha — como reporta, o que nunca esconde | pendente |
+| 9 | Parada — parar tudo, parar selecionado, destino do trabalho | pendente |
+| 10 | Onboarding — primeira execução, o que ele vê e ouve antes de tudo funcionar | pendente |
 
 ## Transversal (não é seção)
 
