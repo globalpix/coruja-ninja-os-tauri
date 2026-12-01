@@ -49,8 +49,9 @@ ela diz **qual**. Nunca anuncia o conjunto como bom quando uma peça está ruim.
   Windows. Ela sobe em silêncio (RF-1.33). Quem chama é o Fabricio, é ele que
   recebe o atestado.
 - **RF-2.4** Com a janela **já aberta e ociosa**, acionar de novo faz a abertura
-  **curta** (2.7.2), não a completa. O atestado completo é para quando ele
-  acabou de chegar.
+  **completa**, igual a primeira (decisão do Fabricio por voz em 2026-11-30:
+  "atestado completo toda vez"). O atestado é sempre sobre o estado de agora, e
+  estado de agora ele não sabe sem ouvir.
 - **RF-2.5** A abertura **espera a verificação terminar** antes da primeira
   palavra. Ela não fala "um instante" e depois o resultado: fala uma vez, já com
   o resultado na mão. Exceção única: se estourar o teto da 2.9, ela fala o que
@@ -129,8 +130,10 @@ frase.
   **substituem** a padrão; nunca convivem competindo com ela. A única exceção é a
   ressalva, que por definição (2.7.4) é a padrão **mais** a ressalva juntas, e
   ainda assim conta como uma fala só.
-- **2.7.2 Abertura curta** (RF-2.4) — uma palavra de estado, sem atestado
-  completo: por exemplo "aqui". Nunca repete a frase padrão.
+- **2.7.2 Abertura curta** — **[revogada em 2026-11-30]** O Fabricio decidiu por
+  voz que a abertura é **completa toda vez** (RF-2.4). A "abertura curta" deixa
+  de existir: nenhuma palavra isolada substitui o atestado. O número fica aqui
+  para não abrir buraco na sequência.
 - **2.7.3 Frase de degradada** — diz o que quebrou e o que ainda funciona, em uma
   frase: por exemplo "estou sem o cérebro, mas falo e escuto". Não finge
   normalidade e não abre com a frase padrão.
@@ -172,8 +175,9 @@ frase.
   abertura (seção 1), depois a frase padrão, com o início audível dentro de
   1,5 s.
 - **CA-2.2** O mesmo a partir de **sem janela**, mesmo critério.
-- **CA-2.3** Acionar com a janela aberta e ociosa: ouve a abertura curta, **não**
-  a frase padrão.
+- **CA-2.3** Acionar com a janela aberta e ociosa: ouve a **mesma** abertura
+  completa de CA-2.1, mesmo som, mesma frase, mesmo tempo — **não** uma palavra
+  curta.
 - **CA-2.4** Acionar enquanto ela **fala**: ouve o corte da seção 1, **nenhum**
   atestado.
 - **CA-2.5** Acionar com ela **executando**: ouve a frase de ocupação da seção 1,
@@ -203,8 +207,10 @@ frase.
 - **CA-2.17** Derrubar a voz principal **e** a de reserva e acionar: ouve a frase
   de degradada, **nunca** a padrão — e não há silêncio total (regra dura 1 da
   seção 1).
-- **CA-2.18** Acionar duas vezes em menos de 2 segundos: o atestado sai **uma**
-  vez; a segunda chamada produz abertura curta, não um segundo atestado completo.
+- **CA-2.18** Acionar duas vezes em menos de 2 segundos: **duas** aberturas
+  completas, porque é o que ele pediu (RF-2.4) — e nunca duas janelas (regra
+  dura 3 da seção 1). Se o segundo atestado travar o comando, ele pode falar por
+  cima (CA-2.13).
 - **CA-2.19** Com a cota do Google estourada (hoje, neste Honcho) e acionar: ouve
   a frase de degradada com o motivo ("sem cota"), **nunca** "todos online".
 - **CA-2.20** Desligar de propósito uma peça **não obrigatória** (a tecla) e
@@ -226,8 +232,8 @@ frase.
 1. ~~**A frase padrão**~~ — **fechado por voz em 2026-11-30**: fica "Senhor,
    todos os sistemas online", **desde que seja verdadeira** (RF-2.6.1). Se não
    for, ela não é dita.
-2. **Abertura curta** (janela já aberta) pode ser só "aqui", ou ele prefere o
-   atestado a cada vez? (custa repetição e atrasa comando)
+2. ~~**Abertura curta**~~ — **fechado por voz em 2026-11-30**: atestado
+   **completo toda vez** (RF-2.4). A abertura curta foi revogada (2.7.2).
 3. **Ressalva**: ele prefere ouvir a ressalva **antes** da frase ("menos a tecla
    de abrir, o resto online") ou **depois** ("todos online, menos a tecla de
    abrir")? A 2.7.4 escolheu depois, na mesma respiração; é uma linha para mudar.
@@ -279,3 +285,10 @@ aprovação.
   Este parágrafo é sobre o caso real de hoje: o Honcho está com a cota do Google
   estourada desde 29/11. Com esta regra, a abertura diria "sem cota", não
   "todos online".
+- 2026-11-30 — **decisão do Fabricio por voz: "atestado completo toda vez".**
+  RF-2.4 invertida: com a janela já aberta e ociosa, a abertura é **completa**,
+  não curta. 2.7.2 revogada (número mantido para não abrir buraco). CA-2.3 e
+  CA-2.18 reescritos. Pergunta 2 de 2.12 fechada.
+  Consequência registrada, que ele aceitou: o atestado passa a custar a mesma
+  verificação e o mesmo tempo a cada acionamento (teto 1,5 s), em vez de ser
+  instantâneo. A saída se ele se cansar é a CA-2.13 (falar por cima corta).
