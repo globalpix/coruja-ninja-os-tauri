@@ -81,3 +81,39 @@ HTML sem dependências. **Não precisamos inventar**: dá para ler como referên
   licença, data), não de teste em execução.
 - Não confirmei se o API Server já está exposto na porta padrão nesta máquina.
 - `scarf` (macOS/iOS) não serve no Windows.
+
+## Fila de trabalho anotada (2026-12-01, madrugada)
+
+Prioridade declarada pelo Fabricio — resolver nesta ordem:
+
+1. **Honcho (memória)** — destravar o modelo de **texto**. Medido: o deriver
+   estoura a cota grátis do Gemini (20 gerações/dia); o embedding está
+   preenchido (304 mensagens + 10 documentos). Preços do OpenCode Zen Go para a
+   parte de texto: `hy4-flash` US$ 0,07/0,281 por milhão (entrada/saída),
+   `glm-5.3-flash` e `qwen3.8-flash` US$ 0,15 e US$ 0,47/0,50. Os dois primeiros
+   foram testados com **tool calling real** e respondem.
+2. **Pencil** — é prioridade. O MCP está no VS Code
+   (`mcp.config.usrlocal.pencil`); o **programa** Pencil não está instalado.
+   Reinstalar o programa primeiro; o MCP do VS Code já está configurado.
+3. **BMAD** — `bmad-code-org/BMAD-METHOD`, ~56k★. Não instalado no Hermes, mas
+   `story-lifecycle` e `dev-team` já declaram `inspired-by: bmad-method`.
+4. **Hermes HUD UI no Docker de teste** — ver seção abaixo.
+
+## Hermes HUD no Docker como bancada de teste
+
+Pedido: usar a segunda instância do Hermes (Docker) para rodar o front-end de
+logo **H com asas** e servir de ambiente de teste.
+
+O candidato continua sendo `joeynyc/hermes-hudui` (1.867★, MIT, 19 abas). O que
+já sabemos: instalação Python + Node via `./install.sh`, sobe em
+`localhost:3001`, é local-only por padrão (exige `--unsafe-allow-remote` para
+expor).
+
+**Por que a instância de laboratório resolve isto:** o HUD fala com o Hermes
+por arquivos/estado locais; rodando dentro do contêiner de laboratório (volume
+`~/.hermes-lab`), ele não encosta na instância de produção. Se quebrar, apaga a
+pasta e sobe de novo.
+
+**Não verificado:** se o `install.sh` do HUD funciona dentro de um contêiner
+sem Node/Python do host, e se ele aceita apontar para uma API remota. Ler o
+`install.sh` antes de tentar.
