@@ -230,6 +230,10 @@ frase.
 
 ## 2.12 O que preciso decidir com o Fabricio
 
+0. **Narração por grupos** (levantado em 2026-11-30): ele descreveu a abertura
+   dizendo em voz alta "analisando memória", "analisando rede" e só abrindo a
+   janela no fim. Isso estoura o teto de 1,5 s. Duas saídas em
+   `docs/referencias/som-da-major.md` (2.9-A e 2.9-B). **Precisa decidir.**
 1. ~~**A frase padrão**~~ — **fechado por voz em 2026-11-30**: fica "Senhor,
    todos os sistemas online", **desde que seja verdadeira** (RF-2.6.1). Se não
    for, ela não é dita.
@@ -242,6 +246,10 @@ frase.
    "tem três pendências" no fim da abertura?
 
 ## 2.13 Duas decisões que tomei e ele pode derrubar
+
+Ver `docs/referencias/som-da-major.md` para o som de "a Major aparece" e para a
+contradição entre a narração por grupos que o Fabricio descreveu e o teto de
+1,5 s da 2.9 (opções 2.9-A e 2.9-B).
 
 - **Verificar antes de falar** (RF-2.5), em vez de falar "um instante" e depois
   corrigir. Escolhi o atestado único porque frase corrigida ensina a desconfiar
