@@ -28,6 +28,29 @@ Consequência prática: **trocar o embedding para local não destrava nada.** S�
 destrava trocar os modelos de **texto** (`DERIVER`, `SUMMARY`, `DREAM_*`,
 `DIALECTIC_*`) para um provedor local via transporte OpenAI.
 
+Correção de leitura própria (mesma data): eu tinha contado 42 linhas com
+"Dimension" como erro de dimensão. Era o campo `quotaDimensions` dentro do
+próprio JSON da cota. Medido depois: `message_embeddings` = **304 linhas
+preenchidas**, `documents.embedding` = **10 preenchidas**, e **zero**
+ocorrências de "embed" no log do deriver. O embedding nunca falhou.
+
+## 1.b Respondendo "o que é essa questão de texto"
+
+Três coisas chamam o Google no Honcho, e elas são independentes:
+
+1. **Texto (chat/geração)** — `DERIVER`, `SUMMARY`, `DREAM_*`,
+   `DIALECTIC_LEVELS__*` usam `gemini-3.8-flash`. É o que estoura: 20
+   requisições de geração por dia no plano grátis.
+2. **Embedding** — `gemini-embedding-2`, 1536 dims. Outro endpoint, outra cota.
+   Está funcionando.
+3. **MCP** — `mcp.honcho.dev` (hospedado) ou servidor local. É a porta de entrada
+   para Claude Desktop, Cursor e **qualquer** cliente MCP.
+
+O modelo de texto é o que **lê a conversa e escreve as conclusões** da memória
+(representação, cartão do peer, sonhos). Sem ele, mensagens entram e ficam sem
+interpretação — é isso que "trava a memória".
+
+
 ### Custo disso
 
 Todos esses níveis apontam hoje para o mesmo `gemini-3.8-flash`, e cada um faz
@@ -105,3 +128,49 @@ configurações (senha do Neo4j, porta, variáveis do LightRAG).
   contêiner de pé para ler.
 - Se o `qwen3-embedding:0.6b` tem qualidade suficiente em português.
 - Causa exata do `137`.
+
+## 5. MCP do Honcho — a porta para "todas as outras LLMs"
+
+Documentação oficial (`docs/v3/guides/integrations/mcp.mdx` e `mcp/README.md`):
+
+- **Hospedado:** `https://mcp.honcho.dev` (Cloudflare Worker), exige API key.
+- **Local:** stdio (`bun src/stdio.ts`) ou Streamable HTTP — o mesmo conjunto de
+  ferramentas, para Docker e processos longos.
+- Ferramentas: workspace, peers, sessions, scopes, conclusions
+  (`query_conclusions`, `create_conclusions`), `search`, `chat`,
+  `get_peer_card`, `schedule_dream`, `get_queue_status`.
+- Qualquer cliente que fale MCP conecta: Claude Desktop, Cursor, VS Code —
+  **e o Hermes** (o Hermes já é cliente MCP).
+
+**Portanto sim: o Honcho integra por MCP, e é o caminho certo para servir o
+Hermes e os outros harness de uma vez só.** Configurar uma vez, todos usam a
+mesma memória.
+
+## 6. Trocar o modelo de texto (documentado, ainda não aplicado)
+
+A doc de configuração diz explicitamente:
+
+> `openai` — OpenAI ou qualquer endpoint compatível (OpenRouter, Together,
+> Fireworks, LiteLLM, vLLM, **Ollama**).
+> `DERIVER_MODEL_CONFIG__TRANSPORT=openai` +
+> `DERIVER_MODEL_CONFIG__OVERRIDES__BASE_URL=http://...`
+
+**Requisito duro:** "All Honcho agents (deriver, dialectic, dream) require tool
+calling." O modelo escolhido precisa suportar **tool calling no formato OpenAI**.
+Isso elimina modelos pequenos de conversa sem function calling.
+
+Bloco para o `.env` do Honcho (modelo ainda a escolher):
+
+```
+LLM_OPENAI_API_KEY=ollama
+DERIVER_MODEL_CONFIG__TRANSPORT=openai
+DERIVER_MODEL_CONFIG__MODEL=<modelo>
+DERIVER_MODEL_CONFIG__OVERRIDES__BASE_URL=http://host.docker.internal:11434/v1
+```
+
+E o embedding pode ficar no Gemini **ou** ir junto para o Ollama
+(`EMBEDDING_MODEL_CONFIG__TRANSPORT=openai` + `MODEL=qwen3-embedding:0.6b`),
+mas trocar embedding exige **reindexar** — 304 + 10 vetores hoje.
+
+> `host.docker.internal` é o endereço do host visto de dentro do contêiner no
+> Docker Desktop; no Linux puro seria o IP da bridge. **Não testado aqui.**
