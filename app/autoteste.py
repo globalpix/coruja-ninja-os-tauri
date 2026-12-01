@@ -46,8 +46,12 @@ def acha_chromium():
     return None
 
 
-def cdp(ws_url, metodo, params=None, session=None):
-    """Chamada CDP crua por websocket, sem dependência externa."""
+def conecta(ws_url):
+    """Abre UMA conexão CDP e devolve (chama, sock).
+
+    Override de emulação (Emulation.setDeviceMetricsOverride) vale por conexão:
+    em conexões separadas a tela nunca muda de tamanho de verdade.
+    """
     import socket
     import base64
     import struct
@@ -100,12 +104,23 @@ def cdp(ws_url, metodo, params=None, session=None):
             except json.JSONDecodeError:
                 continue
 
-    envia({"id": 1, "method": metodo, "params": params or {}})
-    while True:
-        msg = recebe()
-        if msg.get("id") == 1:
-            sock.close()
-            return msg
+    def chama(metodo, params=None):
+        envia({"id": 1, "method": metodo, "params": params or {}})
+        while True:
+            msg = recebe()
+            if msg.get("id") == 1:
+                return msg
+
+    return chama, sock
+
+
+def cdp(ws_url, metodo, params=None, session=None):
+    """Uma chamada só, em conexão própria: abre, pergunta, fecha."""
+    chama, sock = conecta(ws_url)
+    try:
+        return chama(metodo, params)
+    finally:
+        sock.close()
 
 
 def main():
@@ -121,10 +136,15 @@ def main():
             "--headless=new",
             "--disable-gpu",
             "--no-sandbox",
+            # Impede que a tela virtual de 800x600 do headless mande no layout:
+            # sem isto o --window-size é ignorado e tudo cai no modo empilhado.
+            "--ozone-override-screen-size=1600,1000",
             # Janela fixa: o layout de 5 colunas só existe acima de 1100px.
             # Emulation.setDeviceMetricsOverride não persiste aqui, porque cada
             # comando CDP abre e fecha a própria conexão.
             "--window-size=1600,1000",
+            # Zoom mínimo 0.25: o painel é usado com a Lupa do Windows ampliando.
+            "--force-device-scale-factor=1",
             f"--remote-debugging-port={PORTA}",
             f"--user-data-dir={perfil}",
             "about:blank",
@@ -183,6 +203,22 @@ def main():
                         "nativeVirtualKeyCode": 9,
                     },
                 )
+
+        def espera_pronto(segundos=12):
+            """Espera o documento terminar de carregar e a barra existir.
+
+            Dormir um tempo fixo dava corrida: o primeiro Tab às vezes chegava
+            antes do documento novo e ficava no body, e o teste acusava falha
+            que não existia.
+            """
+            for _ in range(segundos * 4):
+                if avalia(
+                    "document.readyState === 'complete'"
+                    " && !!document.querySelector('.barra-nomes')"
+                ):
+                    return True
+                time.sleep(0.25)
+            return False
 
         print("\n== Conteúdo carregado ==")
         titulo = avalia("document.querySelector('h1')?.textContent")
@@ -256,6 +292,7 @@ def main():
                   temIcone: !!icone,
                   contraste: icone ? razao(icone) : razao(a),
                   href,
+                  tab: a.tabIndex,
                   destinoExiste: href.startsWith('#') && !!document.querySelector(href)
                 };
               };
@@ -268,6 +305,7 @@ def main():
               const cs = getComputedStyle(primeiro);
               return {
                 rotuloIcones: icones.getAttribute('aria-label'),
+                oculta: icones.getAttribute('aria-hidden') === 'true',
                 rotuloNomes: nomes.getAttribute('aria-label'),
                 itensIcones: [...icones.querySelectorAll('a')].map(mede),
                 itensNomes: [...nomes.querySelectorAll('a')].map(mede),
@@ -312,9 +350,9 @@ def main():
             ok("coluna de ícones tem 4 itens", len(icones) == 4, f"{len(icones)} itens")
             ok("coluna de nomes tem 4 itens", len(nomes) == 4, f"{len(nomes)} itens")
             ok(
-                "cada ícone tem nome acessível escrito",
-                all(i["nome"] for i in icones),
-                ", ".join(i["nome"] or "(vazio)" for i in icones),
+                "coluna de ícones é decorativa: fora do Tab e do leitor de tela",
+                lateral["oculta"] is True and all(i["tab"] == -1 for i in icones),
+                f"aria-hidden={lateral['oculta']}, tabindex={[i['tab'] for i in icones]}",
             )
             ok(
                 "cada ícone tem alvo de pelo menos 44x44",
@@ -418,14 +456,15 @@ def main():
                 f"{item['contraste']}:1",
             )
 
-        print("\n== Foco ao tabular: pular → ícones → nomes ==")
+        print("\n== Foco ao tabular: pular → os 4 itens com rótulo ==")
         # Recarrega antes de tabular: o navegador guarda de onde o Tab parou, e a
         # checagem anterior deixou o foco na barra. Carga limpa = primeiro Tab
         # começa no topo da página, como para quem chega agora.
         cdp(alvo["webSocketDebuggerUrl"], "Page.navigate", {"url": URL})
-        time.sleep(3)
+        espera_pronto()
+        time.sleep(0.3)
         focados = []
-        for _ in range(9):  # 1 = pular; 2..5 = ícones; 6..9 = nomes escritos
+        for _ in range(5):  # 1 = pular; 2..5 = os quatro itens com rótulo
             tabula()
             focados.append(
                 avalia(
@@ -451,19 +490,17 @@ def main():
             bool(focados) and "pular" in focados[0]["classe"],
             focados[0]["txt"] if focados else "sem foco",
         )
-        classes_icones = [(f["classe"] or "").split() for f in focados[1:5]]
-        classes_nomes = [(f["classe"] or "").split() for f in focados[5:9]]
-        icones_tab = [f["nome"] for f in focados[1:5]]
-        nomes_tab = [f["nome"] for f in focados[5:9]]
+        classes_nomes = [(f["classe"] or "").split() for f in focados[1:5]]
+        nomes_tab = [f["nome"] for f in focados[1:5]]
         ok(
-            "Tab passa pelos 4 ícones na ordem escrita",
-            icones_tab == ESPERADOS and all("nav-icone-item" in c for c in classes_icones),
-            ", ".join(icones_tab) or "nenhum",
-        )
-        ok(
-            "Tab chega aos 4 nomes escritos, na mesma ordem",
+            "Tab percorre os 4 itens na ordem escrita",
             nomes_tab == ESPERADOS and all("nav-item" in c for c in classes_nomes),
             ", ".join(nomes_tab) or "nenhum",
+        )
+        ok(
+            "Tab não para nos ícones decorativos",
+            not any("nav-icone-item" in (f["classe"] or "") for f in focados),
+            f"{len(focados)} paradas até o conteúdo",
         )
         for f in focados[1:]:
             largura = float((f["outline"] or "0px").replace("px", "") or 0)
@@ -558,47 +595,71 @@ def main():
             ok("sem rolagem horizontal na página", medidas["semRolagemHorizontal"] is True)
 
         print("\n== Tela estreita (celular e zoom alto): empilha sem perder nada ==")
-        cdp(
-            alvo["webSocketDebuggerUrl"],
-            "Emulation.setDeviceMetricsOverride",
-            {"width": 420, "height": 900, "deviceScaleFactor": 1, "mobile": True},
-        )
+        # Uma conexão só, do override até a medida: o override de tela vale por
+        # conexão CDP, e cada cdp() abre e fecha a sua. Em conexões separadas a
+        # tela nunca fica em 420px — era por isso que este bloco passava medindo
+        # o desktop.
+        chama, sock = conecta(alvo["webSocketDebuggerUrl"])
+        try:
+            chama(
+                "Emulation.setDeviceMetricsOverride",
+                {"width": 420, "height": 900, "deviceScaleFactor": 1, "mobile": True},
+            )
+            time.sleep(1)
+            r = chama(
+                "Runtime.evaluate",
+                {
+                    "expression": """
+                    (() => {
+                      const visivel = (sel) => {
+                        const el = document.querySelector(sel);
+                        if (!el) return false;
+                        const r = el.getBoundingClientRect();
+                        return r.width > 0 && r.height > 0;
+                      };
+                      return {
+                        vw: window.innerWidth,
+                        scrollWidth: document.documentElement.scrollWidth,
+                        icones: visivel('.barra-icones'),
+                        nomes: visivel('.barra-nomes'),
+                        conteudo: visivel('#conteudo'),
+                        contexto: visivel('#contexto'),
+                        semRolagemHorizontal:
+                          document.documentElement.scrollWidth <= window.innerWidth + 2,
+                        colunas: getComputedStyle(document.querySelector('.estrutura')).gridTemplateColumns
+                      };
+                    })()
+                    """,
+                    "returnByValue": True,
+                    "awaitPromise": True,
+                },
+            )
+            estreito = r.get("result", {}).get("result", {}).get("value")
+            chama("Emulation.clearDeviceMetricsOverride")
+        finally:
+            sock.close()
         time.sleep(1)
-        estreito = avalia(
-            """
-            (() => {
-              const visivel = (sel) => {
-                const el = document.querySelector(sel);
-                if (!el) return false;
-                const r = el.getBoundingClientRect();
-                return r.width > 0 && r.height > 0;
-              };
-              return {
-                vw: window.innerWidth,
-                icones: visivel('.barra-icones'),
-                nomes: visivel('.barra-nomes'),
-                conteudo: visivel('#conteudo'),
-                contexto: visivel('#contexto'),
-                semRolagemHorizontal:
-                  document.documentElement.scrollWidth <= window.innerWidth + 2,
-                colunas: getComputedStyle(document.querySelector('.estrutura')).gridTemplateColumns
-              };
-            })()
-            """
-        )
         if isinstance(estreito, dict):
+            ok(
+                "a tela está mesmo em 420px",
+                estreito["vw"] == 420,
+                f"innerWidth={estreito['vw']}px",
+            )
             ok(
                 "em 420px as quatro regiões continuam na tela",
                 all(estreito[k] for k in ("icones", "nomes", "conteudo", "contexto")),
                 ", ".join(f"{k}={estreito[k]}" for k in ("icones", "nomes", "conteudo", "contexto")),
             )
             ok(
-                "em 420px não nasce rolagem horizontal",
-                estreito["semRolagemHorizontal"] is True,
+                "em 420px o layout empilha numa coluna",
+                len(estreito["colunas"].split()) == 1,
                 f"colunas: {estreito['colunas']}",
             )
-        cdp(alvo["webSocketDebuggerUrl"], "Emulation.clearDeviceMetricsOverride")
-        time.sleep(1)
+            ok(
+                "em 420px não nasce rolagem horizontal",
+                estreito["semRolagemHorizontal"] is True,
+                f"scrollWidth={estreito['scrollWidth']}, colunas: {estreito['colunas']}",
+            )
 
         print("\n== Landmarks: nav, main, complementary ==")
         marcos = avalia(
@@ -844,6 +905,90 @@ def main():
             f"{len(corpo.get('alvos', []))} tarefas na prévia",
         )
 
+        print("\n== confirmação por voz antes de parar ==")
+
+        # Um clique só abre a prévia e o microfone: nunca para nada.
+        achou = avalia(
+            """
+            (() => {
+              const b = [...document.querySelectorAll('button')]
+                .find((x) => x.getAttribute('aria-describedby') === 'explica-parada');
+              if (!b) return false;
+              b.click();
+              return true;
+            })()
+            """
+        )
+        ok("botão Parar tudo existe e abre a confirmação", achou is True)
+
+        # A prévia lista as tarefas pelo CLI do Hermes: leva alguns segundos.
+        voz = {}
+        for _ in range(30):
+            time.sleep(1)
+            voz = (
+                avalia(
+                    """
+            (() => {
+              const aviso = document.querySelector('[data-voz]');
+              const botao = [...document.querySelectorAll('button')]
+                .find((x) => x.getAttribute('aria-describedby') === 'explica-parada');
+              const caixa = botao ? botao.getBoundingClientRect() : null;
+              return {
+                estado: aviso ? aviso.getAttribute('data-voz') : null,
+                texto: aviso ? (aviso.textContent || '').trim() : null,
+                rotulo: botao ? (botao.textContent || '').trim() : null,
+                altura: caixa ? Math.round(caixa.height) : 0,
+                largura: caixa ? Math.round(caixa.width) : 0
+              };
+            })()
+            """
+                )
+                or {}
+            )
+            if voz.get("estado") in ("ouvindo", "sem-voz"):
+                break
+        ok(
+            "o painel diz em que pé está a confirmação por voz",
+            voz.get("estado") in ("ouvindo", "sem-voz"),
+            str(voz.get("estado")),
+        )
+        ok("o aviso de voz é lido, não só colorido", bool(voz.get("texto")), str(voz.get("texto")))
+        ok(
+            "o botão de confirmar mantém alvo de 48px",
+            (voz.get("altura") or 0) >= 48 and (voz.get("largura") or 0) >= 48,
+            f"{voz.get('largura')}x{voz.get('altura')}px",
+        )
+        ok(
+            "depois do primeiro clique ele pede confirmação",
+            "Confirmar" in (voz.get("rotulo") or ""),
+            str(voz.get("rotulo")),
+        )
+
+        # Escape desfaz a espera sem parar nada.
+        for tipo in ("rawKeyDown", "keyUp"):
+            cdp(
+                alvo["webSocketDebuggerUrl"],
+                "Input.dispatchKeyEvent",
+                {
+                    "type": tipo,
+                    "key": "Escape",
+                    "code": "Escape",
+                    "windowsVirtualKeyCode": 27,
+                    "nativeVirtualKeyCode": 27,
+                },
+            )
+        time.sleep(1)
+        voltou = avalia(
+            """
+            (() => {
+              const b = [...document.querySelectorAll('button')]
+                .find((x) => x.getAttribute('aria-describedby') === 'explica-parada');
+              return b ? (b.textContent || '').trim() : null;
+            })()
+            """
+        )
+        ok("Escape cancela a espera e volta ao botão inicial", voltou == "Parar tudo", str(voltou))
+
         print("\n== aria-current acompanha a seção ==")
 
         def atual_marcada():
@@ -866,7 +1011,12 @@ def main():
         ok("aria-current usa o valor location", no_topo.get("valor") == "location", str(no_topo.get("valor")))
 
         cdp(alvo["webSocketDebuggerUrl"], "Page.navigate", {"url": URL.rstrip("/") + "/#tarefas"})
-        time.sleep(3)
+        espera_pronto()
+        # O hash é aplicado pelo navegador; espera ele existir antes de medir.
+        for _ in range(20):
+            if avalia("window.location.hash") == "#tarefas":
+                break
+            time.sleep(0.25)
         em_tarefas = atual_marcada() or {}
         ok("em #tarefas, a atual é Tarefas", em_tarefas.get("rotulo") == "Tarefas", str(em_tarefas.get("rotulo")))
         ok("depois de navegar, continua só uma marcada", em_tarefas.get("qtd") == 1, f"{em_tarefas.get('qtd')} marcadas")
