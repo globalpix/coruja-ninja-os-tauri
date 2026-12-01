@@ -53,10 +53,14 @@ ruim.
   **completa**, igual a primeira (decisão do Fabricio por voz em 2026-11-30:
   "atestado completo toda vez"). O atestado é sempre sobre o estado de agora, e
   estado de agora ele não sabe sem ouvir.
-- **RF-2.5** A abertura **espera a verificação terminar** antes da primeira
-  palavra. Ela não fala "um instante" e depois o resultado: fala uma vez, já com
-  o resultado na mão. Exceção única: se estourar o teto da 2.9, ela fala o que
-  sabe e depois completa.
+- **RF-2.5** A verificação roda **em paralelo**; a fala acompanha o que vai
+  terminando, em vez de esperar o conjunto (decisão do Fabricio por voz em
+  2026-11-30). Ela **não** começa pelo "um instante". Três regras:
+  (a) o que passa é dito no mesmo instante em que passa, curto, um nome por vez;
+  (b) o que falha é dito **na hora** e interrompe a narração dos aprovados — não
+  se continua a lista feliz depois da primeira falha;
+  (c) a frase padrão só sai **depois que a última checagem terminar**, e só se
+  for verdadeira (RF-2.6.1). Nunca antes, porque antes é palpite.
 
 ## 2.5 A frase de abertura
 
@@ -100,7 +104,12 @@ frase.
 | 2.6.3 | Boca (voz principal alcançável) | obrigatória | se **nenhuma** voz responde: degradada. Se só a **de reserva** responde: ressalva anunciada antes do atestado (RF-2.9) |
 | 2.6.4 | Tecla de abrir ainda registrada no Windows (mesma checagem do RF-1.37) | não obrigatória | ressalva |
 | 2.6.5 | Modelo de linguagem alcançável (uma resposta curta de teste) | não obrigatória | ressalva |
-| 2.6.6 | Tarefas pendentes ou que falharam desde a última abertura | informativa | nunca muda a frase |
+| 2.6.6 | **Sincronia dos dados** — o último commit do cofre (data e se está enviado ao GitHub), quem está sincronizado e quem não está | **obrigatória** | ressalva. É a **última** checagem da abertura (2.6.7) |
+| 2.6.7 | Tarefas pendentes ou que falharam desde a última abertura | informativa | nunca muda a frase |
+
+**A última checagem é a de sincronia** (2.6.6), por decisão do Fabricio: ela é a
+mais lenta (git, rede) e é a que ele mais quer saber antes de entrar no painel.
+Ela fecha a abertura e libera a frase padrão, o sino e a Major.
 
 - **RF-2.11** A ordem da tabela é só de leitura. A verificação pode ser feita em
   paralelo, desde que a fala respeite a prioridade de 2.7.1.
@@ -143,9 +152,18 @@ frase.
   ordem é esta, e não o contrário — **desde que** a ressalva venha na mesma
   respiração, sem pausa longa entre a afirmação e a negação. Ressalva que chega
   depois de uma pausa não corrige nada: quem parou de ouvir já ouviu "online".
-- **2.7.5 Pendência** (2.6.6) — **não** é falada na abertura. Ela existe para a
+- **2.7.5 Pendência** (2.6.7) — **não** é falada na abertura. Ela existe para a
   seção 3, quando ele perguntar "e aí, o que tem?". Falar pendência na abertura
   atrasa o atestado e enterra o recado.
+- **2.7.6 Narração em paralelo** (RF-2.5) — a fala sai conforme a checagem
+  termina, não em bloco no fim. Regra de ritmo, para caber no orçamento da 2.9:
+  **um nome por checagem**, sem adjetivo, sem repetir o nome duas vezes, e sem
+  frase de ligação ("agora vou verificar"). Exemplo de forma, não de texto final:
+  "memória ok. cérebro ok. sincronia: commit de hoje, enviado."
+- **2.7.7 Uma falha muda o tom.** Depois da primeira falha, a narração dos
+  aprovados **para** (RF-2.5b). Ela diz a falha e, se o Fabricio não interromper,
+  termina com a frase de ressalva ou de degradada. Continuar listando sucessos
+  depois do problema é o jeito mais rápido de ensinar alguém a não ouvir.
 - **RF-2.15** Nenhuma dessas frases usa tom de humor ou deboche. O registro seco
   do `persona-tom.md` é para quando ele fala besteira, não para informar estado.
 
@@ -164,6 +182,12 @@ frase.
   audível da primeira palavra**. Medir **20 repetições**: todas as 20 com t1
   abaixo de **1,5 s**, e a mediana abaixo de **800 ms**. Esse é o orçamento de
   abertura; é ele que a RF-2.13 usa.
+- **Tempo até o atestado** (obrigatório desde a narração em paralelo) — t2 é o
+  **fim audível da frase padrão**, com a última checagem incluída. Medir **20
+  repetições**: todas as 20 com t2 abaixo de **5 s**, mediana abaixo de **3 s**.
+  Até 5 s porque a checagem de sincronia depende de git e de rede (2.6.6); acima
+  disso ela para de narrar, fala o que já sabe e diz que a sincronia não veio —
+  mentir pressa é pior que demorar.
 - **Teto de verificação** — nenhuma checagem isolada pode passar de **600 ms**.
   Estourou, o resultado é desconhecido (2.3.7).
 - **Verdade do atestado** — teste de mentira deliberada: desligar uma peça
@@ -219,6 +243,17 @@ frase.
   sem pausa entre a afirmação e a negação.
 - **CA-2.21** Adicionar uma peça nova ao conjunto de verificação (simulada como
   fora do ar): a frase padrão **para de sair** sem precisar editar a seção.
+- **CA-2.22** A primeira palavra sai antes da verificação terminar: soltar uma
+  checagem lenta de propósito (sincronia) e medir — a fala começa antes, e a
+  primeira coisa ouvida é **estado**, não "um instante".
+- **CA-2.23** Checagem de sincronia relata o último commit **real**: sabotar o
+  cofre com uma alteração não commitada e acionar — a fala diz "não enviado", e
+  não "enviado". 10 em 10.
+- **CA-2.24** Falha no meio da narração: derrubar a rede durante a abertura —
+  os aprovados param de ser listados no instante da falha (2.7.7); a fala
+  **não** continua "cérebro ok, tecla ok" depois do erro.
+- **CA-2.25** Tempo até o atestado: 20 acionamentos com sincronia lenta — todas
+  com t2 abaixo de 5 s, mediana abaixo de 3 s.
 
 ## 2.11 Fora de escopo desta seção
 
@@ -230,10 +265,10 @@ frase.
 
 ## 2.12 O que preciso decidir com o Fabricio
 
-0. **Narração por grupos** (levantado em 2026-11-30): ele descreveu a abertura
-   dizendo em voz alta "analisando memória", "analisando rede" e só abrindo a
-   janela no fim. Isso estoura o teto de 1,5 s. Duas saídas em
-   `docs/referencias/som-da-major.md` (2.9-A e 2.9-B). **Precisa decidir.**
+0. ~~**Narração por grupos**~~ — **fechado por voz em 2026-11-30**: narração
+   **em paralelo**, dizendo o que vai passando, com a sincronia dos dados como
+   última checagem (2.6.6), e a janela abrindo depois do atestado. Virou RF-2.5
+   reescrita, 2.7.6, 2.7.7 e o teto novo de t2 (2.9).
 1. ~~**A frase padrão**~~ — **fechado por voz em 2026-11-30**: fica "Senhor,
    todos os sistemas online", **desde que seja verdadeira** (RF-2.6.1). Se não
    for, ela não é dita.
@@ -301,3 +336,11 @@ aprovação.
   Consequência registrada, que ele aceitou: o atestado passa a custar a mesma
   verificação e o mesmo tempo a cada acionamento (teto 1,5 s), em vez de ser
   instantâneo. A saída se ele se cansar é a CA-2.13 (falar por cima corta).
+- 2026-11-30 — **decisão do Fabricio por voz: narração em paralelo + sincronia no
+  fim.** RF-2.5 reescrita (fala acompanha a verificação; falha interrompe a lista;
+  frase padrão só no fim e só se verdadeira). Nova checagem 2.6.6, obrigatória,
+  **última** e a mais lenta: último commit do cofre, o que está enviado e o que
+  não. 2.7.6 (ritmo) e 2.7.7 (uma falha muda o tom) criados. Teto novo: t2 até
+  5 s, mediana até 3 s — o 1,5 s antigo virou t1 (primeira palavra), não t2.
+  CA-2.22 a CA-2.25 entram. Painel e perguntas de status/banco ficam fora desta
+  seção, na aplicação.
