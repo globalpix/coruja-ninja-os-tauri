@@ -2,6 +2,40 @@
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import type { Painel } from "@/lib/painel";
+import { confirmaPorVoz, negaPorVoz } from "@/lib/confirma-voz";
+import Inicio from "./Inicio";
+
+// A Web Speech API não está nos tipos do lib.dom (só existe com prefixo webkit).
+type Escuta = {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  continuous: boolean;
+  start(): void;
+  abort(): void;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+};
+type ConstrutorEscuta = new () => Escuta;
+
+function construtorEscuta(): ConstrutorEscuta | undefined {
+  const janela = window as unknown as {
+    SpeechRecognition?: ConstrutorEscuta;
+    webkitSpeechRecognition?: ConstrutorEscuta;
+  };
+  return janela.SpeechRecognition ?? janela.webkitSpeechRecognition;
+}
+
+function falar(texto: string): boolean {
+  if (!("speechSynthesis" in window)) return false;
+  const fala = new SpeechSynthesisUtterance(texto);
+  fala.lang = "pt-BR";
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(fala);
+  return true;
+}
+
+const ESCUTA_MS = 20000;
 
 const ROTULOS: Record<string, string> = {
   ok: "funcionando",
@@ -22,7 +56,7 @@ const STATUS_TAREFA: Record<string, string> = {
 const REGIOES = [
   { tecla: "1", id: "atalhos", nome: "barra de ícones" },
   { tecla: "2", id: "navegacao", nome: "navegação" },
-  { tecla: "3", id: "conteudo", nome: "conversa" },
+  { tecla: "3", id: "conversa", nome: "conversa" },
   { tecla: "4", id: "registro", nome: "registro" },
   { tecla: "5", id: "contexto", nome: "contexto" },
 ];
@@ -64,6 +98,9 @@ export default function MissionControl({
   const [recolhido, setRecolhido] = useState(false);
   const [previa, setPrevia] = useState<{ alvos: { tipo: string; nome: string }[]; avisos: string[] } | null>(null);
   const botaoParar = useRef<HTMLButtonElement>(null);
+  const escuta = useRef<Escuta | null>(null);
+  const relogioVoz = useRef<number | null>(null);
+  const [voz, setVoz] = useState<"calada" | "ouvindo" | "sem-voz" | "sem-resposta">("calada");
 
   // O registro é a memória do que o painel fez: mais novo no topo, sem rolagem
   // automática e sem precisar de estado de servidor.
@@ -91,19 +128,123 @@ export default function MissionControl({
     }
   }, [anota]);
 
+  // "Parar tudo" só vale depois de uma confirmação. A voz repete a prévia em
+  // áudio e escuta "pode parar" (ou "cancelar"); o teclado continua valendo.
+  const fechaMic = useCallback(() => {
+    if (relogioVoz.current !== null) {
+      window.clearTimeout(relogioVoz.current);
+      relogioVoz.current = null;
+    }
+    escuta.current?.abort();
+    escuta.current = null;
+  }, []);
+
+  const cancela = useCallback(() => {
+    fechaMic();
+    setVoz("calada");
+    setAguardandoParada(false);
+    anota("Parada cancelada.");
+    botaoParar.current?.focus();
+  }, [anota, fechaMic]);
+
+  const confirmaTudo = useCallback(async () => {
+    fechaMic();
+    setVoz("calada");
+    setAguardandoParada(false);
+    setOcupado(true);
+    try {
+      const resp = await fetch("/api/parar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmar: true }),
+      });
+      const dados = (await resp.json()) as { resultados?: Resultado[] };
+      const resultados = dados.resultados ?? [];
+      await recarregar();
+      const falhas = resultados.filter((r) => !r.ok);
+      anota(
+        resultados.length === 0
+          ? "Nada estava rodando. Nenhum agente foi parado."
+          : `${resultados.length - falhas.length} de ${resultados.length} tarefas paradas e travadas.` +
+              (falhas.length ? ` Falhou em: ${falhas.map((f) => f.id).join(", ")}.` : ""),
+      );
+    } catch {
+      anota("Não consegui parar as tarefas.");
+    } finally {
+      setOcupado(false);
+    }
+  }, [recarregar, anota, fechaMic]);
+
+  const ouveConfirmacao = useCallback(
+    (quantos: number) => {
+      const semAlvo = quantos === 0;
+      falar(
+        semAlvo
+          ? "Nada está rodando. Diga cancelar para fechar."
+          : `${quantos} ${quantos === 1 ? "tarefa será parada" : "tarefas serão paradas"}. Diga pode parar para confirmar, ou cancelar.`,
+      );
+
+      const Ctor = construtorEscuta();
+      if (!Ctor) {
+        setVoz("sem-voz");
+        anota("Este navegador não escuta voz. Aperte Confirmar de novo, ou Escape.");
+        return;
+      }
+
+      fechaMic();
+      const nova = new Ctor();
+      nova.lang = "pt-BR";
+      nova.interimResults = true;
+      nova.maxAlternatives = 1;
+      nova.continuous = true;
+      nova.onresult = (evento) => {
+        const dito = Array.from(
+          { length: evento.results.length },
+          (_, i) => evento.results[i][0]?.transcript ?? "",
+        ).join(" ");
+        if (negaPorVoz(dito)) {
+          cancela();
+        } else if (confirmaPorVoz(dito)) {
+          void confirmaTudo();
+        }
+      };
+      nova.onerror = () => {
+        fechaMic();
+        setVoz("sem-voz");
+        anota("Não consegui ouvir o microfone. Aperte Confirmar de novo, ou Escape.");
+      };
+
+      escuta.current = nova;
+      try {
+        nova.start();
+        setVoz("ouvindo");
+      } catch {
+        fechaMic();
+        setVoz("sem-voz");
+        anota("O microfone não abriu. Aperte Confirmar de novo, ou Escape.");
+        return;
+      }
+
+      relogioVoz.current = window.setTimeout(() => {
+        fechaMic();
+        setVoz("sem-resposta");
+        anota("Não ouvi confirmação. Aperte Confirmar, ou Ouvir de novo.");
+      }, ESCUTA_MS);
+    },
+    [anota, cancela, confirmaTudo, fechaMic],
+  );
+
+  useEffect(() => fechaMic, [fechaMic]);
+
   // Escape cancela a parada — quem aperta por engano consegue voltar.
   useEffect(() => {
     if (!aguardandoParada) return;
     const aoTecla = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setAguardandoParada(false);
-        anota("Parada cancelada.");
-        botaoParar.current?.focus();
-      }
+      if (e.key === "Escape") cancela();
     };
     window.addEventListener("keydown", aoTecla);
     return () => window.removeEventListener("keydown", aoTecla);
-  }, [aguardandoParada, anota]);
+  }, [aguardandoParada, cancela]);
 
   // Alt+1..5 move o foco para a coluna. Sem isso, cinco colunas custam até 9
   // tabs para atravessar.
@@ -178,45 +319,26 @@ export default function MissionControl({
   );
 
   const paraTudo = async () => {
-    if (!aguardandoParada) {
-      setAguardandoParada(true);
-      anota("Buscando o que seria parado. Escape cancela.");
-      try {
-        const resp = await fetch("/api/parar", { method: "POST" });
-        const dados = await resp.json();
-        setPrevia({ alvos: dados.alvos ?? [], avisos: dados.avisos ?? [] });
-        anota(
-          `Confirmar: ${dados.alvos?.length ?? 0} tarefas seriam paradas. ` +
-            "Aperte de novo para parar de verdade, ou Escape para cancelar.",
-        );
-      } catch {
-        anota("Não consegui listar o que seria parado.");
-      }
+    if (aguardandoParada) {
+      void confirmaTudo();
       return;
     }
 
-    setAguardandoParada(false);
-    setOcupado(true);
+    setAguardandoParada(true);
+    anota("Buscando o que seria parado. Escape cancela.");
+    falar("Buscando o que seria parado.");
     try {
-      const resp = await fetch("/api/parar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confirmar: true }),
-      });
-      const dados = (await resp.json()) as { resultados?: Resultado[] };
-      const resultados = dados.resultados ?? [];
-      await recarregar();
-      const falhas = resultados.filter((r) => !r.ok);
+      const resp = await fetch("/api/parar", { method: "POST" });
+      const dados = await resp.json();
+      setPrevia({ alvos: dados.alvos ?? [], avisos: dados.avisos ?? [] });
+      const quantos = dados.alvos?.length ?? 0;
       anota(
-        resultados.length === 0
-          ? "Nada estava rodando. Nenhum agente foi parado."
-          : `${resultados.length - falhas.length} de ${resultados.length} tarefas paradas e travadas.` +
-              (falhas.length ? ` Falhou em: ${falhas.map((f) => f.id).join(", ")}.` : ""),
+        `Confirmar: ${quantos} tarefas seriam paradas. ` +
+          "Diga “pode parar”, aperte de novo, ou Escape para cancelar.",
       );
+      ouveConfirmacao(quantos);
     } catch {
-      anota("Não consegui parar as tarefas.");
-    } finally {
-      setOcupado(false);
+      anota("Não consegui listar o que seria parado.");
     }
   };
 
@@ -353,6 +475,35 @@ export default function MissionControl({
             Parar encerra o agente de cada tarefa (SIGTERM e, se preciso, SIGKILL) e trava a
             tarefa para não ser reenviada. O gateway, este painel e os serviços continuam no ar.
           </p>
+
+          {aguardandoParada && (
+            <p
+              className="muted"
+              role="status"
+              aria-live="polite"
+              data-voz={voz}
+              style={{ margin: 0 }}
+            >
+              {voz === "ouvindo"
+                ? "Ouvindo: diga “pode parar” para confirmar, ou “cancelar”."
+                : voz === "sem-voz"
+                  ? "Sem voz neste navegador: aperte Confirmar de novo, ou Escape."
+                  : voz === "sem-resposta"
+                    ? "Não ouvi nada. Aperte Confirmar, ou Ouvir de novo."
+                    : "Confirmando por voz…"}
+            </p>
+          )}
+
+          {voz === "sem-resposta" && aguardandoParada && (
+            <button
+              type="button"
+              className="botao botao-mini"
+              onClick={() => ouveConfirmacao(previa?.alvos.length ?? 0)}
+              aria-label="Ouvir a confirmação por voz de novo"
+            >
+              Ouvir de novo
+            </button>
+          )}
 
           {previa && aguardandoParada && (
             <section className="cartao" data-estado="aviso" aria-labelledby="titulo-previa">

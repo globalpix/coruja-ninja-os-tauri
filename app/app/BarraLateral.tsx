@@ -83,9 +83,17 @@ export default function BarraLateral() {
 
   return (
     <>
-      {/* Coluna 1: só ícone. O nome acessível vem do aria-label — não há texto
-          visível, e é o mesmo destino da coluna com rótulo. */}
-      <nav id="atalhos" className="barra-icones" aria-label="Atalhos por ícone" tabIndex={-1}>
+      {/* Coluna 1: só ícone — atalho visual para o mouse. Leva aos mesmos
+          quatro destinos da coluna com rótulo, então fica fora do Tab e do
+          leitor de tela: senão são 8 paradas para 4 destinos e dois landmarks
+          iguais, e o leitor anuncia a mesma navegação duas vezes. */}
+      <nav
+        id="atalhos"
+        className="barra-icones"
+        aria-label="Atalhos por ícone"
+        aria-hidden="true"
+        tabIndex={-1}
+      >
         {ITENS.map((item) => (
           <a
             key={item.href}
@@ -93,6 +101,7 @@ export default function BarraLateral() {
             href={item.href}
             aria-label={item.rotulo}
             title={item.rotulo}
+            tabIndex={-1}
             // A seção atual é marcada com aria-current só na coluna com rótulo:
             // dois donos do "atual" confundiriam o leitor de tela.
             data-atual={ativa === item.href ? "sim" : undefined}

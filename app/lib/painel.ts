@@ -3,12 +3,23 @@ import { promisify } from "node:util";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
+import { join } from "node:path";
 
 const exec = promisify(execFile);
 
 // O serviço do systemd não traz ~/.local/bin no PATH, e o CLI do Kanban mora lá.
 const HERMES =
   [`${homedir()}/.local/bin/hermes`, "/usr/local/bin/hermes"].find(existsSync) ?? "hermes";
+
+const COFRE = "/mnt/c/Users/fabri/SegundoCerebro";
+const STATE_DB = `${homedir()}/.hermes/state.db`;
+
+// O Next roda com cwd = app/ (é o WorkingDirectory do serviço); o .py não é
+// empacotado pelo build, então o caminho é resolvido em tempo de execução.
+const RITMO =
+  [join(process.cwd(), "lib", "ritmo.py"), join(process.cwd(), "app", "lib", "ritmo.py")].find(
+    existsSync,
+  ) ?? join(process.cwd(), "lib", "ritmo.py");
 
 export type Estado = "ok" | "aviso" | "erro";
 
@@ -30,6 +41,22 @@ export interface Painel {
   servicos: Servico[];
   tarefas: Tarefa[];
   resumo: { ok: number; aviso: number; erro: number };
+  memoria: Memoria;
+  ritmo: Ritmo;
+}
+
+/** Resumo do cofre: o gbrain indexa o git HEAD, então o commit é o "sync". */
+export interface Memoria {
+  ultimoSyncISO: string | null;
+  horasDesdeSync: number | null;
+  paginasRecentes: string[];
+  entraramHoje: number;
+}
+
+export interface Ritmo {
+  turnos: number;
+  mediaSegundos: number | null;
+  custoUSD: number;
 }
 
 const BOARD = process.env.PAINEL_BOARD ?? "coruja-interface";
@@ -102,9 +129,8 @@ async function checaGbrain(): Promise<Servico> {
 
 async function checaCofre(): Promise<Servico> {
   const base = { id: "cofre", nome: "Cofre (obsidian + github)" };
-  const caminho = "/mnt/c/Users/fabri/SegundoCerebro";
   try {
-    const pendentes = await roda("git", ["-C", caminho, "status", "--porcelain"]);
+    const pendentes = await roda("git", ["-C", COFRE, "status", "--porcelain"]);
     const qtd = pendentes.split("\n").filter((l) => l.trim()).length;
     if (qtd === 0) {
       return { ...base, estado: "ok", detalhe: "tudo commitado e enviado" };
@@ -186,14 +212,80 @@ export async function executaAcao(
   return resultados;
 }
 
+async function checaGateway(): Promise<Servico> {
+  const base = { id: "gateway", nome: "Gateway (mensagens)" };
+  try {
+    const saida = await roda("systemctl", ["--user", "is-active", "hermes-gateway.service"]);
+    const ativo = saida.trim() === "active";
+    return {
+      ...base,
+      estado: ativo ? "ok" : "erro",
+      detalhe: ativo ? "serviço ativo" : `serviço ${saida.trim()}`,
+    };
+  } catch {
+    return { ...base, estado: "aviso", detalhe: "não foi possível consultar o serviço" };
+  }
+}
+
+/** Puro por causa do teste: as duas saídas do git entram como texto. */
+export function parseMemoria(log: string, hoje: string, agoraMs: number): Memoria {
+  const linhas = log.split("\n");
+  const iso = linhas.find((l) => l.startsWith("@"))?.slice(1) ?? null;
+  const paginasRecentes: string[] = [];
+  for (const linha of linhas) {
+    const t = linha.trim();
+    if (!t || t.startsWith("@") || !t.endsWith(".md")) continue;
+    if (!paginasRecentes.includes(t)) paginasRecentes.push(t);
+    if (paginasRecentes.length === 3) break;
+  }
+  const entraramHoje = hoje.split("\n").filter((l) => l.trim().endsWith(".md")).length;
+  const horas = iso ? Math.max(0, (agoraMs - Date.parse(iso)) / 3_600_000) : null;
+  return { ultimoSyncISO: iso, horasDesdeSync: horas, paginasRecentes, entraramHoje };
+}
+
+async function leMemoria(): Promise<Memoria> {
+  try {
+    const [log, hoje] = await Promise.all([
+      roda("git", ["-C", COFRE, "log", "-n", "6", "--name-only", "--format=@%cI"], 10000),
+      roda(
+        "git",
+        ["-C", COFRE, "log", "--since=midnight", "--diff-filter=A", "--name-only", "--format="],
+        10000,
+      ),
+    ]);
+    return parseMemoria(log, hoje, Date.now());
+  } catch {
+    return { ultimoSyncISO: null, horasDesdeSync: null, paginasRecentes: [], entraramHoje: 0 };
+  }
+}
+
+async function leRitmo(): Promise<Ritmo> {
+  const vazio: Ritmo = { turnos: 0, mediaSegundos: null, custoUSD: 0 };
+  if (!existsSync(STATE_DB)) return vazio;
+  try {
+    const saida = await roda("python3", [RITMO, STATE_DB], 15000);
+    const d = JSON.parse(saida) as Partial<Ritmo>;
+    return {
+      turnos: d.turnos ?? 0,
+      mediaSegundos: d.mediaSegundos ?? null,
+      custoUSD: d.custoUSD ?? 0,
+    };
+  } catch {
+    return vazio;
+  }
+}
+
 export async function lePainel(): Promise<Painel> {
-  const [honcho, gbrain, cofre, tarefas] = await Promise.all([
+  const [honcho, gbrain, cofre, gateway, tarefas, memoria, ritmo] = await Promise.all([
     checaHoncho(),
     checaGbrain(),
     checaCofre(),
-    leTarefas(),
+    checaGateway(),
+    leTarefas(500),
+    leMemoria(),
+    leRitmo(),
   ]);
-  const servicos = [honcho, gbrain, cofre];
+  const servicos = [honcho, gbrain, cofre, gateway];
   const resumo = {
     ok: servicos.filter((s) => s.estado === "ok").length,
     aviso: servicos.filter((s) => s.estado === "aviso").length,
@@ -204,6 +296,8 @@ export async function lePainel(): Promise<Painel> {
     servicos,
     tarefas,
     resumo,
+    memoria,
+    ritmo,
   };
 }
 

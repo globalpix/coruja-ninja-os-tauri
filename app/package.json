@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 3900",
     "build": "next build",
-    "start": "next start -H 127.0.0.1 -p 3900"
+    "start": "next start -H 127.0.0.1 -p 3900",
+    "test": "node --test test/*.test.ts"
   },
   "dependencies": {
     "next": "16.4.6",
