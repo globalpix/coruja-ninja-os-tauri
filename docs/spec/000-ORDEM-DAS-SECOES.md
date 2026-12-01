@@ -22,6 +22,7 @@ usando o **EGM à mão** (elefante escreve, peixinho dourado cego revisa).
 | Documento | O que decide |
 |---|---|
 | `docs/persona-tom.md` | Registro **seco** para quando o Fabricio fala besteira (7 mecanismos tirados de um vídeo). Vale em todas as seções. |
+| `DESIGN.md` + `docs/design/acessibilidade.md` | Cor, tipografia, foco e contraste (a "seção transversal de acessibilidade" citada em 3.1). Tokens em `DESIGN.md`, verificação em `acessibilidade.md`. |
 
 ## Método por seção
 1. Escrever `docs/spec/<n>-<nome>.md` com a seção
