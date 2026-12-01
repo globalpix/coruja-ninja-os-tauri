@@ -29,9 +29,12 @@ export default function RootLayout({
         <a className="pular" href="#conteudo">
           Pular para o conteúdo
         </a>
+        {/* As quatro colunas do grid. As duas primeiras vêm da barra lateral;
+            main e aside vêm como filhos (o MissionControl devolve os dois,
+            sem elemento a mais no meio, para serem itens diretos do grid). */}
         <div className="estrutura">
           <BarraLateral />
-          <div className="principal">{children}</div>
+          {children}
         </div>
       </body>
     </html>

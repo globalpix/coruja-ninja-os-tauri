@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-// Barra lateral de navegação (linguagem da activity bar do VS Code).
-// Âncoras comuns, sem roteador: teclado, leitor de tela e lupa funcionam de fábrica.
+// Duas colunas de navegação, como no VS Code: 64px só de ícone (atalho visual),
+// 240px com ícone e rótulo escrito. Âncoras comuns, sem roteador: teclado,
+// leitor de tela e lupa funcionam de fábrica.
 const ITENS = [
   {
     href: "#inicio",
@@ -46,65 +47,75 @@ const ITENS = [
   },
 ];
 
-// A seção ativa é a última cujo topo já cruzou a linha de 25% da janela.
-function medeSecaoAtiva(): string {
-  const linha = window.innerHeight * 0.25;
-  let ativa = ITENS[0].href;
-  for (const { href } of ITENS) {
-    const alvo = document.querySelector(href);
-    if (alvo && alvo.getBoundingClientRect().top <= linha) ativa = href;
-  }
-  return ativa;
+function Icone({ children }: { children: React.ReactNode }) {
+  return (
+    <svg
+      className="nav-icone"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinejoin="miter"
+      strokeLinecap="round"
+    >
+      {children}
+    </svg>
+  );
 }
 
 export default function BarraLateral() {
   const [ativa, setAtiva] = useState(ITENS[0].href);
 
+  // Com painéis lado a lado não existe mais "seção que rolou até aqui": a marca
+  // segue o último destino pedido. A âncora já muda o hash; só escutamos.
   useEffect(() => {
-    // rAF: recalcula uma vez por quadro, não a cada pixel de rolagem.
-    let pendente = 0;
-    const aoRolar = () => {
-      if (pendente) return;
-      pendente = requestAnimationFrame(() => {
-        pendente = 0;
-        setAtiva(medeSecaoAtiva());
-      });
+    const le = () => {
+      const h = window.location.hash;
+      const alvo = ITENS.find((i) => i.href === h);
+      setAtiva(alvo ? alvo.href : ITENS[0].href);
     };
-    aoRolar();
-    window.addEventListener("scroll", aoRolar, { passive: true });
-    window.addEventListener("resize", aoRolar);
-    return () => {
-      cancelAnimationFrame(pendente);
-      window.removeEventListener("scroll", aoRolar);
-      window.removeEventListener("resize", aoRolar);
-    };
+    le();
+    window.addEventListener("hashchange", le);
+    return () => window.removeEventListener("hashchange", le);
   }, []);
 
   return (
-    <nav className="barra-lateral" aria-label="Navegação do painel">
-      {ITENS.map((item) => (
-        <a
-          key={item.href}
-          className="nav-item"
-          href={item.href}
-          aria-current={ativa === item.href ? "location" : undefined}
-        >
-          <svg
-            className="nav-icone"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            focusable="false"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinejoin="miter"
-            strokeLinecap="round"
+    <>
+      {/* Coluna 1: só ícone. O nome acessível vem do aria-label — não há texto
+          visível, e é o mesmo destino da coluna com rótulo. */}
+      <nav id="atalhos" className="barra-icones" aria-label="Atalhos por ícone" tabIndex={-1}>
+        {ITENS.map((item) => (
+          <a
+            key={item.href}
+            className="nav-icone-item"
+            href={item.href}
+            aria-label={item.rotulo}
+            title={item.rotulo}
+            // A seção atual é marcada com aria-current só na coluna com rótulo:
+            // dois donos do "atual" confundiriam o leitor de tela.
+            data-atual={ativa === item.href ? "sim" : undefined}
           >
-            {item.icone}
-          </svg>
-          <span>{item.rotulo}</span>
-        </a>
-      ))}
-    </nav>
+            <Icone>{item.icone}</Icone>
+          </a>
+        ))}
+      </nav>
+
+      {/* Coluna 2: ícone + rótulo escrito, sempre. */}
+      <nav id="navegacao" className="barra-nomes" aria-label="Navegação do painel" tabIndex={-1}>
+        {ITENS.map((item) => (
+          <a
+            key={item.href}
+            className="nav-item"
+            href={item.href}
+            aria-current={ativa === item.href ? "location" : undefined}
+          >
+            <Icone>{item.icone}</Icone>
+            <span>{item.rotulo}</span>
+          </a>
+        ))}
+      </nav>
+    </>
   );
 }

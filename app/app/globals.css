@@ -71,53 +71,6 @@ button:focus,
 }
 .pular:focus { left: var(--sm); top: var(--sm); }
 
-/* Estrutura: barra lateral à esquerda, conteúdo à direita.
-   Em tela estreita (ou 400% de zoom) vira barra horizontal acima do conteúdo,
-   para não esmagar o texto nem criar rolagem horizontal. */
-.estrutura {
-  display: flex;
-  gap: var(--md);
-  align-items: flex-start;
-}
-.principal { flex: 1 1 auto; min-width: 0; }
-
-.barra-lateral {
-  flex: 0 0 auto;
-  position: sticky;
-  top: var(--md);
-  display: flex;
-  flex-direction: column;
-  gap: var(--xs);
-  padding: var(--xs);
-  background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: 12px;
-}
-
-/* Rótulo escrito sempre visível. O ícone usa currentColor, então herda a cor
-   do texto: o contraste AAA do rótulo vale para o ícone, sem depender de cor. */
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: var(--sm);
-  min-width: var(--alvo);
-  min-height: var(--alvo);
-  padding: 0 var(--sm);
-  color: var(--text);
-  font-size: 1.25rem;
-  font-weight: 700;
-  text-decoration: none;
-  border: 2px solid transparent;
-  border-radius: 8px;
-}
-.nav-item:hover { background: var(--surface-2); color: var(--primary); }
-.nav-icone { width: 28px; height: 28px; flex: 0 0 auto; }
-
-@media (max-width: 900px) {
-  .estrutura { flex-direction: column; }
-  .barra-lateral { position: static; width: 100%; flex-direction: row; flex-wrap: wrap; }
-}
-
 .aviso {
   background: var(--surface);
   border: 2px solid var(--border);
@@ -213,7 +166,11 @@ button:focus,
 }
 
 .oculto-visual {
+  /* top/left fixos: um elemento absoluto no fim do fluxo aumenta a área de
+     rolagem do documento e a página inteira passa a rolar ~150px. */
   position: absolute;
+  top: 0;
+  left: 0;
   width: 1px; height: 1px;
   padding: 0; margin: -1px;
   overflow: hidden;
@@ -222,25 +179,52 @@ button:focus,
   border: 0;
 }
 
-/* ---- Barra lateral de navegação (activity bar) ---- */
+/* ---- Layout de 5 colunas (arranjo do VS Code): ícones 64px, nomes 240px,
+   meio flexível com chat e registro, contexto 280px.
+   As colunas têm a altura da janela; só o miolo rola. ---- */
 .estrutura {
   display: grid;
-  /* minmax(0,1fr) impede o conteúdo largo (tabela, texto) de estourar a coluna. */
-  grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
+  grid-template-columns: 64px 240px minmax(0, 1fr) 280px;
   gap: var(--md);
-  align-items: start;
+  align-items: stretch;
+  /* vh primeiro: navegador antigo ignora a linha seguinte e não fica sem altura. */
+  height: calc(100vh - 2 * var(--md));
+  height: calc(100dvh - 2 * var(--md));
 }
 
-.barra-lateral {
+/* Coluna 1: alvo de 48px dentro de 64px, com sobra para o foco de 3px. */
+.barra-icones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--xs);
+  align-items: center;
+}
+.nav-icone-item {
+  display: grid;
+  place-items: center;
+  width: var(--alvo);
+  height: var(--alvo);
+  color: var(--text);
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+.nav-icone-item:hover { background: var(--surface-2); }
+/* Atual: borda grossa + fundo, nunca só a cor. */
+.nav-icone-item[data-atual="sim"] {
+  border-color: var(--primary);
+  background: var(--surface-2);
+}
+
+/* Coluna 2: ícone + rótulo escrito, sempre visível. */
+.barra-nomes {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  position: sticky;
-  top: var(--md);
   border-right: 2px solid var(--border);
   padding-right: var(--sm);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
-
 .nav-item {
   display: flex;
   align-items: center;
@@ -265,33 +249,133 @@ button:focus,
 
 .nav-icone { width: 28px; height: 28px; flex: none; }
 
-/* Tela estreita (ou zoom alto): a barra vira faixa em cima, ainda com 48px. */
-@media (max-width: 900px) {
-  .estrutura { grid-template-columns: minmax(0, 1fr); }
-  .barra-lateral {
+/* Coluna 3: chat em cima (rola), registro embaixo (altura fixa).
+   A coluna em si não rola — evita rolagem dentro de rolagem. */
+#conteudo {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.area-conversa {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: var(--xs);
+}
+
+.atalhos { font-size: 1rem; }
+kbd {
+  font-family: "Consolas", "Cascadia Mono", monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+}
+
+.registro {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: var(--sm);
+  padding-top: var(--xs);
+  border-top: 2px solid var(--border);
+}
+.registro-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--sm);
+  flex-wrap: wrap;
+}
+.registro-topo h2 { margin: 0; font-size: 1.125rem; }
+.registro-botoes { display: flex; gap: var(--xs); margin-left: auto; }
+
+/* Leitura de log, não shell: monoespaçado, branco sobre #0a0a0a (20:1). */
+.registro-linhas {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: var(--xs) 0 0;
+  padding: var(--xs);
+  list-style: none;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-family: "Consolas", "Cascadia Mono", monospace;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.registro-linhas li { padding: 2px 0; }
+
+/* Coluna 4: contexto, 280px, colapsável (o estado fica no localStorage). */
+#contexto {
+  overflow-y: auto;
+  /* Sem min-height:0 o item de grid não encolhe abaixo do conteúdo: a coluna
+     vira 3800px de altura e a página inteira passa a rolar. Isto é o que
+     mantém as 5 colunas fixas e só o miolo rolando. */
+  min-height: 0;
+  overscroll-behavior: contain;
+  border-left: 2px solid var(--border);
+  padding-left: var(--sm);
+}
+.contexto-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--xs);
+  flex-wrap: wrap;
+}
+.contexto-topo h2 { margin: 0; }
+.contexto-corpo { display: grid; gap: var(--sm); margin-top: var(--sm); }
+.contexto-corpo[hidden] { display: none; }
+.contexto-corpo h2 { margin: 0; }
+.contexto-corpo .grade { margin-bottom: 0; }
+
+/* Recolhida: a coluna vira uma faixa de 96px e o botão fica onde está. */
+.estrutura:has(#contexto[data-recolhido="sim"]) {
+  grid-template-columns: 64px 240px minmax(0, 1fr) 96px;
+}
+#contexto[data-recolhido="sim"] { padding-left: var(--xs); }
+#contexto[data-recolhido="sim"] .botao { padding: 0 4px; max-width: 100%; }
+
+@media (max-width: 1100px) {
+  /* Cinco colunas não cabem: empilha. Nada some — tudo continua alcançável
+     pelo Tab e pelos atalhos Alt+1..5. */
+  .estrutura {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .estrutura:has(#contexto[data-recolhido="sim"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .barra-icones {
     flex-direction: row;
-    position: static;
+    flex-wrap: wrap;
+  }
+  .barra-nomes {
+    flex-direction: row;
+    flex-wrap: wrap;
     border-right: 0;
     border-bottom: 2px solid var(--border);
     padding: 0 0 var(--sm);
-    overflow-x: auto;
   }
-  .nav-item {
+  #conteudo { overflow: visible; }
+  .area-conversa { overflow: visible; }
+  #contexto {
     border-left: 0;
-    border-bottom: 4px solid transparent;
-    border-radius: 8px 8px 0 0;
-    white-space: nowrap;
-  }
-  .nav-item[aria-current] {
-    border-left-color: transparent;
-    border-bottom-color: var(--primary);
+    border-top: 2px solid var(--border);
+    padding: var(--sm) 0 0;
   }
 }
 
 /* Windows Alto Contraste: nada de cor decorativa, só o essencial. */
 @media (forced-colors: active) {
-  .cartao, .aviso, .botao { border: 2px solid CanvasText; }
+  .cartao, .aviso, .botao, .registro-linhas { border: 2px solid CanvasText; }
   .nav-item[aria-current] { border-left-color: Highlight; }
+  .nav-icone-item[data-atual="sim"] { border-color: Highlight; }
   a:focus, button:focus, [tabindex]:focus { outline: 3px solid Highlight; }
 }
 
@@ -299,4 +383,4 @@ button:focus,
   * { animation: none !important; transition: none !important; }
 }
 
-/* último ajuste de cache: 2 */
+/* último ajuste de cache: 3 */

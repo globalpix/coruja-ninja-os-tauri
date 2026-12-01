@@ -121,6 +121,10 @@ def main():
             "--headless=new",
             "--disable-gpu",
             "--no-sandbox",
+            # Janela fixa: o layout de 5 colunas só existe acima de 1100px.
+            # Emulation.setDeviceMetricsOverride não persiste aqui, porque cada
+            # comando CDP abre e fecha a própria conexão.
+            "--window-size=1600,1000",
             f"--remote-debugging-port={PORTA}",
             f"--user-data-dir={perfil}",
             "about:blank",
@@ -145,6 +149,15 @@ def main():
             print("Não consegui conectar no Chromium.")
             return 1
 
+        # Tela larga desde o início: o layout de 5 colunas só existe acima de
+        # 1100px. Sem isto, o headless abre em 800px, empilha, e TODA medida de
+        # coluna e ordem de Tab falha por motivo errado. O teste estreito vem
+        # no fim, de propósito.
+        cdp(
+            alvo["webSocketDebuggerUrl"],
+            "Emulation.setDeviceMetricsOverride",
+            {"width": 1600, "height": 1000, "deviceScaleFactor": 1, "mobile": False},
+        )
         cdp(alvo["webSocketDebuggerUrl"], "Page.navigate", {"url": URL})
         time.sleep(4)
 
@@ -201,10 +214,14 @@ def main():
             str(ordem["nome"] if isinstance(ordem, dict) else ordem),
         )
 
-        print("\n== Barra lateral de navegação ==")
+        print("\n== Navegação: coluna de ícones (64px) e coluna de nomes (240px) ==")
         lateral = avalia(
             """
             (() => {
+              const COR = (s) => {
+                const m = String(s).match(/rgba?\\(([^)]+)\\)/);
+                return m ? m[1].split(',').slice(0,3).map(Number) : null;
+              };
               const lum = (c) => {
                 const [r,g,b] = c.map(v => {
                   v /= 255;
@@ -212,123 +229,135 @@ def main():
                 });
                 return 0.2126*r + 0.7152*g + 0.0722*b;
               };
-              const parse = (s) => {
-                const m = s.match(/rgba?\\(([^)]+)\\)/);
-                if (!m) return null;
-                return m[1].split(',').slice(0,3).map(Number);
-              };
               const bgDe = (el) => {
                 let n = el;
                 while (n) {
                   const c = getComputedStyle(n).backgroundColor;
-                  const p = parse(c);
+                  const p = COR(c);
                   if (p && !c.includes('rgba(0, 0, 0, 0)')) return p;
                   n = n.parentElement;
                 }
                 return [0,0,0];
               };
-              const nav = document.querySelector('nav[aria-label]');
-              if (!nav) return {erro: 'sem nav'};
-              const itens = [...nav.querySelectorAll('a')].map(a => {
+              const razao = (el) => {
+                const cor = COR(getComputedStyle(el).color);
+                if (!cor) return 0;
+                const a = lum(cor), b = lum(bgDe(el));
+                return Math.round(((Math.max(a,b) + 0.05) / (Math.min(a,b) + 0.05)) * 10) / 10;
+              };
+              const mede = (a) => {
                 const r = a.getBoundingClientRect();
                 const icone = a.querySelector('svg');
-                const cor = icone ? parse(getComputedStyle(icone).color) : null;
-                const bg = bgDe(a);
-                const l1 = cor ? lum(cor) : 0, l2 = lum(bg);
-                const razao = cor ? (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05) : 0;
                 const href = a.getAttribute('href') || '';
                 return {
-                  rotulo: (a.textContent || '').trim(),
+                  nome: (a.getAttribute('aria-label') || a.textContent || '').trim(),
                   w: Math.round(r.width), h: Math.round(r.height),
                   visivel: r.width > 0 && r.height > 0,
                   temIcone: !!icone,
-                  contraste: Math.round(razao*10)/10,
+                  contraste: icone ? razao(icone) : razao(a),
                   href,
                   destinoExiste: href.startsWith('#') && !!document.querySelector(href)
                 };
-              });
-              const primeiro = nav.querySelector('a');
-              let foco = null;
-              if (primeiro) {
-                primeiro.focus();
-                const cs = getComputedStyle(primeiro);
-                foco = {
+              };
+              const icones = document.querySelector('.barra-icones');
+              const nomes = document.querySelector('.barra-nomes');
+              const main = document.getElementById('conteudo');
+              if (!icones || !nomes || !main) return { erro: 'faltou coluna ou conteúdo' };
+              const primeiro = icones.querySelector('a');
+              primeiro.focus();
+              const cs = getComputedStyle(primeiro);
+              return {
+                rotuloIcones: icones.getAttribute('aria-label'),
+                rotuloNomes: nomes.getAttribute('aria-label'),
+                itensIcones: [...icones.querySelectorAll('a')].map(mede),
+                itensNomes: [...nomes.querySelectorAll('a')].map(mede),
+                larguraIcones: Math.round(icones.getBoundingClientRect().width),
+                larguraNomes: Math.round(nomes.getBoundingClientRect().width),
+                foco: {
                   ativo: document.activeElement === primeiro,
                   outline: parseFloat(cs.outlineWidth) || 0,
                   sombra: cs.boxShadow
-                };
-              }
-              const conteudo = document.getElementById('conteudo');
-              return {
-                rotulo: nav.getAttribute('aria-label'),
-                itens, foco,
-                antesDoConteudo: !!(nav.compareDocumentPosition(conteudo)
-                  & Node.DOCUMENT_POSITION_FOLLOWING)
+                },
+                iconesAntesDeNomes:
+                  !!(icones.compareDocumentPosition(nomes) & Node.DOCUMENT_POSITION_FOLLOWING),
+                nomesAntesDoConteudo:
+                  !!(nomes.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING)
               };
             })()
             """
         )
         if isinstance(lateral, dict) and "erro" not in lateral:
-            itens = lateral["itens"]
             ok(
-                "barra lateral existe com nome acessível",
-                bool(lateral["rotulo"]),
-                str(lateral["rotulo"]),
-            )
-            ok("barra lateral tem 3 ou mais itens", len(itens) >= 3, f"{len(itens)} itens")
-            ok(
-                "cada item tem rótulo escrito e visível",
-                all(i["visivel"] and i["rotulo"] for i in itens),
-                ", ".join(i["rotulo"] or "(vazio)" for i in itens),
+                "coluna de ícones tem nome acessível",
+                bool(lateral["rotuloIcones"]),
+                str(lateral["rotuloIcones"]),
             )
             ok(
-                "cada item tem ícone SVG",
-                all(i["temIcone"] for i in itens),
-                f"{sum(1 for i in itens if i['temIcone'])}/{len(itens)}",
+                "coluna de nomes tem nome acessível diferente",
+                bool(lateral["rotuloNomes"]) and lateral["rotuloNomes"] != lateral["rotuloIcones"],
+                str(lateral["rotuloNomes"]),
             )
-            pequenos = [i for i in itens if i["w"] < 44 or i["h"] < 44]
             ok(
-                "cada item tem alvo de pelo menos 44x44",
-                not pequenos,
-                "; ".join(f"{i['w']}x{i['h']} {i['rotulo']}" for i in pequenos)
+                "coluna de ícones tem a largura de 64px",
+                60 <= lateral["larguraIcones"] <= 68,
+                f"{lateral['larguraIcones']}px",
+            )
+            ok(
+                "coluna de nomes tem a largura de 240px",
+                232 <= lateral["larguraNomes"] <= 248,
+                f"{lateral['larguraNomes']}px",
+            )
+            icones = lateral["itensIcones"]
+            nomes = lateral["itensNomes"]
+            ok("coluna de ícones tem 4 itens", len(icones) == 4, f"{len(icones)} itens")
+            ok("coluna de nomes tem 4 itens", len(nomes) == 4, f"{len(nomes)} itens")
+            ok(
+                "cada ícone tem nome acessível escrito",
+                all(i["nome"] for i in icones),
+                ", ".join(i["nome"] or "(vazio)" for i in icones),
+            )
+            ok(
+                "cada ícone tem alvo de pelo menos 44x44",
+                all(i["w"] >= 44 and i["h"] >= 44 for i in icones),
+                "; ".join(f"{i['w']}x{i['h']} {i['nome']}" for i in icones if i["w"] < 44 or i["h"] < 44)
                 or "todos com 44px ou mais",
             )
-            minimo = min((i["contraste"] for i in itens), default=0)
             ok(
-                "ícone com contraste AAA (7:1) contra o fundo",
-                minimo >= 7.0,
-                f"mínimo {minimo}:1"
-                + (
-                    " — " + ", ".join(f"{i['rotulo']} {i['contraste']}:1" for i in itens)
-                    if minimo < 7.0
-                    else ""
-                ),
+                "o ícone cabe nos 64px com o foco de 3px",
+                all(i["w"] <= 56 for i in icones),
+                f"maior alvo {max(i['w'] for i in icones)}px",
             )
-            mortos = [i for i in itens if not i["destinoExiste"]]
             ok(
-                "todo item aponta para uma seção que existe",
-                not mortos,
-                "; ".join(f"{i['rotulo']} → {i['href']}" for i in mortos)
-                or ", ".join(i["href"] for i in itens),
+                "cada rótulo escrito e visível na coluna de nomes",
+                all(i["visivel"] and i["nome"] for i in nomes),
+                ", ".join(i["nome"] or "(vazio)" for i in nomes),
+            )
+            ok(
+                "cada item das duas colunas aponta para uma seção que existe",
+                all(i["destinoExiste"] for i in icones + nomes),
+                "; ".join(f"{i['nome']} → {i['href']}" for i in icones + nomes if not i["destinoExiste"])
+                or "todos os destinos existem",
+            )
+            minimo = min((i["contraste"] for i in icones + nomes), default=0)
+            ok(
+                "ícone e rótulo com contraste AAA (7:1) contra o fundo",
+                minimo >= 7.0,
+                f"mínimo {minimo}:1",
             )
             foco = lateral["foco"]
-            ok("item da barra recebe foco", bool(foco and foco["ativo"]))
+            ok("item da coluna de ícones recebe foco", bool(foco and foco["ativo"]))
             ok(
                 "foco do item é visível (contorno de 3px ou sombra)",
                 bool(foco)
                 and (foco["outline"] >= 3 or foco["sombra"] not in ("none", "", None)),
-                f"outline={foco['outline']}px, box-shadow={foco['sombra']}"
-                if foco
-                else "sem foco",
+                f"outline={foco['outline']}px, box-shadow={foco['sombra']}" if foco else "sem foco",
             )
-            ok(
-                "barra vem antes do conteúdo na ordem de foco",
-                lateral["antesDoConteudo"] is True,
-            )
+            ok("coluna de ícones vem antes da de nomes", lateral["iconesAntesDeNomes"] is True)
+            ok("coluna de nomes vem antes do conteúdo", lateral["nomesAntesDoConteudo"] is True)
         else:
-            ok("barra lateral de navegação presente", False, str(lateral))
+            ok("as duas colunas de navegação existem", False, str(lateral))
 
-        print("\n== Barra lateral: itens, contraste do rótulo e seção atual ==")
+        print("\n== Rótulo escrito de cada item da navegação ==")
         barra = avalia(
             """
             (() => {
@@ -354,7 +383,7 @@ def main():
                 }
                 return [0,0,0];
               };
-              const itens = [...document.querySelectorAll('.barra-lateral .nav-item')].map(a => {
+              const itens = [...document.querySelectorAll('.barra-nomes .nav-item')].map(a => {
                 const rotulo = a.querySelector('span');
                 const cs = rotulo ? getComputedStyle(rotulo) : null;
                 const cor = cs ? px(cs.color) : null;
@@ -389,14 +418,14 @@ def main():
                 f"{item['contraste']}:1",
             )
 
-        print("\n== Foco ao tabular na barra ==")
+        print("\n== Foco ao tabular: pular → ícones → nomes ==")
         # Recarrega antes de tabular: o navegador guarda de onde o Tab parou, e a
         # checagem anterior deixou o foco na barra. Carga limpa = primeiro Tab
         # começa no topo da página, como para quem chega agora.
         cdp(alvo["webSocketDebuggerUrl"], "Page.navigate", {"url": URL})
         time.sleep(3)
         focados = []
-        for _ in range(5):  # 1 = pular para o conteúdo; 2 a 5 = os itens da barra
+        for _ in range(9):  # 1 = pular; 2..5 = ícones; 6..9 = nomes escritos
             tabula()
             focados.append(
                 avalia(
@@ -407,6 +436,7 @@ def main():
                       const cs = getComputedStyle(a);
                       return {
                         txt: (a.textContent || '').trim().slice(0, 30),
+                        nome: (a.getAttribute('aria-label') || a.textContent || '').trim().slice(0, 30),
                         classe: String(a.className || ''),
                         outline: cs.outlineWidth,
                         sombra: cs.boxShadow
@@ -421,18 +451,204 @@ def main():
             bool(focados) and "pular" in focados[0]["classe"],
             focados[0]["txt"] if focados else "sem foco",
         )
-        nomes_tab = [f["txt"] for f in focados[1:]]
+        classes_icones = [(f["classe"] or "").split() for f in focados[1:5]]
+        classes_nomes = [(f["classe"] or "").split() for f in focados[5:9]]
+        icones_tab = [f["nome"] for f in focados[1:5]]
+        nomes_tab = [f["nome"] for f in focados[5:9]]
         ok(
-            "Tab percorre a barra na ordem escrita",
-            nomes_tab == ESPERADOS,
+            "Tab passa pelos 4 ícones na ordem escrita",
+            icones_tab == ESPERADOS and all("nav-icone-item" in c for c in classes_icones),
+            ", ".join(icones_tab) or "nenhum",
+        )
+        ok(
+            "Tab chega aos 4 nomes escritos, na mesma ordem",
+            nomes_tab == ESPERADOS and all("nav-item" in c for c in classes_nomes),
             ", ".join(nomes_tab) or "nenhum",
         )
         for f in focados[1:]:
             largura = float((f["outline"] or "0px").replace("px", "") or 0)
             ok(
-                f"foco visível ao tabular em {f['txt']}",
+                f"foco visível ao tabular em {f['nome']}",
                 largura >= 3 or f["sombra"] not in ("none", "", None),
                 f"outline={f['outline']}, box-shadow={f['sombra']}",
+            )
+
+        print("\n== Layout de 5 colunas: medidas reais em tela de 1600x1000 ==")
+        medidas = avalia(
+            """
+            (() => {
+              const cx = (sel) => {
+                const el = document.querySelector(sel);
+                if (!el) return null;
+                const r = el.getBoundingClientRect();
+                return { w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.x) };
+              };
+              const main = document.getElementById('conteudo');
+              const conversa = document.querySelector('.area-conversa');
+              return {
+                icones: cx('.barra-icones'),
+                nomes: cx('.barra-nomes'),
+                conteudo: cx('#conteudo'),
+                contexto: cx('#contexto'),
+                vw: window.innerWidth,
+                vh: window.innerHeight,
+                mainOverflow: getComputedStyle(main).overflowY,
+                conversaOverflow: conversa ? getComputedStyle(conversa).overflowY : null,
+                paginaRola: document.documentElement.scrollHeight > window.innerHeight + 2,
+                docScroll: document.documentElement.scrollHeight,
+                // Diagnóstico: quem é o culpado pela altura extra.
+                alturas: (() => {
+                  const b = document.body, e = document.querySelector('.estrutura');
+                  return {
+                    bodyScroll: b.scrollHeight,
+                    estrutura: e ? Math.round(e.getBoundingClientRect().height) : null,
+                    main: main ? main.scrollHeight : null,
+                    conversa: conversa ? conversa.scrollHeight : null,
+                    innerHeight: window.innerHeight
+                  };
+                })(),
+                semRolagemHorizontal:
+                  document.documentElement.scrollWidth <= window.innerWidth + 2
+              };
+            })()
+            """
+        )
+        if isinstance(medidas, dict):
+            ok(
+                "coluna de ícones com 64px",
+                60 <= (medidas["icones"] or {}).get("w", 0) <= 68,
+                f"{(medidas['icones'] or {}).get('w')}px",
+            )
+            ok(
+                "coluna de navegação com 240px",
+                232 <= (medidas["nomes"] or {}).get("w", 0) <= 248,
+                f"{(medidas['nomes'] or {}).get('w')}px",
+            )
+            ok(
+                "coluna de contexto com 280px",
+                270 <= (medidas["contexto"] or {}).get("w", 0) <= 290,
+                f"{(medidas['contexto'] or {}).get('w')}px",
+            )
+            ok(
+                "coluna do meio fica com o espaço que sobra (>= 320px)",
+                (medidas["conteudo"] or {}).get("w", 0) >= 320,
+                f"{(medidas['conteudo'] or {}).get('w')}px de {medidas['vw']}px de tela",
+            )
+            ok(
+                "as quatro colunas cabem na largura da tela",
+                ((medidas["contexto"] or {}).get("x", 0) + (medidas["contexto"] or {}).get("w", 0))
+                <= medidas["vw"],
+                f"borda direita em {(medidas['contexto'] or {}).get('x', 0) + (medidas['contexto'] or {}).get('w', 0)}px de {medidas['vw']}px",
+            )
+            ok(
+                "as colunas ocupam a altura da janela",
+                abs((medidas["conteudo"] or {}).get("h", 0) - (medidas["vh"] - 48)) <= 8,
+                f"{(medidas['conteudo'] or {}).get('h')}px de {medidas['vh']}px de tela",
+            )
+            ok(
+                "a página não rola por fora: só o chat e o registro rolam",
+                medidas["mainOverflow"] == "hidden" and medidas["paginaRola"] is False,
+                f"overflow-y={medidas['mainOverflow']}, pagina_rola={medidas['paginaRola']}, alturas={medidas.get('alturas')}",
+            )
+            ok(
+                "o chat é quem rola",
+                medidas["conversaOverflow"] == "auto",
+                str(medidas["conversaOverflow"]),
+            )
+            ok("sem rolagem horizontal na página", medidas["semRolagemHorizontal"] is True)
+
+        print("\n== Tela estreita (celular e zoom alto): empilha sem perder nada ==")
+        cdp(
+            alvo["webSocketDebuggerUrl"],
+            "Emulation.setDeviceMetricsOverride",
+            {"width": 420, "height": 900, "deviceScaleFactor": 1, "mobile": True},
+        )
+        time.sleep(1)
+        estreito = avalia(
+            """
+            (() => {
+              const visivel = (sel) => {
+                const el = document.querySelector(sel);
+                if (!el) return false;
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+              };
+              return {
+                vw: window.innerWidth,
+                icones: visivel('.barra-icones'),
+                nomes: visivel('.barra-nomes'),
+                conteudo: visivel('#conteudo'),
+                contexto: visivel('#contexto'),
+                semRolagemHorizontal:
+                  document.documentElement.scrollWidth <= window.innerWidth + 2,
+                colunas: getComputedStyle(document.querySelector('.estrutura')).gridTemplateColumns
+              };
+            })()
+            """
+        )
+        if isinstance(estreito, dict):
+            ok(
+                "em 420px as quatro regiões continuam na tela",
+                all(estreito[k] for k in ("icones", "nomes", "conteudo", "contexto")),
+                ", ".join(f"{k}={estreito[k]}" for k in ("icones", "nomes", "conteudo", "contexto")),
+            )
+            ok(
+                "em 420px não nasce rolagem horizontal",
+                estreito["semRolagemHorizontal"] is True,
+                f"colunas: {estreito['colunas']}",
+            )
+        cdp(alvo["webSocketDebuggerUrl"], "Emulation.clearDeviceMetricsOverride")
+        time.sleep(1)
+
+        print("\n== Landmarks: nav, main, complementary ==")
+        marcos = avalia(
+            """
+            (() => {
+              const nome = (e) => {
+                if (!e) return '';
+                const id = e.getAttribute('aria-labelledby');
+                const ref = id ? document.getElementById(id) : null;
+                return (e.getAttribute('aria-label') || (ref ? ref.textContent.trim() : '') || '').trim();
+              };
+              const filhos = [...document.querySelector('.estrutura').children];
+              const reg = document.getElementById('registro');
+              return {
+                ordem: filhos.map(e => e.tagName.toLowerCase() + '#' + (e.id || '')),
+                nomes: filhos.map(nome),
+                navs: document.querySelectorAll('nav').length,
+                mains: document.querySelectorAll('main').length,
+                asides: document.querySelectorAll('aside').length,
+                registroTag: reg ? reg.tagName.toLowerCase() : null,
+                registroNome: nome(reg),
+                registroDentroDoMain: !!document.getElementById('conteudo').contains(reg)
+              };
+            })()
+            """
+        )
+        if isinstance(marcos, dict):
+            ok("existem 2 landmarks de navegação", marcos["navs"] == 2, f"{marcos['navs']} nav")
+            ok("existe 1 main", marcos["mains"] == 1, f"{marcos['mains']} main")
+            ok(
+                "existe 1 complementary (contexto)",
+                marcos["asides"] == 1,
+                f"{marcos['asides']} aside",
+            )
+            ok(
+                "ordem no DOM: ícones, navegação, conteúdo, contexto",
+                marcos["ordem"] == ["nav#atalhos", "nav#navegacao", "main#conteudo", "aside#contexto"],
+                " → ".join(marcos["ordem"]),
+            )
+            ok(
+                "todo landmark tem nome acessível",
+                all(marcos["nomes"]),
+                "; ".join(n or "(sem nome)" for n in marcos["nomes"]),
+            )
+            ok(
+                "o registro é uma região nomeada dentro do conteúdo",
+                marcos["registroTag"] == "section"
+                and bool(marcos["registroNome"])
+                and marcos["registroDentroDoMain"] is True,
+                f"<{marcos['registroTag']}> {marcos['registroNome']!r}",
             )
 
         print("\n== Contraste real dos textos ==")
@@ -634,7 +850,7 @@ def main():
             return avalia(
                 """
                 (() => {
-                  const marcados = [...document.querySelectorAll('.barra-lateral [aria-current]')];
+                  const marcados = [...document.querySelectorAll('.barra-nomes [aria-current]')];
                   return {
                     qtd: marcados.length,
                     rotulo: marcados[0] ? (marcados[0].textContent || '').trim() : null,
