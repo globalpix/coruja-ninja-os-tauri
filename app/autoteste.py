@@ -8,7 +8,9 @@ foco visível por teclado e se a página anuncia estado por leitor de tela.
 Uso: python3 autoteste.py [url]
 """
 import json
+import socket
 import subprocess
+import tempfile
 import sys
 import time
 import urllib.request
@@ -17,7 +19,13 @@ import os
 import glob
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3900/"
-PORTA = 9339
+def _porta_livre() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+PORTA = _porta_livre()
 FALHAS = []
 CHECAGENS = 0
 
@@ -129,7 +137,10 @@ def main():
         print("Chromium não encontrado. Pulando autoteste de navegador.")
         return 1
 
-    perfil = "/tmp/coruja-autoteste-perfil"
+    # Perfil e porta próprios de cada execução: reaproveitar o perfil fixo deixava
+    # um Chromium órfão segurando a porta e a execução seguinte falhava com
+    # "Connection refused" sem relação nenhuma com o painel.
+    perfil = tempfile.mkdtemp(prefix="coruja-autoteste-")
     proc = subprocess.Popen(
         [
             chrome,
@@ -173,11 +184,9 @@ def main():
         # 1100px. Sem isto, o headless abre em 800px, empilha, e TODA medida de
         # coluna e ordem de Tab falha por motivo errado. O teste estreito vem
         # no fim, de propósito.
-        cdp(
-            alvo["webSocketDebuggerUrl"],
-            "Emulation.setDeviceMetricsOverride",
-            {"width": 1600, "height": 1000, "deviceScaleFactor": 1, "mobile": False},
-        )
+        # Sem Emulation.setDeviceMetricsOverride: cada comando CDP abre e fecha a
+        # própria conexão, então a emulação morre junto e a página é medida em
+        # 800x600. Quem manda no tamanho é o --window-size do Chromium.
         cdp(alvo["webSocketDebuggerUrl"], "Page.navigate", {"url": URL})
         time.sleep(4)
 
@@ -987,7 +996,14 @@ def main():
             })()
             """
         )
-        ok("Escape cancela a espera e volta ao botão inicial", voltou == "Parar tudo", str(voltou))
+        # O rótulo do botão pode ganhar um aviso junto ("Parar tudo (destrutivo)").
+        # O que a checagem prova é que ele voltou ao estado inicial, não que o
+        # texto é exatamente o de antes.
+        ok(
+            "Escape cancela a espera e volta ao botão inicial",
+            bool(voltou) and "Parar tudo" in voltou and "Confirmar" not in voltou,
+            str(voltou),
+        )
 
         print("\n== aria-current acompanha a seção ==")
 

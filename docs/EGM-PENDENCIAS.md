@@ -60,3 +60,22 @@ publicado está atrás do que roda, e a seção vermelha é a de voz — não a 
 **Fecha quando:** o próximo commit da confirmação por voz entrar. A barra
 lateral (barra de ícones decorativa, espessura da borda no item atual, Tab em 5
 paradas, 420px de verdade) está verde nas duas medições.
+
+## 2026-12-01 14:10 — estado final medido desta rodada
+
+- Painel em produção (127.0.0.1:3900, árvore de trabalho): **73/73**. Todas as
+  checagens da barra lateral verdes: coluna de ícones decorativa (`aria-hidden`
+  + `tabindex=-1` nos 4), Tab em 5 paradas na ordem Início/Conversa/Tarefas/
+  Sistema, aria-current em `location`, 420px real (`innerWidth=420`, 1 coluna de
+  372px, sem rolagem lateral).
+- Commit publicado `e9e439a`: **70/73**, com 2 falhas da confirmação por voz
+  (`Inicio.tsx` está modificado e não commitado) — não é a barra.
+- Uma checagem estava presa ao texto exato do botão ("Parar tudo"); o worker
+  renomeou para "Parar tudo (destrutivo)" e a checagem virou robusta (contém
+  "Parar tudo" e não contém "Confirmar"). Era falso negativo, não defeito de UI.
+- O painel chegou a servir HTML com CSS 500 no meio da rodada (builds
+  concorrentes de duas sessões na mesma pasta). Recomposto: CSS 200, página 200.
+
+**Fica pendente:** commitar `Inicio.tsx` (confirmação por voz) para o publicado
+ficar igual ao que roda. Enquanto isso, o número do commit publicado muda a cada
+commit de outra sessão.
