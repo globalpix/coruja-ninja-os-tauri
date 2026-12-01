@@ -144,11 +144,18 @@ button:focus,
   padding: var(--sm) 0;
   display: flex;
   gap: var(--sm);
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
 }
 .tarefas li:last-child { border-bottom: none; }
 .tarefas .status { font-weight: 700; font-size: 0.9rem; }
+.tarefas .titulo-tarefa { flex: 1 1 12ch; }
+
+/* Ação por tarefa: alvo continua em 48px, só o texto encolhe. */
+.botao-mini {
+  font-size: 1rem;
+  padding: 0 var(--sm);
+}
 
 .barra-topo {
   display: flex;

@@ -28,6 +28,7 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
   const [painel, setPainel] = useState<Painel>(inicial);
   const [atualizando, setAtualizando] = useState(false);
   const [aguardandoParada, setAguardandoParada] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
   const [anuncio, setAnuncio] = useState("");
   const [previa, setPrevia] = useState<{ alvos: { tipo: string; nome: string }[]; avisos: string[] } | null>(null);
   const botaoParar = useRef<HTMLButtonElement>(null);
@@ -64,6 +65,35 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
     return () => window.removeEventListener("keydown", aoTecla);
   }, [aguardandoParada]);
 
+  type Resultado = { id: string; ok: boolean; detalhe: string };
+
+  const executa = useCallback(
+    async (acao: "parar" | "retomar", ids: string[]) => {
+      setOcupado(true);
+      try {
+        const resp = await fetch("/api/painel/acao", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ acao, ids }),
+        });
+        const dados = (await resp.json()) as { resultados?: Resultado[]; erro?: string };
+        if (!resp.ok || !dados.resultados) throw new Error(dados.erro ?? String(resp.status));
+        await recarregar();
+        const falhas = dados.resultados.filter((r) => !r.ok);
+        const feitas = dados.resultados.length - falhas.length;
+        setAnuncio(
+          `${feitas} de ${dados.resultados.length} tarefas ${acao === "parar" ? "paradas" : "retomadas"}.` +
+            (falhas.length ? ` Falhou em: ${falhas.map((f) => f.id).join(", ")}.` : ""),
+        );
+      } catch (erro) {
+        setAnuncio(`Não consegui ${acao === "parar" ? "parar" : "retomar"}: ${String(erro)}`);
+      } finally {
+        setOcupado(false);
+      }
+    },
+    [recarregar],
+  );
+
   const paraTudo = async () => {
     if (!aguardandoParada) {
       setAguardandoParada(true);
@@ -73,18 +103,38 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
         const dados = await resp.json();
         setPrevia({ alvos: dados.alvos ?? [], avisos: dados.avisos ?? [] });
         setAnuncio(
-          `Confirmar: ${dados.alvos?.length ?? 0} itens seriam parados. ` +
-            "Aperte de novo para confirmar, ou Escape para cancelar.",
+          `Confirmar: ${dados.alvos?.length ?? 0} tarefas seriam paradas. ` +
+            "Aperte de novo para parar de verdade, ou Escape para cancelar.",
         );
       } catch {
         setAnuncio("Não consegui listar o que seria parado.");
       }
       return;
     }
+
     setAguardandoParada(false);
-    setAnuncio(
-      "Parada confirmada. Nada foi encerrado: este painel só mostra a prévia.",
-    );
+    setOcupado(true);
+    try {
+      const resp = await fetch("/api/parar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmar: true }),
+      });
+      const dados = (await resp.json()) as { resultados?: Resultado[] };
+      const resultados = dados.resultados ?? [];
+      await recarregar();
+      const falhas = resultados.filter((r) => !r.ok);
+      setAnuncio(
+        resultados.length === 0
+          ? "Nada estava rodando. Nenhum agente foi parado."
+          : `${resultados.length - falhas.length} de ${resultados.length} tarefas paradas e travadas.` +
+              (falhas.length ? ` Falhou em: ${falhas.map((f) => f.id).join(", ")}.` : ""),
+      );
+    } catch {
+      setAnuncio("Não consegui parar as tarefas.");
+    } finally {
+      setOcupado(false);
+    }
   };
 
   const temErro = painel.resumo.erro > 0;
@@ -121,6 +171,8 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
           type="button"
           className="botao botao-perigo"
           onClick={paraTudo}
+          disabled={ocupado}
+          aria-busy={ocupado}
           data-aguardando={aguardandoParada ? "sim" : "nao"}
           aria-describedby="explica-parada"
         >
@@ -130,20 +182,20 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
           type="button"
           className="botao"
           onClick={recarregar}
-          disabled={atualizando}
+          disabled={atualizando || ocupado}
           aria-busy={atualizando}
         >
           {atualizando ? "Atualizando…" : "Atualizar painel"}
         </button>
       </div>
       <p id="explica-parada" className="muted">
-        O botão lista o que seria parado. Ele não encerra nada: desligar de
-        verdade precisa de decisão sua, porque o gateway roda nesta máquina.
+        Parar encerra o agente de cada tarefa (SIGTERM e, se preciso, SIGKILL) e trava a
+        tarefa para não ser reenviada. O gateway, este painel e os serviços continuam no ar.
       </p>
 
       {previa && aguardandoParada && (
         <section className="cartao" data-estado="aviso" aria-labelledby="titulo-previa">
-          <h3 id="titulo-previa">Seriam parados ({previa.alvos.length})</h3>
+          <h3 id="titulo-previa">Seriam paradas ({previa.alvos.length})</h3>
           {previa.alvos.length === 0 ? (
             <p className="muted" style={{ margin: 0 }}>Nada no momento.</p>
           ) : (
@@ -199,7 +251,28 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
                 <span className="status" data-estado={t.status === "done" ? "ok" : undefined}>
                   {STATUS_TAREFA[t.status] ?? t.status}
                 </span>
-                <span>{t.titulo}</span>
+                <span className="titulo-tarefa">{t.titulo}</span>
+                {t.status === "blocked" ? (
+                  <button
+                    type="button"
+                    className="botao botao-mini"
+                    onClick={() => void executa("retomar", [t.id])}
+                    disabled={ocupado}
+                    aria-label={`Retomar tarefa: ${t.titulo}`}
+                  >
+                    Retomar
+                  </button>
+                ) : t.status === "done" ? null : (
+                  <button
+                    type="button"
+                    className="botao botao-mini botao-perigo"
+                    onClick={() => void executa("parar", [t.id])}
+                    disabled={ocupado}
+                    aria-label={`Parar tarefa: ${t.titulo}`}
+                  >
+                    Parar
+                  </button>
+                )}
               </li>
             ))}
           </ul>

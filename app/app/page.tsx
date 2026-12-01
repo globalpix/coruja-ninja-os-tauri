@@ -1,3 +1,4 @@
+import ConversaComMajor from "./ConversaComMajor";
 import MissionControl from "./MissionControl";
 import { lePainel } from "@/lib/painel";
 
@@ -6,5 +7,10 @@ export const dynamic = "force-dynamic";
 
 export default async function Page() {
   const painel = await lePainel();
-  return <MissionControl inicial={painel} />;
+  return (
+    <>
+      <ConversaComMajor />
+      <MissionControl inicial={painel} />
+    </>
+  );
 }

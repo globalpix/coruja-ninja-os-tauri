@@ -1,61 +1,47 @@
 import { NextResponse } from "next/server";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-
-const exec = promisify(execFile);
+import { executaAcao, leTarefas } from "@/lib/painel";
 
 export const dynamic = "force-dynamic";
 
+const A_PARA = new Set(["running", "ready"]);
+
 /**
- * Prévia do que "Parar tudo" encerraria. Somente leitura: este endpoint
- * NÃO mata nada. O desligamento real precisa de decisão explícita do dono,
- * porque o gateway do Hermes roda no mesmo host e morreria junto.
+ * "Parar tudo" do painel. Sem `confirmar: true` devolve a prévia do que seria
+ * parado; com `confirmar: true` encerra os agentes das tarefas em execução
+ * (`reclaim` = SIGTERM, depois SIGKILL) e trava as tarefas para não voltarem.
+ *
+ * Não desliga o gateway, este painel nem os contêineres do Honcho: isso
+ * cortaria a conversa, não o trabalho.
  */
-export async function POST() {
-  const alvos: { tipo: string; nome: string }[] = [];
-  const avisos: string[] = [];
-
+export async function POST(pedido: Request) {
+  let corpo: { confirmar?: unknown } = {};
   try {
-    const { stdout } = await exec(
-      "docker",
-      ["ps", "--format", "{{.Names}}"],
-      { timeout: 8000 },
-    );
-    for (const nome of stdout.split("\n").map((l) => l.trim()).filter(Boolean)) {
-      if (nome.startsWith("honcho-") || nome.startsWith("coruja-")) {
-        alvos.push({ tipo: "contêiner", nome });
-      }
-    }
+    corpo = (await pedido.json()) ?? {};
   } catch {
-    avisos.push("Docker não respondeu; a lista de contêineres pode estar incompleta.");
+    // Corpo vazio conta como prévia.
   }
 
-  try {
-    const { stdout } = await exec(
-      "pgrep",
-      ["-af", "next-server"],
-      { timeout: 5000 },
+  const todas = await leTarefas(500);
+  const alvos = todas.filter((t) => A_PARA.has(t.status));
+
+  if (corpo.confirmar !== true) {
+    return NextResponse.json(
+      {
+        previa: true,
+        encerrouAlgo: false,
+        alvos: alvos.map((t) => ({ tipo: "tarefa", nome: t.titulo })),
+        avisos: [
+          "O gateway, este painel e os contêineres do Honcho continuam no ar.",
+          alvos.length === 0 ? "Nenhuma tarefa em execução agora." : "",
+        ].filter(Boolean),
+      },
+      { headers: { "Cache-Control": "no-store" } },
     );
-    for (const linha of stdout.split("\n").filter(Boolean)) {
-      const pid = linha.split(" ")[0];
-      alvos.push({ tipo: "processo do painel", nome: `pid ${pid}` });
-    }
-  } catch {
-    // Sem processo do painel rodando, nada a listar.
   }
 
-  avisos.push(
-    "O gateway do Hermes NÃO entra nesta lista: parar ele corta a conversa.",
-  );
-
+  const resultados = await executaAcao(alvos.map((t) => t.id), "parar");
   return NextResponse.json(
-    {
-      previa: true,
-      // Deixa explícito para a tela e para quem ler o JSON.
-      encerrouAlgo: false,
-      alvos,
-      avisos,
-    },
+    { previa: false, resultados },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

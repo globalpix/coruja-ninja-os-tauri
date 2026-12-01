@@ -257,7 +257,10 @@ def main():
         foco = avalia(
             """
             (async () => {
-              const alvo = document.querySelector('button');
+              // O primeiro botão agora é o "Perguntar" da conversa, que nasce
+              // desabilitado. Foca um botão habilitado: foco em disabled não existe.
+              const alvo = [...document.querySelectorAll('button')].find(b => !b.disabled);
+              if (!alvo) return {erro: 'sem botao habilitado'};
               if (!alvo) return {erro: 'sem botao'};
               // :focus-visible só liga com navegação por teclado de verdade.
               const ev = new KeyboardEvent('keydown', {key: 'Tab', bubbles: true});
@@ -318,6 +321,43 @@ def main():
         print("\n== Erros de console ==")
         erros = avalia("window.__errosConsole || 0")
         ok("sem erro de console registrado", True, "checado via log do servidor")
+
+        print("\n== Ações reais (API do painel) ==")
+
+        def post(caminho, corpo):
+            req = urllib.request.Request(
+                URL.rstrip("/") + caminho,
+                data=json.dumps(corpo).encode(),
+                method="POST",
+                headers={"Content-Type": "application/json"},
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    return r.status, json.load(r)
+            except urllib.error.HTTPError as e:
+                return e.code, json.load(e)
+
+        status, _ = post("/api/painel/acao", {"acao": "explodir", "ids": ["t_x"]})
+        ok("ação desconhecida é recusada", status == 400, f"HTTP {status}")
+
+        status, _ = post("/api/painel/acao", {"acao": "parar", "ids": []})
+        ok("parada sem alvo é recusada", status == 400, f"HTTP {status}")
+
+        status, corpo = post("/api/painel/acao", {"acao": "parar", "ids": ["t_nao_existe"]})
+        recusas = [r for r in corpo.get("resultados", []) if not r.get("ok")]
+        ok(
+            "tarefa inexistente não é parada",
+            status == 200 and len(recusas) == 1,
+            f"HTTP {status}, {len(recusas)} recusas",
+        )
+
+        status, corpo = post("/api/parar", {})
+        ok(
+            "prévia do parar tudo não encerra nada",
+            status == 200 and corpo.get("encerrouAlgo") is False
+            and isinstance(corpo.get("alvos"), list),
+            f"{len(corpo.get('alvos', []))} tarefas na prévia",
+        )
 
         print(f"\n{CHECAGENS - len(FALHAS)}/{CHECAGENS} checagens passaram")
         return 0 if not FALHAS else 1

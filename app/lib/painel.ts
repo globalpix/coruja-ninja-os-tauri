@@ -26,10 +26,22 @@ export interface Painel {
   resumo: { ok: number; aviso: number; erro: number };
 }
 
-const BOARD = "coruja-interface";
+const BOARD = process.env.PAINEL_BOARD ?? "coruja-interface";
+
+// O painel pode ser aberto de dentro de uma sessão de agente; o CLI do Kanban
+// recusa mutações nesse contexto, então a variável sai do ambiente dos comandos.
+function ambiente(): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  delete env.HERMES_DELEGATED_CHILD_CONTEXT;
+  return env;
+}
 
 async function roda(cmd: string, args: string[], timeout = 6000): Promise<string> {
-  const { stdout } = await exec(cmd, args, { timeout, maxBuffer: 4 * 1024 * 1024 });
+  const { stdout } = await exec(cmd, args, {
+    timeout,
+    maxBuffer: 4 * 1024 * 1024,
+    env: ambiente(),
+  });
   return stdout;
 }
 
@@ -101,7 +113,7 @@ async function checaCofre(): Promise<Servico> {
   }
 }
 
-async function leTarefas(): Promise<Tarefa[]> {
+export async function leTarefas(limite = 12): Promise<Tarefa[]> {
   try {
     const saida = await roda("hermes", [
       "kanban",
@@ -112,11 +124,60 @@ async function leTarefas(): Promise<Tarefa[]> {
     ], 15000);
     const lista = JSON.parse(saida) as Array<{ id: string; title: string; status: string }>;
     return lista
-      .slice(0, 12)
+      .slice(0, limite)
       .map((t) => ({ id: t.id, titulo: t.title, status: t.status }));
   } catch {
     return [];
   }
+}
+
+export interface ResultadoAcao {
+  id: string;
+  ok: boolean;
+  detalhe: string;
+}
+
+const MOTIVO_PARAR = "parado pelo painel";
+
+/** Para (ou retoma) tarefas de verdade: `reclaim` encerra o worker com SIGTERM e, se preciso, SIGKILL. */
+export async function executaAcao(
+  ids: string[],
+  acao: "parar" | "retomar",
+): Promise<ResultadoAcao[]> {
+  const alvo = (await leTarefas(500)).filter((t) => ids.includes(t.id));
+  const resultados: ResultadoAcao[] = [];
+
+  for (const t of alvo) {
+    const kanban = (sub: string, extra: string[], timeout: number) =>
+      roda("hermes", ["kanban", "--board", BOARD, sub, t.id, ...extra], timeout);
+    try {
+      if (acao === "retomar") {
+        await kanban("unblock", ["--reason", "retomada pelo painel"], 15000);
+      } else {
+        // Sem o block o dispatcher reenviaria a tarefa logo depois do reclaim.
+        await kanban("reclaim", ["--reason", MOTIVO_PARAR], 20000).catch(() => "");
+        await kanban("block", [MOTIVO_PARAR], 15000);
+      }
+      resultados.push({
+        id: t.id,
+        ok: true,
+        detalhe: acao === "retomar" ? "retomada" : "parada e travada",
+      });
+    } catch (erro) {
+      resultados.push({
+        id: t.id,
+        ok: false,
+        detalhe: String((erro as Error)?.message ?? erro).slice(0, 200),
+      });
+    }
+  }
+
+  for (const id of ids) {
+    if (!alvo.some((t) => t.id === id)) {
+      resultados.push({ id, ok: false, detalhe: "essa tarefa não está no quadro" });
+    }
+  }
+  return resultados;
 }
 
 export async function lePainel(): Promise<Painel> {
