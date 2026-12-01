@@ -40,8 +40,29 @@ escolhe o estilo por vídeo.
 <https://youtube.com/shorts/_sb06AWnEJE> — "10 repositórios para criar interfaces
 incríveis", canal **afCodeHub | Automações e IA**.
 
-- **Só o título foi lido**: a descrição do vídeo está vazia e o YouTube recusou
-  as legendas (mesmo bloqueio por excesso de pedidos do vídeo anterior).
-- Sem a lista, este fica como **referência pendente**: os 10 repositórios ainda
-  não são conhecidos. Quando der, extrair a lista (legenda ou página do canal) e
-  completar esta seção.
+Legenda bloqueada (429), então **baixei o áudio e transcrevi localmente** — lista
+completa. Nomes corrigidos onde a transcrição errou.
+
+| # | dito na transcrição | nome correto (provável) | o que é |
+|---|---|---|---|
+| 1 | React Beats | **ReactBits** | componentes React com efeitos visuais, textos cinéticos, fundos interativos |
+| 2 | Medic UI | **Magic UI** | landing pages com animações, brilhos de borda, bento |
+| 3 | Shed CN UI | **shadcn/ui** | componentes acessíveis, copiados para dentro do projeto |
+| 4 | Animate UI | **Animate UI** | componentes animados: botões, modais, menus |
+| 5 | Motion Primitives | **Motion Primitives** | microinterações, expansões suaves, revelação de texto |
+| 6 | Origin UI | **originui** | inputs, tabelas e componentes em Tailwind + React |
+| 7 | Universe | **uiverse** | milhares de botões/cards em CSS puro, feitos pela comunidade |
+| 8 | Animata | **Animata** | cards 3D, marquee, microanimações |
+| 9 | Motion | **Motion (Framer Motion)** | molas, gestos e timelines |
+| 10 | 3.JS | **Three.js** | cenas e objetos 3D no navegador |
+
+Tese do vídeo: "pare de criar sites feios" — interfaces modernas já existem
+prontas para copiar.
+
+## Status
+
+- **Guardado como referência.** Não clonado, não instalado, licença não lida.
+- Próximo passo, quando for a hora: ler os READMEs, ver licença, e só então
+  testar em ambiente isolado (a instância de laboratório no Docker).
+- `shadcn/ui` e `Animate UI` são as mais relevantes para acessibilidade com
+  movimento: entregam foco, teclado e estados sem reinventar.
