@@ -57,7 +57,8 @@ A ordem é por **urgência**, não por importância estratégica:
 | 3.4.5 | **Tarefas em andamento** | ok / atenção | o que a Major está fazendo agora, e desde quando |
 | 3.4.6 | **Memória** | ok / atenção / quebrado | as três camadas: cofre, busca documental, memória de conversa |
 | 3.4.7 | **Banco de dados** | ok / atenção / quebrado | só saúde: responde, espaço, tamanho |
-| 3.4.8 | **Última abertura** | informativo | quando foi, quanto demorou |
+| 3.4.8 | **Harnesses** | ok / atenção / quebrado | os que existem na máquina, versão, e qual LLM usa cada um (ver `docs/referencias/harnesses.md`) |
+| 3.4.9 | **Última abertura** | informativo | quando foi, quanto demorou |
 
 - **RF-3.1** Cartão quebrado ou em atenção sobe para o topo, sempre, mesmo que
   seja o menos importante em teoria. A ordem da tabela é a ordem **base**; o
@@ -99,6 +100,31 @@ tamanho de um botão de ligar celular, com o ícone de microfone no meio.
 - **RF-3.26** Se o microfone não está disponível, o botão aparece como
   **quebrado** com motivo em uma palavra ("sem microfone"), não desaparece. Botão
   que some não ensina nada.
+
+## 3.5.2 Harnesses: primeira carga e cargas seguintes
+
+Requisito do Fabricio (2026-12-01): o painel descobre os harnesses na **primeira**
+carga, e nas seguintes só verifica o status.
+
+- **RF-3.27 Na primeira carga**, o painel descobre quais harnesses existem
+  (Hermes, Claude Code, Codex, OpenCode, Crush, Harness²), guarda nome, caminho,
+  versão e a hora da descoberta. O que não responde aparece como **quebrado** com
+  motivo — nunca desaparece da lista.
+- **RF-3.28 Nas cargas seguintes**, ele mostra o estado guardado de imediato e
+  reconfere em paralelo. Enquanto reconfere, o cartão mostra a **hora** do dado
+  antigo ("visto há 2 min"). Nunca finge que é agora.
+- **RF-3.29 Versão mudou** = estado **atenção** com a palavra "atualizado" e as
+  duas versões. Não é "ok" mudo.
+- **RF-3.30 Cota só quando é medida.** Hoje só o Hermes expõe cota (três janelas:
+  curta, semanal, mensal). Para os demais, o cartão diz **cota desconhecida** —
+  nunca um número inventado.
+- **RF-3.31 Qual LLM** cada harness usa: mostrado quando a config é legível
+  (Codex: provider no `config.toml`; Hermes: `config.yaml`). Quando não for
+  legível, "modelo desconhecido", e o motivo.
+- **RF-3.32 Nenhuma credencial** de harness aparece no cartão nem em log, nem
+  truncada (mesma regra da RF-3.13).
+- **RF-3.33 Primeira etapa integra só o Hermes.** Os outros harnesses aparecem no
+  cartão como **inventário** (existem, versão), não como fonte de tarefa.
 
 ## 3.6 Perguntas dentro do painel
 
