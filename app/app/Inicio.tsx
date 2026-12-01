@@ -32,15 +32,26 @@ function nomePagina(caminho: string): string {
   return (caminho.split("/").pop() ?? caminho).replace(/\.md$/i, "");
 }
 
-export default function Inicio({
-  painel,
-  ocupado,
-  aoRetomar,
-}: {
-  painel: Painel;
-  ocupado: boolean;
-  aoRetomar: (id: string) => void;
-}) {
+/* Esqueleto com a FORMA do que vem: quatro cartões, três linhas cada. */
+export function InicioEsqueleto() {
+  return (
+    <section className="dashboard" aria-hidden="true">
+      <div className="grade">
+        {[0, 1, 2, 3].map((i) => (
+          <div className="cartao" key={i}>
+            <ul className="esqueleto">
+              <li />
+              <li />
+              <li />
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export default function Inicio({ painel }: { painel: Painel }) {
   const travadas = painel.tarefas.filter((t) => t.status === "blocked");
   const rodando = painel.tarefas.filter((t) => t.status === "running");
   const { memoria, ritmo } = painel;
@@ -49,6 +60,15 @@ export default function Inicio({
   return (
     <section id="inicio" className="dashboard" tabIndex={-1} aria-labelledby="titulo-inicio">
       <h2 id="titulo-inicio">Início</h2>
+
+      {painel.resumo.erro > 0 && (
+        <div className="regiao-erro" role="alert">
+          <strong>Não consegui ler {painel.resumo.erro} fonte(s) de estado.</strong>{" "}
+          Os números abaixo podem estar incompletos. O que aparece como{" "}
+          <span className="selo" data-estado="erro">Não</span> é o que falhou.
+          Atualize com Alt+R para tentar de novo.
+        </div>
+      )}
 
       <div className="grade">
         {/* 1. Quatro perguntas: Honcho? gbrain? cofre? gateway? */}
@@ -87,15 +107,6 @@ export default function Inicio({
                 <li key={t.id}>
                   <span className="status">espera você</span>
                   <span className="titulo-tarefa">{t.titulo}</span>
-                  <button
-                    type="button"
-                    className="botao botao-mini"
-                    onClick={() => aoRetomar(t.id)}
-                    disabled={ocupado}
-                    aria-label={`Retomar tarefa: ${t.titulo}`}
-                  >
-                    Retomar
-                  </button>
                 </li>
               ))}
             </ul>

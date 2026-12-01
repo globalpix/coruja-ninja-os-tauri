@@ -1,3 +1,11 @@
+/* Hallmark · v2.0.0 · shape: app screen · genre: modern-minimal (inferido: ferramenta de trabalho)
+ * escopo: app · tema: Mono Contrast (do cofre, 99_Sistema/Regras item 3)
+ * Escala de 7 papeis, razao 1.15; dado em tabular-nums; nenhum texto abaixo de AAA.
+ * built: the project · redesign: none
+ * waive 7b: preto puro e branco puro sao o tema oficial Mono Contrast, regra 3 do
+ *   cofre (99_Sistema/Regras). Trocar por tom tingido baixaria o contraste de 21:1.
+ * piso: 0 FAIL · reflex: 1 categoria dispensada (7b) · resto corrigido
+ */
 :root {
   /* TEMA OFICIAL: Mono Contrast, do cofre (99_Sistema/Regras).
      Preto puro, texto branco, secundario #d6d6d6, borda #8c8c8c, foco branco 3px.
@@ -79,7 +87,7 @@ button:focus,
   left: -9999px;
   top: 0;
   background: var(--focus-out);
-  color: #000;
+  color: var(--bg);
   padding: var(--sm);
   font-weight: 700;
   z-index: 100;
@@ -139,18 +147,22 @@ button:focus,
   color: var(--primary);
   cursor: pointer;
 }
-.botao:hover { background: var(--primary); color: #000; }
+.botao:active { transform: translateY(1px); }
+.botao:hover { background: var(--primary); color: var(--bg); }
 
 .botao-perigo {
   border-color: var(--danger);
+  /* Borda dupla = o sinal que não é cor (igual ao selo de erro). */
+  border-style: double;
+  border-width: 4px;
   color: var(--danger);
   font-size: 1.5rem;
   padding: 0 var(--lg);
 }
-.botao-perigo:hover { background: var(--danger); color: #000; }
+.botao-perigo:hover { background: var(--danger); color: var(--bg); }
 .botao-perigo[data-aguardando="sim"] {
   background: var(--danger);
-  color: #000;
+  color: var(--bg);
 }
 
 .tarefas { list-style: none; padding: 0; margin: 0; }
@@ -163,10 +175,12 @@ button:focus,
   flex-wrap: wrap;
 }
 .tarefas li:last-child { border-bottom: none; }
+/* Rótulo de estado: face do corpo, um degrau menor, caixa de frase, sem
+   tracking. Caixa alta com rastreamento atrapalha leitura e o Hallmark recusa. */
 .tarefas .status {
-  font: var(--tipo-rotulo);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-rotulo);
+  font: var(--tipo-metadado);
+  font-weight: 700;
+  color: var(--text);
 }
 .tarefas .titulo-tarefa { flex: 1 1 12ch; }
 
@@ -230,6 +244,9 @@ button:focus,
 .nav-icone-item:hover { background: var(--surface-2); }
 /* Atual: borda grossa + fundo, nunca só a cor. */
 .nav-icone-item[data-atual="sim"] {
+  /* Espessura também muda (2px → 4px): em preto e branco o item atual continua
+     distinguível, não só pela cor da borda. */
+  border-width: 4px;
   border-color: var(--primary);
   background: var(--surface-2);
 }
@@ -284,11 +301,20 @@ button:focus,
   padding-right: var(--xs);
 }
 
-.atalhos { font-size: 1rem; }
+/* Atalhos: cada tecla e seu nome são um bloco que não se parte; a quebra
+   acontece só entre blocos. */
+.atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--sm);
+  font-size: 1rem;
+}
+.atalho { white-space: nowrap; }
 kbd {
   font: var(--tipo-codigo);
   font-weight: 700;
-  padding: 2px 6px;
+  padding: 4px 8px;
   border: 2px solid var(--border);
   border-radius: 6px;
 }
@@ -337,6 +363,7 @@ kbd {
   overscroll-behavior: contain;
   border-left: 2px solid var(--border);
   padding-left: var(--sm);
+  padding-right: var(--sm);
 }
 .contexto-topo {
   display: flex;
@@ -348,7 +375,14 @@ kbd {
 .contexto-corpo { display: grid; gap: var(--sm); margin-top: var(--sm); }
 .contexto-corpo[hidden] { display: none; }
 .contexto-corpo h2 { margin: 0; }
-.contexto-corpo .grade { margin-bottom: 0; }
+.contexto-corpo .grade {
+  margin-bottom: 0;
+  /* A grade padrão exige 280px por coluna; dentro da coluna de 280px isso
+     estoura a caixa e o texto encosta na borda. Aqui a coluna é só 1fr. */
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Leitura confortável: linha curta, sem chegar na borda. */
+#explica-parada { max-width: 45ch; }
 
 /* Recolhida: a coluna vira uma faixa de 96px e o botão fica onde está. */
 .estrutura:has(#contexto[data-recolhido="sim"]) {
@@ -400,3 +434,75 @@ kbd {
 }
 
 /* último ajuste de cache: 3 */
+
+/* ---- Dashboard do Início (escopo app, Hallmark)
+   Cada cartão responde perguntas sem clique. A palavra do estado vem antes da
+   cor e o selo muda de FORMA (sólido, tracejado, duplo) para quem não distingue
+   cor. Figuras em tabular-nums para alinhar em coluna. ---- */
+.dashboard { min-width: 0; }
+.dashboard > h2 { margin-bottom: var(--sm); }
+
+.estado-lista {
+  list-style: none;
+  margin: 0 0 var(--sm);
+  padding: 0;
+  display: grid;
+  gap: var(--xs);
+}
+.estado-lista li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sm);
+  min-width: 0;
+}
+/* O dado: peso e largura fixa de dígito, para a coluna não dançar. */
+.estado-lista .selo {
+  font: var(--tipo-dado);
+  font-variant-numeric: tabular-nums;
+  min-width: 6ch;
+  text-align: right;
+  flex: 0 0 auto;
+}
+
+/* Três formas de estado, não só três cores. */
+.selo[data-estado="ok"] { border: 2px solid var(--text); border-radius: 4px; padding: 4px 8px; }
+.selo[data-estado="aviso"] { border: 2px dashed var(--text); border-radius: 4px; padding: 4px 8px; }
+.selo[data-estado="erro"] { border: 4px double var(--text); border-radius: 4px; padding: 4px 8px; }
+
+.cartao[data-estado="aviso"] { border-style: dashed; }
+
+.atalhos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--xs);
+}
+.atalhos-lista li { display: flex; gap: var(--xs); align-items: baseline; }
+.atalhos-lista kbd {
+  font: var(--tipo-codigo);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 8px;
+  flex: 0 0 auto;
+}
+
+/* Quatro estados para região que carrega dado: carregando, vazio, erro, cheio.
+   O esqueleto tem a forma do que vem. */
+.esqueleto {
+  display: grid;
+  gap: var(--xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.esqueleto li {
+  height: 1.4rem;
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+}
+.regiao-erro {
+  border: 4px double var(--text);
+  border-radius: var(--raio, 6px);
+  padding: var(--sm);
+}

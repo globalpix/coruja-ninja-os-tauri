@@ -312,7 +312,11 @@ def main():
               const primeiro = icones.querySelector('a');
               primeiro.focus();
               const cs = getComputedStyle(primeiro);
+              const atual = icones.querySelector('[data-atual="sim"]');
+              const outra = [...icones.querySelectorAll('a')].find(a => a !== atual);
               return {
+                bordaAtual: atual ? parseFloat(getComputedStyle(atual).borderLeftWidth) || 0 : 0,
+                bordaOutra: outra ? parseFloat(getComputedStyle(outra).borderLeftWidth) || 0 : 0,
                 rotuloIcones: icones.getAttribute('aria-label'),
                 oculta: icones.getAttribute('aria-hidden') === 'true',
                 rotuloNomes: nomes.getAttribute('aria-label'),
@@ -362,6 +366,11 @@ def main():
                 "coluna de ícones é decorativa: fora do Tab e do leitor de tela",
                 lateral["oculta"] is True and all(i["tab"] == -1 for i in icones),
                 f"aria-hidden={lateral['oculta']}, tabindex={[i['tab'] for i in icones]}",
+            )
+            ok(
+                "item atual da coluna de ícones muda de espessura, não só de cor",
+                lateral["bordaAtual"] >= 4 and lateral["bordaOutra"] < lateral["bordaAtual"],
+                f"atual {lateral['bordaAtual']}px, outro {lateral['bordaOutra']}px",
             )
             ok(
                 "cada ícone tem alvo de pelo menos 44x44",

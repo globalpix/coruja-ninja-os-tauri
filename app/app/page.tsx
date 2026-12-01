@@ -1,4 +1,5 @@
 import CampoDeLink from "./CampoDeLink";
+import Inicio from "./Inicio";
 import ConversaComMajor from "./ConversaComMajor";
 import MissionControl from "./MissionControl";
 import { lePainel } from "@/lib/painel";
@@ -12,6 +13,7 @@ export default async function Page() {
   // estado primeiro, conversa, tarefas, sistema.
   return (
     <MissionControl inicial={painel}>
+      <Inicio painel={painel} />
       <CampoDeLink />
       <ConversaComMajor />
     </MissionControl>

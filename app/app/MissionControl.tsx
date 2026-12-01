@@ -371,8 +371,18 @@ export default function MissionControl({
         </div>
 
         <p className="muted atalhos" id="ajuda-regioes">
-          Regiões: <kbd>Alt+1</kbd> ícones · <kbd>Alt+2</kbd> navegação ·{" "}
-          <kbd>Alt+3</kbd> conversa · <kbd>Alt+4</kbd> registro · <kbd>Alt+5</kbd> contexto
+          Regiões:
+          {[
+            ["Alt+1", "ícones"],
+            ["Alt+2", "navegação"],
+            ["Alt+3", "conversa"],
+            ["Alt+4", "registro"],
+            ["Alt+5", "contexto"],
+          ].map(([tecla, nome]) => (
+            <span className="atalho" key={tecla}>
+              <kbd>{tecla}</kbd> {nome}
+            </span>
+          ))}
         </p>
 
         <div className="area-conversa">{children}</div>
@@ -459,7 +469,7 @@ export default function MissionControl({
               data-aguardando={aguardandoParada ? "sim" : "nao"}
               aria-describedby="explica-parada"
             >
-              {aguardandoParada ? "Confirmar (Escape cancela)" : "Parar tudo"}
+              {aguardandoParada ? "Confirmar (Escape cancela)" : "Parar tudo (destrutivo)"}
             </button>
             <button
               type="button"
