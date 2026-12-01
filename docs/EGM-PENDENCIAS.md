@@ -40,3 +40,23 @@ revisão teria aprovado um arquivo que não existia mais.
 
 **Regra que fica:** antes de revisar ou medir, `git rev-parse HEAD` + `sha256sum`
 dos arquivos, e conferir de novo no fim. Se mudou, o parecer não vale.
+
+## 2026-12-01 13:55 — atualização da medição (o número mudou)
+
+Depois do commit `e9e439a` (que levou junto o código da confirmação por voz), um
+build limpo do commit publicado, servido na 3999, dá **70/73**:
+
+```
+FALHA o painel diz em que pé está a confirmação por voz — None
+FALHA o aviso de voz é lido, não só colorido — None
+FALHA depois do primeiro clique ele pede confirmação — Parar tudo
+```
+
+A **árvore de trabalho** (o painel que roda em 127.0.0.1:3900) dá **73/73**. A
+diferença é `app/app/Inicio.tsx`, que está modificado e não commitado: a
+confirmação por voz continua sendo editada por outra sessão. Ou seja, o
+publicado está atrás do que roda, e a seção vermelha é a de voz — não a barra.
+
+**Fecha quando:** o próximo commit da confirmação por voz entrar. A barra
+lateral (barra de ícones decorativa, espessura da borda no item atual, Tab em 5
+paradas, 420px de verdade) está verde nas duas medições.

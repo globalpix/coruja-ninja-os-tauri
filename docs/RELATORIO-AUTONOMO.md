@@ -106,3 +106,10 @@ Ressalvas honestas:
   (`busctl ... RestartUnit`), que é a mesma operação — sem tocar no gateway.
 - **Não verificado:** NVDA/Narrator, lupa do Windows em 200%/400% e
   `forced-colors` em Windows real. O contraste medido é o do Chromium headless.
+
+Correção de medição (13:55): o commit publicado virou `e9e439a`, que trouxe o
+código da confirmação por voz. Build limpo desse commit: **70/73**, com as três
+vermelhas na seção de voz (a árvore de trabalho, que é o painel em 3900, está
+**73/73**). `app/app/Inicio.tsx` continua em edição por outra sessão — o número
+publicado muda a cada commit dela. O que é desta seção não mudou: a barra está
+verde nas duas medições.
