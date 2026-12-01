@@ -612,6 +612,42 @@ def main():
             )
             ok("sem rolagem horizontal na página", medidas["semRolagemHorizontal"] is True)
 
+        print("\n== Início: os cinco cartões na primeira tela, conversa à parte ==")
+        inicio = avalia(
+            """
+            (() => {
+              const caixa = document.getElementById('dashboard');
+              if (!caixa) return { erro: 'sem #dashboard' };
+              const c = caixa.getBoundingClientRect();
+              const cards = [...caixa.querySelectorAll('.cartao')];
+              const cortados = cards.filter((k) => {
+                const r = k.getBoundingClientRect();
+                return r.top < c.top - 1 || r.bottom > c.bottom + 1;
+              }).map((k) => (k.querySelector('h3') || {}).textContent);
+              return {
+                total: cards.length,
+                cortados,
+                rola: caixa.scrollHeight > caixa.clientHeight + 1,
+                dentroDoChat: !!document.querySelector('.area-conversa #dashboard'),
+                conversaTemDashboard: !!document.getElementById('conversa')?.contains(caixa)
+              };
+            })()
+            """
+        )
+        if isinstance(inicio, dict) and "erro" not in inicio:
+            ok(
+                "os cinco cartões do Início aparecem sem rolar",
+                inicio["total"] == 5 and inicio["cortados"] == [] and inicio["rola"] is False,
+                f"{inicio['total']} cartões, cortados: {inicio['cortados']}, rola: {inicio['rola']}",
+            )
+            ok(
+                "o Início é a coluna do meio, fora da região de conversa",
+                inicio["dentroDoChat"] is False and inicio["conversaTemDashboard"] is False,
+                f"dentro da conversa: {inicio['dentroDoChat']}",
+            )
+        else:
+            ok("os cinco cartões do Início aparecem sem rolar", False, str(inicio))
+
         print("\n== Tela estreita (celular e zoom alto): empilha sem perder nada ==")
         # Uma conexão só, do override até a medida: o override de tela vale por
         # conexão CDP, e cada cdp() abre e fecha a sua. Em conexões separadas a

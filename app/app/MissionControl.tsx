@@ -94,8 +94,10 @@ export default function MissionControl({
   const [aguardandoParada, setAguardandoParada] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [registro, setRegistro] = useState<Linha[]>([]);
-  const [altura, setAltura] = useState(240);
+  const [altura, setAltura] = useState(120);
   const [recolhido, setRecolhido] = useState(false);
+  // A conversa é região própria e fecha por padrão: a primeira tela é do Início.
+  const [conversaRecolhida, setConversaRecolhida] = useState(true);
   const [previa, setPrevia] = useState<{ alvos: { tipo: string; nome: string }[]; avisos: string[] } | null>(null);
   const botaoParar = useRef<HTMLButtonElement>(null);
   const escuta = useRef<Escuta | null>(null);
@@ -247,10 +249,21 @@ export default function MissionControl({
   }, [aguardandoParada, cancela]);
 
   // Alt+1..5 move o foco para a coluna. Sem isso, cinco colunas custam até 9
-  // tabs para atravessar.
+  // tabs para atravessar. Alt+I e Alt+R estão na lista de atalhos do Início.
   useEffect(() => {
     const aoTecla = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.code === "KeyR" || e.key.toLowerCase() === "r") {
+        e.preventDefault();
+        void recarregar();
+        return;
+      }
+      if (e.code === "KeyI" || e.key.toLowerCase() === "i") {
+        e.preventDefault();
+        document.getElementById("dashboard")?.focus();
+        anota("Foco na região: início.");
+        return;
+      }
       const regiao = REGIOES.find(
         (r) => e.code === `Digit${r.tecla}` || e.key === r.tecla,
       );
@@ -263,7 +276,7 @@ export default function MissionControl({
     };
     window.addEventListener("keydown", aoTecla);
     return () => window.removeEventListener("keydown", aoTecla);
-  }, [anota]);
+  }, [anota, recarregar]);
 
   // Altura do registro e coluna de contexto ficam salvas: quem ajusta uma vez
   // não ajusta de novo a cada abertura.
@@ -271,7 +284,16 @@ export default function MissionControl({
     const salva = Number(window.localStorage.getItem("coruja-registro-altura"));
     if (salva >= ALTURA_MIN && salva <= ALTURA_MAX) setAltura(salva);
     setRecolhido(window.localStorage.getItem("coruja-contexto") === "recolhido");
+    setConversaRecolhida(window.localStorage.getItem("coruja-conversa") !== "aberta");
   }, []);
+
+  const alternaConversa = () => {
+    setConversaRecolhida((v) => {
+      const novo = !v;
+      window.localStorage.setItem("coruja-conversa", novo ? "recolhida" : "aberta");
+      return novo;
+    });
+  };
 
   const mudaAltura = (delta: number) => {
     setAltura((a) => {
@@ -346,14 +368,16 @@ export default function MissionControl({
 
   return (
     <>
-      {/* Coluna 3: o meio. Chat em cima (rola), registro embaixo (altura fixa). */}
+      {/* Coluna 3: o meio. O Início é o conteúdo; conversa e registro são
+          regiões próprias, cada uma com a sua rolagem. */}
       <main id="conteudo" tabIndex={-1} aria-labelledby="inicio">
         <div className="barra-topo">
           <h1 id="inicio" tabIndex={-1} style={{ margin: 0 }}>
-            Coruja — Mission Control
+            Coruja: Mission Control
           </h1>
           <span
             className="selo"
+            role="status"
             data-estado={temErro ? "erro" : painel.resumo.aviso > 0 ? "aviso" : "ok"}
           >
             {temErro
@@ -364,28 +388,31 @@ export default function MissionControl({
           </span>
         </div>
 
-        <div className="aviso" role="status" aria-live="polite">
-          {temErro
-            ? "Tem serviço quebrado. Resolva antes de continuar."
-            : "Sistema no ar. Pode trabalhar."}
-        </div>
+        <Inicio painel={painel} />
 
-        <p className="muted atalhos" id="ajuda-regioes">
-          Regiões:
-          {[
-            ["Alt+1", "ícones"],
-            ["Alt+2", "navegação"],
-            ["Alt+3", "conversa"],
-            ["Alt+4", "registro"],
-            ["Alt+5", "contexto"],
-          ].map(([tecla, nome]) => (
-            <span className="atalho" key={tecla}>
-              <kbd>{tecla}</kbd> {nome}
-            </span>
-          ))}
-        </p>
-
-        <div className="area-conversa">{children}</div>
+        <section
+          id="conversa"
+          className="conversa"
+          tabIndex={-1}
+          aria-labelledby="titulo-conversa"
+          data-recolhido={conversaRecolhida ? "sim" : "nao"}
+        >
+          <div className="conversa-topo">
+            <h2 id="titulo-conversa">Conversa</h2>
+            <button
+              type="button"
+              className="botao botao-mini"
+              onClick={alternaConversa}
+              aria-expanded={!conversaRecolhida}
+              aria-controls="conversa-corpo"
+            >
+              {conversaRecolhida ? "Mostrar" : "Recolher"}
+            </button>
+          </div>
+          <div id="conversa-corpo" className="area-conversa" hidden={conversaRecolhida}>
+            {children}
+          </div>
+        </section>
 
         <section
           id="registro"
@@ -423,7 +450,7 @@ export default function MissionControl({
             ) : (
               registro.map((l, i) => (
                 <li key={`${l.hora}-${i}`}>
-                  {l.hora} — {l.texto}
+                  {l.hora}: {l.texto}
                 </li>
               ))
             )}

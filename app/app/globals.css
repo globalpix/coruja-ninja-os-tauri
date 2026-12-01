@@ -47,11 +47,15 @@
 html {
   /* Tamanho base maior: a lupa do Windows parte daqui. */
   font-size: 20px;
+  /* Nada pode nascer com rolagem horizontal: a lupa do Windows amplia e a
+     coluna do meio encolhe. clip não cria contêiner de rolagem. */
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   padding: var(--md);
+  overflow-x: clip;
   background: var(--bg);
   color: var(--text);
   font: var(--tipo-corpo);
@@ -93,16 +97,6 @@ button:focus,
   z-index: 100;
 }
 .pular:focus { left: var(--sm); top: var(--sm); }
-
-.aviso {
-  background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: 12px;
-  padding: var(--sm);
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin-bottom: var(--md);
-}
 
 .grade {
   display: grid;
@@ -285,32 +279,44 @@ button:focus,
 
 .nav-icone { width: 28px; height: 28px; flex: none; }
 
-/* Coluna 3: chat em cima (rola), registro embaixo (altura fixa).
-   A coluna em si não rola — evita rolagem dentro de rolagem. */
+/* Coluna 3: o Início é o conteúdo (rola se precisar); conversa e registro são
+   regiões próprias, cada uma com a sua rolagem. A coluna em si não rola —
+   evita rolagem dentro de rolagem. */
 #conteudo {
   display: flex;
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
 }
-.area-conversa {
-  flex: 1 1 auto;
+
+/* Região da conversa: barra fina sempre visível, corpo com altura própria. */
+.conversa {
+  flex: 0 0 auto;
   min-height: 0;
+  margin-top: var(--sm);
+  padding-top: var(--xs);
+  border-top: 2px solid var(--border);
+}
+.conversa-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--sm);
+  flex-wrap: wrap;
+}
+.conversa-topo h2 { margin: 0; font-size: 1.125rem; }
+.conversa-topo .botao { margin-left: auto; }
+
+.area-conversa {
+  height: 200px;
+  margin-top: var(--xs);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: var(--xs);
 }
+.area-conversa[hidden] { display: none; }
 
 /* Atalhos: cada tecla e seu nome são um bloco que não se parte; a quebra
    acontece só entre blocos. */
-.atalhos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px var(--sm);
-  font-size: 1rem;
-}
-.atalho { white-space: nowrap; }
 kbd {
   font: var(--tipo-codigo);
   font-weight: 700;
@@ -413,7 +419,11 @@ kbd {
     padding: 0 0 var(--sm);
   }
   #conteudo { overflow: visible; }
-  .area-conversa { overflow: visible; }
+  .dashboard { overflow: visible; }
+  /* Empilhado, o cartão do Início volta a ser rótulo em cima, dado embaixo. */
+  .dashboard .cartao { grid-template-columns: minmax(0, 1fr); }
+  .area-conversa { overflow: visible; height: auto; }
+  .conversa .botao { margin-left: 0; }
   #contexto {
     border-left: 0;
     border-top: 2px solid var(--border);
@@ -436,23 +446,79 @@ kbd {
 /* último ajuste de cache: 3 */
 
 /* ---- Dashboard do Início (escopo app, Hallmark)
-   Cada cartão responde perguntas sem clique. A palavra do estado vem antes da
-   cor e o selo muda de FORMA (sólido, tracejado, duplo) para quem não distingue
-   cor. Figuras em tabular-nums para alinhar em coluna. ---- */
-.dashboard { min-width: 0; }
+   É o conteúdo da coluna do meio: rola só ele, e só quando não cabe. Cada
+   cartão responde perguntas sem clique. A palavra do estado vem antes da cor e
+   o selo muda de FORMA (sólido, tracejado, duplo) para quem não distingue cor.
+   Figuras em tabular-nums para alinhar em coluna. ---- */
+.dashboard {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: var(--xs);
+}
 .dashboard > h2 { margin-bottom: var(--sm); }
+
+/* Uma linha por cartão: rótulo à esquerda, resposta à direita. Cinco cartões
+   cabem na primeira tela e a leitura é de cima para baixo, sem caça. O alvo de
+   48px continua valendo para tudo que se clica. */
+.dashboard .grade {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--xs);
+  margin-bottom: 0;
+}
+.dashboard .cartao {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 var(--sm);
+  padding: var(--xs) var(--sm);
+}
+.dashboard .cartao h3 { margin: 0; white-space: nowrap; }
+.cartao-dados {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 2px var(--sm);
+  min-width: 0;
+}
+/* Uma linha só: o que não couber fica cortado aqui, inteiro na coluna de
+   contexto. Assim os cinco cartões nunca empurram a dobra. */
+.cartao-dados .nota {
+  margin: 0;
+  flex: 1 1 120px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* A lista de itens não estica o cartão: ela encolhe e a nota cede primeiro. */
+.cartao-dados .estado-lista { flex: 0 0 auto; }
+/* Rótulo do item em corpo de metadado: o número continua em negrito e tabular,
+   mas a linha inteira cabe numa linha de texto. */
+.dashboard .estado-lista li,
+.dashboard .atalhos-lista li { font: var(--tipo-metadado); letter-spacing: var(--tracking-metadado); }
+.dashboard .estado-lista .selo {
+  font: var(--tipo-rotulo);
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+}
+/* Tecla compacta: o rótulo ao lado é quem diz o que ela faz. */
+.dashboard .atalhos-lista kbd { font: var(--tipo-metadado); font-weight: 700; padding: 2px 6px; }
 
 .estado-lista {
   list-style: none;
-  margin: 0 0 var(--sm);
+  margin: 0 0 var(--xs);
   padding: 0;
-  display: grid;
-  gap: var(--xs);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--sm);
 }
 .estado-lista li {
   display: flex;
   align-items: baseline;
-  gap: var(--sm);
+  gap: var(--xs);
   min-width: 0;
 }
 /* O dado: peso e largura fixa de dígito, para a coluna não dançar. */
@@ -475,8 +541,9 @@ kbd {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: var(--xs);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--xs) var(--sm);
 }
 .atalhos-lista li { display: flex; gap: var(--xs); align-items: baseline; }
 .atalhos-lista kbd {

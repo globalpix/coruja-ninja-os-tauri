@@ -1,5 +1,4 @@
 import CampoDeLink from "./CampoDeLink";
-import Inicio from "./Inicio";
 import ConversaComMajor from "./ConversaComMajor";
 import MissionControl from "./MissionControl";
 import { lePainel } from "@/lib/painel";
@@ -9,11 +8,10 @@ export const dynamic = "force-dynamic";
 
 export default async function Page() {
   const painel = await lePainel();
-  // A conversa entra como filho para o painel manter a ordem da barra lateral:
-  // estado primeiro, conversa, tarefas, sistema.
+  // O Início virou o conteúdo da coluna do meio (MissionControl o renderiza);
+  // aqui entram só as duas partes da região de conversa.
   return (
     <MissionControl inicial={painel}>
-      <Inicio painel={painel} />
       <CampoDeLink />
       <ConversaComMajor />
     </MissionControl>

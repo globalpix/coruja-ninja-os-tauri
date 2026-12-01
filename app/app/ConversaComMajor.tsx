@@ -28,7 +28,11 @@ export default function ConversaComMajor() {
   }, [enviando]);
 
   useEffect(() => {
-    fim.current?.scrollIntoView({ block: "end" });
+    // Rola só a caixa da conversa, e só quando há turno: rolar no primeiro
+    // desenho empurrava o Início para fora da tela (o painel abria no fim).
+    if (turnos.length === 0) return;
+    const caixa = fim.current?.closest(".area-conversa");
+    if (caixa) caixa.scrollTop = caixa.scrollHeight;
   }, [turnos]);
 
   async function enviar() {
@@ -77,8 +81,8 @@ export default function ConversaComMajor() {
   }
 
   return (
-    <section id="conversa" tabIndex={-1} aria-labelledby="titulo-major" style={{ marginBottom: "var(--lg)" }}>
-      <h2 id="titulo-major">Falar com a Major</h2>
+    <section aria-labelledby="titulo-major" style={{ marginBottom: "var(--sm)" }}>
+      <h3 id="titulo-major">Falar com a Major</h3>
       <p className="muted" id="ajuda-major">
         Escreva e aperte Enter. Shift mais Enter quebra linha. A resposta sai do
         mesmo cérebro do Hermes, com as ferramentas dele.

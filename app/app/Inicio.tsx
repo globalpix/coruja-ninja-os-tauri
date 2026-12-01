@@ -32,6 +32,11 @@ function nomePagina(caminho: string): string {
   return (caminho.split("/").pop() ?? caminho).replace(/\.md$/i, "");
 }
 
+/* O nome completo cabe na coluna de contexto; no cartão, o primeiro pedaço. */
+function nomeCurto(nome: string): string {
+  return nome.split(" (")[0];
+}
+
 /* Esqueleto com a FORMA do que vem: quatro cartões, três linhas cada. */
 export function InicioEsqueleto() {
   return (
@@ -58,7 +63,7 @@ export default function Inicio({ painel }: { painel: Painel }) {
   const syncVelho = memoria.horasDesdeSync === null || memoria.horasDesdeSync > 24;
 
   return (
-    <section id="inicio" className="dashboard" tabIndex={-1} aria-labelledby="titulo-inicio">
+    <section id="dashboard" className="dashboard" tabIndex={-1} aria-labelledby="titulo-inicio">
       <h2 id="titulo-inicio">Início</h2>
 
       {painel.resumo.erro > 0 && (
@@ -74,11 +79,13 @@ export default function Inicio({ painel }: { painel: Painel }) {
         {/* 1. Quatro perguntas: Honcho? gbrain? cofre? gateway? */}
         <section className="cartao" aria-labelledby="painel-estado" data-perguntas="4">
           <h3 id="painel-estado">Estado agora</h3>
-          <ul className="estado-lista">
-            {painel.servicos.map((s) => (
-              <Linha key={s.id} estado={s.estado} valor={PALAVRA[s.estado]} texto={s.nome} />
-            ))}
-          </ul>
+          <div className="cartao-dados">
+            <ul className="estado-lista">
+              {painel.servicos.map((s) => (
+                <Linha key={s.id} estado={s.estado} valor={PALAVRA[s.estado]} texto={nomeCurto(s.nome)} />
+              ))}
+            </ul>
+          </div>
         </section>
 
         {/* 2. Três perguntas: quantas travadas? quantas rodando? quais esperam você? */}
@@ -89,85 +96,81 @@ export default function Inicio({ painel }: { painel: Painel }) {
           data-perguntas="3"
         >
           <h3 id="painel-tarefas">Tarefas</h3>
-          <ul className="estado-lista">
-            <Linha
-              estado={travadas.length > 0 ? "aviso" : "ok"}
-              valor={String(travadas.length)}
-              texto="travadas"
-            />
-            <Linha estado="ok" valor={String(rodando.length)} texto="rodando agora" />
-          </ul>
-          {travadas.length === 0 ? (
-            <p className="muted" style={{ margin: 0 }}>
-              Nada esperando sua decisão.
-            </p>
-          ) : (
-            <ul className="tarefas">
-              {travadas.slice(0, 3).map((t) => (
-                <li key={t.id}>
-                  <span className="status">espera você</span>
-                  <span className="titulo-tarefa">{t.titulo}</span>
-                </li>
-              ))}
+          <div className="cartao-dados">
+            <ul className="estado-lista">
+              <Linha
+                estado={travadas.length > 0 ? "aviso" : "ok"}
+                valor={String(travadas.length)}
+                texto="travadas"
+              />
+              <Linha estado="ok" valor={String(rodando.length)} texto="rodando" />
             </ul>
-          )}
+            <p className="muted nota">
+              {travadas.length === 0
+                ? "Nada esperando sua decisão."
+                : `Espera: ${travadas[0].titulo}${travadas.length > 1 ? ` (+${travadas.length - 1})` : ""}`}
+            </p>
+          </div>
         </section>
 
         {/* 3. Três perguntas: quando foi o último sync? o que entrou hoje? o que é recente? */}
         <section className="cartao" aria-labelledby="painel-memoria" data-perguntas="3">
           <h3 id="painel-memoria">Memória</h3>
-          <ul className="estado-lista">
-            <Linha
-              estado={syncVelho ? "aviso" : "ok"}
-              valor={horasDesde(memoria.horasDesdeSync)}
-              texto="desde o último sync do cofre"
-            />
-            <Linha
-              estado="ok"
-              valor={String(memoria.entraramHoje)}
-              texto={memoria.entraramHoje === 1 ? "página entrou hoje" : "páginas entraram hoje"}
-            />
-          </ul>
-          {memoria.paginasRecentes.length > 0 && (
-            <p className="muted" style={{ margin: 0 }}>
-              Últimas: {memoria.paginasRecentes.map(nomePagina).join(" · ")}
-            </p>
-          )}
+          <div className="cartao-dados">
+            <ul className="estado-lista">
+              <Linha
+                estado={syncVelho ? "aviso" : "ok"}
+                valor={horasDesde(memoria.horasDesdeSync)}
+                texto="desde o sync"
+              />
+              <Linha
+                estado="ok"
+                valor={String(memoria.entraramHoje)}
+                texto={memoria.entraramHoje === 1 ? "página hoje" : "páginas hoje"}
+              />
+            </ul>
+            {memoria.paginasRecentes.length > 0 && (
+              <p className="muted nota">Última: {nomePagina(memoria.paginasRecentes[0])}</p>
+            )}
+          </div>
         </section>
 
         {/* 4. Três perguntas: quantos turnos? quão rápido? quantos agentes vivos? */}
         <section className="cartao" aria-labelledby="painel-ritmo" data-perguntas="3">
           <h3 id="painel-ritmo">Custo e ritmo</h3>
-          <ul className="estado-lista">
-            <Linha estado="ok" valor={String(ritmo.turnos)} texto="turnos hoje" />
-            <Linha estado="ok" valor={duracao(ritmo.mediaSegundos)} texto="resposta média" />
-            <Linha estado="ok" valor={String(rodando.length)} texto="agentes vivos" />
-          </ul>
-          <p className="muted" style={{ margin: 0 }}>
-            {ritmo.custoUSD > 0
-              ? `Custo hoje: US$ ${ritmo.custoUSD.toFixed(2).replace(".", ",")}`
-              : "Custo hoje: US$ 0,00 (assinatura)"}
-          </p>
+          <div className="cartao-dados">
+            <ul className="estado-lista">
+              <Linha estado="ok" valor={String(ritmo.turnos)} texto="turnos" />
+              <Linha estado="ok" valor={duracao(ritmo.mediaSegundos)} texto="resposta" />
+            </ul>
+            <p className="muted nota">
+              {ritmo.custoUSD > 0
+                ? `Custo: US$ ${ritmo.custoUSD.toFixed(2).replace(".", ",")}`
+                : "Custo: US$ 0,00"}
+            </p>
+          </div>
         </section>
 
         {/* 5. Toda ação tem tecla, e a tecla está na tela. */}
         <section className="cartao" aria-labelledby="painel-atalhos" data-perguntas="7">
           <h3 id="painel-atalhos">Atalhos</h3>
-          <ul className="atalhos-lista">
-            {[
-              ["Alt+1", "ícones"],
-              ["Alt+2", "navegação"],
-              ["Alt+3", "conversa"],
-              ["Alt+4", "registro"],
-              ["Alt+5", "contexto"],
-              ["Alt+I", "início"],
-              ["Alt+R", "atualizar"],
-            ].map(([tecla, acao]) => (
-              <li key={tecla}>
-                <kbd>{tecla}</kbd> {acao}
-              </li>
-            ))}
-          </ul>
+          <div className="cartao-dados">
+            <ul className="atalhos-lista">
+              {[
+                ["Alt+1", "ícones"],
+                ["Alt+2", "navegação"],
+                ["Alt+3", "conversa"],
+                ["Alt+4", "registro"],
+                ["Alt+5", "contexto"],
+                ["Alt+I", "início"],
+                ["Alt+R", "atualizar"],
+              ].map(([tecla, acao]) => (
+                <li key={tecla}>
+                  <kbd>{tecla}</kbd> {acao}
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       </div>
     </section>
