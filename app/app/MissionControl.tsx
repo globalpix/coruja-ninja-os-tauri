@@ -141,10 +141,6 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
 
   return (
     <>
-      <a className="pular" href="#conteudo">
-        Pular para o conteúdo
-      </a>
-
       <div className="barra-topo">
         <h1 style={{ margin: 0 }}>Coruja — Mission Control</h1>
         <span
@@ -217,7 +213,7 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
       )}
 
       <main id="conteudo" tabIndex={-1}>
-        <h2>Serviços</h2>
+        <h2 id="servicos" tabIndex={-1}>Serviços</h2>
         <div className="grade">
           {painel.servicos.map((s) => (
             <section
@@ -239,7 +235,7 @@ export default function MissionControl({ inicial }: { inicial: Painel }) {
           ))}
         </div>
 
-        <h2>Tarefas ({painel.tarefas.length})</h2>
+        <h2 id="tarefas" tabIndex={-1}>Tarefas ({painel.tarefas.length})</h2>
         {painel.tarefas.length === 0 ? (
           <p className="muted">
             Não consegui ler o quadro Kanban agora. O resto do painel continua funcionando.

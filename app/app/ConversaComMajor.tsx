@@ -77,7 +77,7 @@ export default function ConversaComMajor() {
   }
 
   return (
-    <section aria-labelledby="titulo-major" style={{ marginBottom: "var(--lg)" }}>
+    <section id="conversa" tabIndex={-1} aria-labelledby="titulo-major" style={{ marginBottom: "var(--lg)" }}>
       <h2 id="titulo-major">Falar com a Major</h2>
       <p className="muted" id="ajuda-major">
         Escreva e aperte Enter. Shift mais Enter quebra linha. A resposta sai do

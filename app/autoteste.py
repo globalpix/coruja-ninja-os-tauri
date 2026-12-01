@@ -166,6 +166,153 @@ def main():
         )
         ok("link de pular existe", bool(primeiro), str(primeiro))
 
+        ordem = avalia(
+            """
+            (() => {
+              const pular = document.querySelector('.pular');
+              const focaveis = [...document.querySelectorAll(
+                'a[href], button, input, textarea, select, [tabindex]:not([tabindex="-1"])'
+              )];
+              return {
+                primeiroPular: focaveis[0] === pular,
+                nome: focaveis[0] ? (focaveis[0].textContent || focaveis[0].tagName).trim().slice(0, 30) : ''
+              };
+            })()
+            """
+        )
+        ok(
+            "pular é o primeiro foco da página",
+            isinstance(ordem, dict) and ordem["primeiroPular"] is True,
+            str(ordem["nome"] if isinstance(ordem, dict) else ordem),
+        )
+
+        print("\n== Barra lateral de navegação ==")
+        lateral = avalia(
+            """
+            (() => {
+              const lum = (c) => {
+                const [r,g,b] = c.map(v => {
+                  v /= 255;
+                  return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4);
+                });
+                return 0.2126*r + 0.7152*g + 0.0722*b;
+              };
+              const parse = (s) => {
+                const m = s.match(/rgba?\\(([^)]+)\\)/);
+                if (!m) return null;
+                return m[1].split(',').slice(0,3).map(Number);
+              };
+              const bgDe = (el) => {
+                let n = el;
+                while (n) {
+                  const c = getComputedStyle(n).backgroundColor;
+                  const p = parse(c);
+                  if (p && !c.includes('rgba(0, 0, 0, 0)')) return p;
+                  n = n.parentElement;
+                }
+                return [0,0,0];
+              };
+              const nav = document.querySelector('nav[aria-label]');
+              if (!nav) return {erro: 'sem nav'};
+              const itens = [...nav.querySelectorAll('a')].map(a => {
+                const r = a.getBoundingClientRect();
+                const icone = a.querySelector('svg');
+                const cor = icone ? parse(getComputedStyle(icone).color) : null;
+                const bg = bgDe(a);
+                const l1 = cor ? lum(cor) : 0, l2 = lum(bg);
+                const razao = cor ? (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05) : 0;
+                const href = a.getAttribute('href') || '';
+                return {
+                  rotulo: (a.textContent || '').trim(),
+                  w: Math.round(r.width), h: Math.round(r.height),
+                  visivel: r.width > 0 && r.height > 0,
+                  temIcone: !!icone,
+                  contraste: Math.round(razao*10)/10,
+                  href,
+                  destinoExiste: href.startsWith('#') && !!document.querySelector(href)
+                };
+              });
+              const primeiro = nav.querySelector('a');
+              let foco = null;
+              if (primeiro) {
+                primeiro.focus();
+                const cs = getComputedStyle(primeiro);
+                foco = {
+                  ativo: document.activeElement === primeiro,
+                  outline: parseFloat(cs.outlineWidth) || 0,
+                  sombra: cs.boxShadow
+                };
+              }
+              const conteudo = document.getElementById('conteudo');
+              return {
+                rotulo: nav.getAttribute('aria-label'),
+                itens, foco,
+                antesDoConteudo: !!(nav.compareDocumentPosition(conteudo)
+                  & Node.DOCUMENT_POSITION_FOLLOWING)
+              };
+            })()
+            """
+        )
+        if isinstance(lateral, dict) and "erro" not in lateral:
+            itens = lateral["itens"]
+            ok(
+                "barra lateral existe com nome acessível",
+                bool(lateral["rotulo"]),
+                str(lateral["rotulo"]),
+            )
+            ok("barra lateral tem 3 ou mais itens", len(itens) >= 3, f"{len(itens)} itens")
+            ok(
+                "cada item tem rótulo escrito e visível",
+                all(i["visivel"] and i["rotulo"] for i in itens),
+                ", ".join(i["rotulo"] or "(vazio)" for i in itens),
+            )
+            ok(
+                "cada item tem ícone SVG",
+                all(i["temIcone"] for i in itens),
+                f"{sum(1 for i in itens if i['temIcone'])}/{len(itens)}",
+            )
+            pequenos = [i for i in itens if i["w"] < 44 or i["h"] < 44]
+            ok(
+                "cada item tem alvo de pelo menos 44x44",
+                not pequenos,
+                "; ".join(f"{i['w']}x{i['h']} {i['rotulo']}" for i in pequenos)
+                or "todos com 44px ou mais",
+            )
+            minimo = min((i["contraste"] for i in itens), default=0)
+            ok(
+                "ícone com contraste AAA (7:1) contra o fundo",
+                minimo >= 7.0,
+                f"mínimo {minimo}:1"
+                + (
+                    " — " + ", ".join(f"{i['rotulo']} {i['contraste']}:1" for i in itens)
+                    if minimo < 7.0
+                    else ""
+                ),
+            )
+            mortos = [i for i in itens if not i["destinoExiste"]]
+            ok(
+                "todo item aponta para uma seção que existe",
+                not mortos,
+                "; ".join(f"{i['rotulo']} → {i['href']}" for i in mortos)
+                or ", ".join(i["href"] for i in itens),
+            )
+            foco = lateral["foco"]
+            ok("item da barra recebe foco", bool(foco and foco["ativo"]))
+            ok(
+                "foco do item é visível (contorno de 3px ou sombra)",
+                bool(foco)
+                and (foco["outline"] >= 3 or foco["sombra"] not in ("none", "", None)),
+                f"outline={foco['outline']}px, box-shadow={foco['sombra']}"
+                if foco
+                else "sem foco",
+            )
+            ok(
+                "barra vem antes do conteúdo na ordem de foco",
+                lateral["antesDoConteudo"] is True,
+            )
+        else:
+            ok("barra lateral de navegação presente", False, str(lateral))
+
         print("\n== Contraste real dos textos ==")
         resultados = avalia(
             """

@@ -1,19 +1,19 @@
 :root {
-  /* Tokens de DESIGN.md — Coruja Alto Contraste.
-     Preto puro de fundo, texto branco, alvos de 48px.
-     Nenhum cinza abaixo de #C8D2DE é usado em texto. */
+  /* TEMA OFICIAL: Mono Contrast, do cofre (99_Sistema/Regras).
+     Preto puro, texto branco, secundario #d6d6d6, borda #8c8c8c, foco branco 3px.
+     Contrastes medidos: texto 21:1, secundario 14.5:1, borda 6.25:1. */
   --bg: #000000;
-  --surface: #10151C;
-  --surface-2: #171E27;
-  --border: #5A6B80;
-  --text: #FFFFFF;
-  --muted: #C8D2DE;
-  --primary: #7DE3FF;
-  --danger: #FF7A7A;
-  --ok: #5BE07A;
-  --warn: #FFC24B;
-  --focus-out: #FFD400;
-  --focus-in: #0B0F14;
+  --surface: #000000;
+  --surface-2: #0a0a0a;
+  --border: #8c8c8c;
+  --text: #ffffff;
+  --muted: #d6d6d6;
+  --primary: #ffffff;
+  --danger: #ffffff;
+  --ok: #ffffff;
+  --warn: #ffffff;
+  --focus-out: #ffffff;
+  --focus-in: #000000;
 
   --xs: 8px;
   --sm: 16px;
@@ -34,7 +34,7 @@ body {
   padding: var(--md);
   background: var(--bg);
   color: var(--text);
-  font: 500 1.25rem/1.7 "Segoe UI", system-ui, -apple-system, sans-serif;
+  font: 500 1.25rem/1.7 "Segoe UI", "Segoe UI Variable Text", system-ui, sans-serif;
 }
 
 h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; margin: 0 0 var(--sm); }
@@ -71,6 +71,53 @@ button:focus,
 }
 .pular:focus { left: var(--sm); top: var(--sm); }
 
+/* Estrutura: barra lateral à esquerda, conteúdo à direita.
+   Em tela estreita (ou 400% de zoom) vira barra horizontal acima do conteúdo,
+   para não esmagar o texto nem criar rolagem horizontal. */
+.estrutura {
+  display: flex;
+  gap: var(--md);
+  align-items: flex-start;
+}
+.principal { flex: 1 1 auto; min-width: 0; }
+
+.barra-lateral {
+  flex: 0 0 auto;
+  position: sticky;
+  top: var(--md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--xs);
+  padding: var(--xs);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+}
+
+/* Rótulo escrito sempre visível. O ícone usa currentColor, então herda a cor
+   do texto: o contraste AAA do rótulo vale para o ícone, sem depender de cor. */
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sm);
+  min-width: var(--alvo);
+  min-height: var(--alvo);
+  padding: 0 var(--sm);
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--primary); }
+.nav-icone { width: 28px; height: 28px; flex: 0 0 auto; }
+
+@media (max-width: 900px) {
+  .estrutura { flex-direction: column; }
+  .barra-lateral { position: static; width: 100%; flex-direction: row; flex-wrap: wrap; }
+}
+
 .aviso {
   background: var(--surface);
   border: 2px solid var(--border);
@@ -95,9 +142,9 @@ button:focus,
   padding: var(--md);
 }
 
-.cartao[data-estado="ok"]     { border-color: var(--ok); }
-.cartao[data-estado="erro"]   { border-color: var(--danger); }
-.cartao[data-estado="aviso"]  { border-color: var(--warn); }
+.cartao[data-estado="ok"]     { border-width: 2px; }
+.cartao[data-estado="erro"]   { border-width: 4px; border-style: double; }
+.cartao[data-estado="aviso"]  { border-width: 3px; border-style: dashed; }
 
 .selo {
   display: inline-block;
@@ -107,9 +154,9 @@ button:focus,
   font-weight: 700;
   border: 2px solid currentColor;
 }
-.selo[data-estado="ok"]    { color: var(--ok); }
-.selo[data-estado="erro"]  { color: var(--danger); }
-.selo[data-estado="aviso"] { color: var(--warn); }
+.selo[data-estado="ok"]    { border-style: solid; }
+.selo[data-estado="erro"]  { border-style: double; border-width: 4px; }
+.selo[data-estado="aviso"] { border-style: dashed; }
 
 .botao {
   min-height: var(--alvo);
@@ -177,7 +224,7 @@ button:focus,
 
 /* Windows Alto Contraste: nada de cor decorativa, só o essencial. */
 @media (forced-colors: active) {
-  .cartao, .aviso, .botao { border: 2px solid CanvasText; }
+  .cartao, .aviso, .botao, .barra-lateral, .nav-item { border: 2px solid CanvasText; }
   a:focus, button:focus, [tabindex]:focus { outline: 3px solid Highlight; }
 }
 

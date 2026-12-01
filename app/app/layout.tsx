@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import BarraLateral from "./BarraLateral";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -23,7 +24,16 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body>
+        {/* Primeiro tab da página: pula a navegação e cai no conteúdo. */}
+        <a className="pular" href="#conteudo">
+          Pular para o conteúdo
+        </a>
+        <div className="estrutura">
+          <BarraLateral />
+          <div className="principal">{children}</div>
+        </div>
+      </body>
     </html>
   );
 }

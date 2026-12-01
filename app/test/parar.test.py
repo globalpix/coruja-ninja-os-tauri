@@ -159,11 +159,12 @@ def main():
         con.close()
 
     painel = subprocess.Popen(
-        ["npx", "next", "start", "-p", str(PORTA)],
+        ["npx", "next", "start", "-H", "127.0.0.1", "-p", str(PORTA)],
         cwd=RAIZ,
         env={**ambiente_limpo(), "PAINEL_BOARD": SLUG},
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        start_new_session=True,  # npx deixa filho órfão; o grupo inteiro morre no finally
     )
 
     try:
@@ -205,11 +206,14 @@ def main():
     finally:
         if worker.poll() is None:
             worker.kill()
-        painel.terminate()
+        try:
+            os.killpg(os.getpgid(painel.pid), 15)
+        except (ProcessLookupError, PermissionError):
+            painel.terminate()
         try:
             painel.wait(timeout=10)
         except subprocess.TimeoutExpired:
-            painel.kill()
+            os.killpg(os.getpgid(painel.pid), 9)
         hermes("kanban", "boards", "rm", SLUG, "--delete")
 
 
