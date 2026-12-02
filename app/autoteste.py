@@ -18,7 +18,7 @@ import urllib.error
 import os
 import glob
 
-URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3900/"
+URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3901/"
 def _porta_livre() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
