@@ -828,6 +828,81 @@ def main():
             for p in resultados["problemas"][:5]:
                 print(f"       → {p['razao']}:1 (mínimo {p['minimo']}) {p['txt']!r}")
 
+        print("\n== Escala tipográfica: papéis, não tamanhos ==")
+        escala = avalia(
+            """
+            (() => {
+              const raiz = getComputedStyle(document.documentElement);
+              const base = parseFloat(raiz.fontSize);
+              // Os papéis declarados em :root. Se um papel novo nascer, entra aqui.
+              const nomes = ['--tipo-titulo','--tipo-secao','--tipo-subtitulo',
+                '--tipo-corpo','--tipo-rotulo','--tipo-dado','--tipo-metadado',
+                '--tipo-codigo','--tipo-acao','--tipo-acao-forte','--tipo-secao-lateral'];
+              const permitidos = [];
+              for (const n of nomes) {
+                const m = raiz.getPropertyValue(n).match(/([\\d.]+)rem/);
+                if (m) permitidos.push(parseFloat(m[1]) * base);
+              }
+              const vistos = new Set(), pesos = new Set(), fora = [];
+              let menor = Infinity, amostrados = 0;
+              document.querySelectorAll('p, h1, h2, h3, li, span, a, button, kbd, code, small, footer')
+                .forEach(el => {
+                  const txt = (el.textContent||'').trim();
+                  if (!txt || el.children.length) return;
+                  const r = el.getBoundingClientRect();
+                  if (!r.width || !r.height) return;
+                  const cs = getComputedStyle(el);
+                  const tam = parseFloat(cs.fontSize);
+                  amostrados++;
+                  menor = Math.min(menor, tam);
+                  vistos.add(tam.toFixed(1) + '/' + cs.fontWeight);
+                  pesos.add(cs.fontWeight);
+                  if (!permitidos.some(p => Math.abs(p - tam) < 0.6))
+                    fora.push({txt: txt.slice(0,24), tam, peso: cs.fontWeight});
+                });
+              // Medida de leitura: quantos caracteres cabem numa linha de parágrafo.
+              const sonda = document.createElement('span');
+              sonda.textContent = '0'.repeat(100);
+              sonda.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;';
+              document.body.appendChild(sonda);
+              const medidas = [];
+              document.querySelectorAll('p').forEach(el => {
+                const r = el.getBoundingClientRect();
+                if (!r.width || !(el.textContent||'').trim()) return;
+                sonda.style.font = getComputedStyle(el).font;
+                const porCh = sonda.getBoundingClientRect().width / 100;
+                if (porCh > 0) medidas.push(Math.round(r.width / porCh));
+              });
+              sonda.remove();
+              // Dado: contador com dígito de largura fixa.
+              const selos = [...document.querySelectorAll('.estado-lista .selo')];
+              const tabular = selos.length > 0 && selos.every(s =>
+                getComputedStyle(s).fontVariantNumeric.includes('tabular-nums'));
+              return {papeis: permitidos.length, amostrados, menor,
+                      combos: vistos.size, pesos: pesos.size, fora, medidas,
+                      tabular, selos: selos.length};
+            })()
+            """
+        )
+        if isinstance(escala, dict):
+            ok("papéis tipográficos declarados", escala["papeis"] >= 6,
+               f"{escala['papeis']} papéis em :root")
+            ok("todo texto nasce de um papel da escala",
+               len(escala["fora"]) == 0,
+               f"{len(escala['fora'])} tamanhos soltos em {escala['amostrados']} textos")
+            for f in escala["fora"][:5]:
+                print(f"       → {f['tam']}px/{f['peso']} {f['txt']!r}")
+            ok("nenhum texto abaixo de 17px", escala["menor"] >= 17,
+               f"menor = {escala['menor']}px")
+            ok("hierarquia por tamanho e peso", escala["combos"] >= 5 and escala["pesos"] >= 3,
+               f"{escala['combos']} combinações, {escala['pesos']} pesos")
+            medidas = escala["medidas"] or []
+            ok("medida de leitura entre 45 e 75 caracteres",
+               bool(medidas) and max(medidas) <= 75 and max(medidas) >= 45,
+               f"{sorted(medidas)} caracteres por linha")
+            ok("contador com dígito tabular", escala["tabular"] is True,
+               f"{escala['selos']} contadores")
+
         print("\n== Tamanho dos alvos de clique ==")
         alvos = avalia(
             """
