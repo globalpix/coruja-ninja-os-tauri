@@ -37,12 +37,12 @@ function nomeCurto(nome: string): string {
   return nome.split(" (")[0];
 }
 
-/* Esqueleto com a FORMA do que vem: quatro cartões, três linhas cada. */
+/* Esqueleto com a FORMA do que vem: cinco cartões, três linhas cada. */
 export function InicioEsqueleto() {
   return (
     <section className="dashboard" aria-hidden="true">
       <div className="grade">
-        {[0, 1, 2, 3].map((i) => (
+        {[0, 1, 2, 3, 4].map((i) => (
           <div className="cartao" key={i}>
             <ul className="esqueleto">
               <li />
