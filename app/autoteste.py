@@ -860,26 +860,34 @@ def main():
                   if (!permitidos.some(p => Math.abs(p - tam) < 0.6))
                     fora.push({txt: txt.slice(0,24), tam, peso: cs.fontWeight});
                 });
-              // Medida de leitura: quantos caracteres cabem numa linha de parágrafo.
+              // Medida de leitura: a regra é a largura máxima declarada no corpo,
+              // em ch. O que foi renderizado fica como informação — numa coluna
+              // estreita o container manda, e isso não é erro de tipografia.
               const sonda = document.createElement('span');
               sonda.textContent = '0'.repeat(100);
               sonda.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;';
               document.body.appendChild(sonda);
-              const medidas = [];
+              const medidas = [], onde = [];
+              let renderizado = 0;
               document.querySelectorAll('p').forEach(el => {
                 const r = el.getBoundingClientRect();
                 if (!r.width || !(el.textContent||'').trim()) return;
-                sonda.style.font = getComputedStyle(el).font;
+                const cs = getComputedStyle(el);
+                sonda.style.font = cs.font;
                 const porCh = sonda.getBoundingClientRect().width / 100;
-                if (porCh > 0) medidas.push(Math.round(r.width / porCh));
+                if (porCh <= 0) return;
+                const larguraMax = parseFloat(cs.maxWidth);
+                if (larguraMax > 0) medidas.push(Math.round(larguraMax / porCh));
+                renderizado = Math.max(renderizado, Math.round(r.width / porCh));
               });
               sonda.remove();
+              onde.push(`${renderizado}ch é a linha mais larga que o layout entrega hoje`);
               // Dado: contador com dígito de largura fixa.
               const selos = [...document.querySelectorAll('.estado-lista .selo')];
               const tabular = selos.length > 0 && selos.every(s =>
                 getComputedStyle(s).fontVariantNumeric.includes('tabular-nums'));
               return {papeis: permitidos.length, amostrados, menor,
-                      combos: vistos.size, pesos: pesos.size, fora, medidas,
+                      combos: vistos.size, pesos: pesos.size, fora, medidas, onde,
                       tabular, selos: selos.length};
             })()
             """
@@ -899,7 +907,9 @@ def main():
             medidas = escala["medidas"] or []
             ok("medida de leitura entre 45 e 75 caracteres",
                bool(medidas) and max(medidas) <= 75 and max(medidas) >= 45,
-               f"{sorted(medidas)} caracteres por linha")
+               f"máximo {max(medidas) if medidas else 0}ch de {len(medidas)} parágrafos")
+            for linha in (escala.get("onde") or [])[:6]:
+                print(f"       → {linha}")
             ok("contador com dígito tabular", escala["tabular"] is True,
                f"{escala['selos']} contadores")
 

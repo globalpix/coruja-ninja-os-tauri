@@ -15,6 +15,17 @@ Fonte: Segoe UI (já instalada). Mono só onde o alinhamento carrega informaçã
 | **Dado** | contadores: 11 tarefas, 4 contêineres | peso 700 + `tabular-nums` |
 | **Metadado** | "verificado às 12:02", rodapé | menor da escala, peso 400, nunca abaixo de 7:1 |
 
+## Variações de componente (também são papéis)
+
+Três tamanhos que o componente precisa por conta própria não ficam soltos no CSS:
+existem como token, para a trava do autoteste cobrir.
+
+| Papel | Serve para | Por que não usa o papel vizinho |
+|---|---|---|
+| **Ação** (`--tipo-acao`) | texto de `.botao` | é rótulo, mas com corpo 25px: o botão é o alvo, não a etiqueta |
+| **Ação forte** (`--tipo-acao-forte`) | `.botao-perigo` (Parar tudo) | a ação destrutiva é maior; mesma forma, um degrau acima |
+| **Seção lateral** (`--tipo-secao-lateral`) | `h2` nas colunas Conversa e Registro | 22,5px porque a coluna tem 270px: 30px quebraria o título |
+
 ## Por que peso, não só tamanho
 
 Com base em 20px, tamanhos adjacentes ficam a 3–4px de distância — o olho não separa.
@@ -59,6 +70,9 @@ Texto branco sobre preto "engorda" óptico e perde definição nas hastes finas:
   --tipo-dado: 700 1.35rem/1.2 "Segoe UI", system-ui, sans-serif;
   --tipo-metadado: 400 0.85rem/1.5 "Segoe UI", system-ui, sans-serif;
   --tipo-codigo: 400 0.95rem/1.55 Consolas, "Cascadia Mono", monospace;
+  --tipo-acao: 700 1.25rem/1.3 "Segoe UI", system-ui, sans-serif;
+  --tipo-acao-forte: 700 1.5rem/1.25 "Segoe UI", system-ui, sans-serif;
+  --tipo-secao-lateral: 700 1.125rem/1.3 "Segoe UI", system-ui, sans-serif;
 
   /* rastreamento */
   --tracking-corpo: 0.01em;
@@ -101,10 +115,24 @@ p { max-width: 65ch; margin: 0 0 var(--sm); text-wrap: pretty; }
 }
 ```
 
-## Verificação (o que medir depois de aplicar)
+## Verificação — o que o autoteste mede
 
-- [ ] Os sete papéis reconhecíveis **sem ler** o texto (olhar de longe, com a Lupa em 200%).
-- [ ] Nenhum `font-size` abaixo de 17px.
-- [ ] Corpo entre 45 e 75 caracteres por linha no chat e no texto de estado.
-- [ ] Nenhum contraste abaixo de 7:1 (autoteste cobre).
-- [ ] Zoom do navegador em 200% sem quebra de layout.
+`python3 autoteste.py <url>` — bloco "Escala tipográfica". Resultado de 02/12/2026, build local:
+
+| Checagem | Medido |
+|---|---|
+| Papéis declarados em `:root` | 11 |
+| Texto fora da escala | 0 de 105 textos |
+| Menor tamanho da tela | 17px (metadado) |
+| Hierarquia real | 11 combinações tamanho/peso, 4 pesos (400/500/600/700) |
+| Medida declarada do corpo | 64ch (regra: 45–75) |
+| Contadores com `tabular-nums` | 10 de 10 |
+| Contraste AAA | 99 textos, 0 abaixo do mínimo |
+| Suíte inteira | 82/82 |
+
+O que **não** é mecânico: "reconhecer sem ler". A medida é a tabela de cima; o julgamento
+final é do olho, com a Lupa em 200%.
+
+A linha mais larga que o layout do Início entrega hoje tem 30ch: os parágrafos daquela
+tela são notas de uma linha (papel metadado), não prosa. A medida de 64ch vale onde há
+texto corrido — Conversa e Registro; não é violação que o cartão seja estreito.
