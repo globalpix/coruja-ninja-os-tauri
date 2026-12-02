@@ -32,11 +32,13 @@
   --tipo-titulo: 700 2rem/1.15 "Segoe UI", "Segoe UI Variable Display", system-ui, sans-serif;
   --tipo-secao: 700 1.5rem/1.25 "Segoe UI", "Segoe UI Variable Text", system-ui, sans-serif;
   --tipo-subtitulo: 600 1.25rem/1.35 "Segoe UI", system-ui, sans-serif;
-  --tipo-corpo: 400 1.15rem/1.65 "Segoe UI", "Segoe UI Variable Text", system-ui, sans-serif;
+  --tipo-corpo: 500 1.15rem/1.65 "Segoe UI", "Segoe UI Variable Text", system-ui, sans-serif;
   --tipo-rotulo: 700 0.9rem/1.4 "Segoe UI", system-ui, sans-serif;
   --tipo-dado: 700 1.35rem/1.2 "Segoe UI", system-ui, sans-serif;
-  --tipo-metadado: 400 0.85rem/1.5 "Segoe UI", system-ui, sans-serif;
-  --tipo-codigo: 400 0.95rem/1.55 Consolas, "Cascadia Mono", monospace;
+  /* claro em fundo escuro: peso já embutido no papel, não aplicado depois —
+     o shorthand `font` reseta o peso e apagaria o degrau. */
+  --tipo-metadado: 500 0.85rem/1.5 "Segoe UI", system-ui, sans-serif;
+  --tipo-codigo: 500 0.95rem/1.55 Consolas, "Cascadia Mono", monospace;
   /* ação e seção em coluna estreita: as duas únicas variações que um
      componente precisa por conta própria. Existem como papel para nenhum
      tamanho nascer solto. */
@@ -66,8 +68,6 @@ body {
   color: var(--text);
   font: var(--tipo-corpo);
   letter-spacing: var(--tracking-corpo);
-  /* Texto claro em fundo escuro perde definição: +1 degrau de peso. */
-  font-weight: 500;
 }
 
 h1 { font: var(--tipo-titulo); margin: 0 0 var(--sm); text-wrap: balance; }

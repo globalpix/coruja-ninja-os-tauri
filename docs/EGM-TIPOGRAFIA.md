@@ -10,10 +10,10 @@ Fonte: Segoe UI (já instalada). Mono só onde o alinhamento carrega informaçã
 | **Título da tela** (`h1`) | "Coruja — Mission Control" | maior + peso 700 + `balance` |
 | **Seção** (`h2`) | "Registro do painel", "Contexto" | 1 degrau abaixo do título, peso 700 |
 | **Subtítulo** (`h3`) | nome de tarefa, cabeçalho de cartão | peso 600, sem caixa alta |
-| **Corpo** | frase de estado, aviso, conversa | peso 400, medida 45–75ch |
+| **Corpo** | frase de estado, aviso, conversa | peso 500, medida 45–75ch |
 | **Rótulo** | "Regiões:", "Alt+1" | peso 700 + caixa alta + tracking largo |
 | **Dado** | contadores: 11 tarefas, 4 contêineres | peso 700 + `tabular-nums` |
-| **Metadado** | "verificado às 12:02", rodapé | menor da escala, peso 400, nunca abaixo de 7:1 |
+| **Metadado** | "verificado às 12:02", rodapé | menor da escala, peso 500, nunca abaixo de 7:1 |
 
 ## Variações de componente (também são papéis)
 
@@ -31,9 +31,9 @@ existem como token, para a trava do autoteste cobrir.
 Com base em 20px, tamanhos adjacentes ficam a 3–4px de distância — o olho não separa.
 O contraste tem que vir do **peso** junto com o tamanho:
 
-- Corpo 400 → Rótulo 700: separação por peso, sem mudar tamanho.
+- Corpo 500 → Rótulo 700: separação por peso, sem mudar tamanho.
 - Dado 700 + tabular → Rótulo 700 + caixa alta: separação por caixa e medida, não por cor.
-- Metadado: o único papel que pode ser menor, e mesmo assim com 400 e 14.5:1 de contraste.
+- Metadado: o único papel que pode ser menor, e mesmo assim com 500 e 14.5:1 de contraste.
 
 ## Medida de leitura
 
@@ -45,7 +45,8 @@ O contraste tem que vir do **peso** junto com o tamanho:
 
 Texto branco sobre preto "engorda" óptico e perde definição nas hastes finas:
 
-- +1 degrau de peso em relação ao equivalente em fundo claro (corpo 400 → já em 400 com Segoe UI é aceitável; nos matizes menores, 500).
+- +1 degrau de peso em relação ao equivalente em fundo claro: nenhum papel do painel fica em 400. Corpo, metadado e código estão em **500**; título, seção, rótulo e dado em 700.
+- O peso mora no token, não numa regra depois dele: o shorthand `font` reseta `font-weight`, então um `font-weight` separado fora do papel seria apagado pelo próprio papel no próximo seletor.
 - `letter-spacing: 0.01em` no corpo e `0.02em` no metadado.
 - `line-height` um pouco maior que o habitual: 1.65 no corpo.
 
@@ -65,11 +66,11 @@ Texto branco sobre preto "engorda" óptico e perde definição nas hastes finas:
   --tipo-titulo: 700 2rem/1.15 "Segoe UI", "Segoe UI Variable Display", system-ui, sans-serif;
   --tipo-secao: 700 1.5rem/1.25 "Segoe UI", "Segoe UI Variable Text", system-ui, sans-serif;
   --tipo-subtitulo: 600 1.25rem/1.35 "Segoe UI", system-ui, sans-serif;
-  --tipo-corpo: 400 1.15rem/1.65 "Segoe UI", "Segoe UI Variable Text", system-ui, sans-serif;
+  --tipo-corpo: 500 1.15rem/1.65 "Segoe UI", "Segoe UI Variable Text", system-ui, sans-serif;
   --tipo-rotulo: 700 0.9rem/1.4 "Segoe UI", system-ui, sans-serif;
   --tipo-dado: 700 1.35rem/1.2 "Segoe UI", system-ui, sans-serif;
-  --tipo-metadado: 400 0.85rem/1.5 "Segoe UI", system-ui, sans-serif;
-  --tipo-codigo: 400 0.95rem/1.55 Consolas, "Cascadia Mono", monospace;
+  --tipo-metadado: 500 0.85rem/1.5 "Segoe UI", system-ui, sans-serif;
+  --tipo-codigo: 500 0.95rem/1.55 Consolas, "Cascadia Mono", monospace;
   --tipo-acao: 700 1.25rem/1.3 "Segoe UI", system-ui, sans-serif;
   --tipo-acao-forte: 700 1.5rem/1.25 "Segoe UI", system-ui, sans-serif;
   --tipo-secao-lateral: 700 1.125rem/1.3 "Segoe UI", system-ui, sans-serif;
@@ -122,12 +123,12 @@ p { max-width: 65ch; margin: 0 0 var(--sm); text-wrap: pretty; }
 | Checagem | Medido |
 |---|---|
 | Papéis declarados em `:root` | 11 |
-| Texto fora da escala | 0 de 105 textos |
+| Texto fora da escala | 0 de 108 textos |
 | Menor tamanho da tela | 17px (metadado) |
-| Hierarquia real | 11 combinações tamanho/peso, 4 pesos (400/500/600/700) |
+| Hierarquia real | 11 combinações tamanho/peso, 3 pesos (500/600/700) |
 | Medida declarada do corpo | 64ch (regra: 45–75) |
 | Contadores com `tabular-nums` | 10 de 10 |
-| Contraste AAA | 99 textos, 0 abaixo do mínimo |
+| Contraste AAA | 101 textos, 0 abaixo do mínimo |
 | Suíte inteira | 82/82 |
 
 O que **não** é mecânico: "reconhecer sem ler". A medida é a tabela de cima; o julgamento
