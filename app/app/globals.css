@@ -23,11 +23,11 @@
   --focus-out: #ffffff;
   --focus-in: #000000;
 
-  --xs: 8px;
-  --sm: 16px;
-  --md: 24px;
-  --lg: 40px;
-  --alvo: 48px;
+  --xs: 0.5rem;
+  --sm: 1rem;
+  --md: 1.5rem;
+  --lg: 2.5rem;
+  --alvo: 3rem;
   /* papéis tipográficos — o nome diz o trabalho, não o valor (docs/EGM-TIPOGRAFIA.md) */
   --tipo-titulo: 700 2rem/1.15 "Segoe UI", "Segoe UI Variable Display", system-ui, sans-serif;
   --tipo-secao: 700 1.5rem/1.25 "Segoe UI", "Segoe UI Variable Text", system-ui, sans-serif;
@@ -53,8 +53,11 @@
 * { box-sizing: border-box; }
 
 html {
-  /* Tamanho base maior: a lupa do Windows parte daqui. */
-  font-size: 20px;
+  /* Base 16px = 1rem: a escala de 8 vem daqui (0.5rem/1rem/1.5rem/2.5rem).
+     A lupa do Windows amplia o navegador inteiro de qualquer forma, então não
+     inflamos a base: somar 25% em cima de tudo foi o que deixou o painel
+     gigante e comprimido ao mesmo tempo. */
+  font-size: 100%;
   /* Nada pode nascer com rolagem horizontal: a lupa do Windows amplia e a
      coluna do meio encolhe. clip não cria contêiner de rolagem. */
   overflow-x: clip;
@@ -85,10 +88,10 @@ p  { margin: 0 0 var(--sm); max-width: 65ch; text-wrap: pretty; }
 a:focus,
 button:focus,
 [tabindex]:focus {
-  outline: 3px solid var(--focus-out);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 6px var(--focus-in);
-  border-radius: 6px;
+  outline: 0.1875rem solid var(--focus-out);
+  outline-offset: 0.125rem;
+  box-shadow: 0 0 0 0.375rem var(--focus-in);
+  border-radius: 0.375rem;
 }
 
 /* Pular para o conteúdo: primeiro tab da página. */
@@ -107,31 +110,31 @@ button:focus,
 .grade {
   display: grid;
   gap: var(--sm);
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
   margin-bottom: var(--md);
 }
 
 .cartao {
   background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: 12px;
+  border: 0.125rem solid var(--border);
+  border-radius: 0.75rem;
   padding: var(--md);
 }
 
-.cartao[data-estado="ok"]     { border-width: 2px; }
-.cartao[data-estado="erro"]   { border-width: 4px; border-style: double; }
-.cartao[data-estado="aviso"]  { border-width: 3px; border-style: dashed; }
+.cartao[data-estado="ok"]     { border-width: 0.125rem; }
+.cartao[data-estado="erro"]   { border-width: 0.25rem; border-style: double; }
+.cartao[data-estado="aviso"]  { border-width: 0.1875rem; border-style: dashed; }
 
 .selo {
   display: inline-block;
-  padding: 4px 12px;
-  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  border-radius: 62.4375rem;
   font: var(--tipo-rotulo);
   letter-spacing: var(--tracking-rotulo);
-  border: 2px solid currentColor;
+  border: 0.125rem solid currentColor;
 }
 .selo[data-estado="ok"]    { border-style: solid; }
-.selo[data-estado="erro"]  { border-style: double; border-width: 4px; }
+.selo[data-estado="erro"]  { border-style: double; border-width: 0.25rem; }
 .selo[data-estado="aviso"] { border-style: dashed; }
 
 .botao {
@@ -140,20 +143,20 @@ button:focus,
   padding: 0 var(--md);
   font: var(--tipo-acao);
   font-family: inherit;
-  border-radius: 12px;
-  border: 2px solid var(--primary);
+  border-radius: 0.75rem;
+  border: 0.125rem solid var(--primary);
   background: transparent;
   color: var(--primary);
   cursor: pointer;
 }
-.botao:active { transform: translateY(1px); }
+.botao:active { transform: translateY(0.0625rem); }
 .botao:hover { background: var(--primary); color: var(--bg); }
 
 .botao-perigo {
   border-color: var(--danger);
   /* Borda dupla = o sinal que não é cor (igual ao selo de erro). */
   border-style: double;
-  border-width: 4px;
+  border-width: 0.25rem;
   color: var(--danger);
   font: var(--tipo-acao-forte);
   padding: 0 var(--lg);
@@ -166,7 +169,7 @@ button:focus,
 
 .tarefas { list-style: none; padding: 0; margin: 0; }
 .tarefas li {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 0.0625rem solid var(--border);
   padding: var(--sm) 0;
   display: flex;
   gap: var(--sm);
@@ -203,7 +206,7 @@ button:focus,
   position: absolute;
   top: 0;
   left: 0;
-  width: 1px; height: 1px;
+  width: 0.0625rem; height: 0.0625rem;
   padding: 0; margin: -1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
@@ -211,12 +214,12 @@ button:focus,
   border: 0;
 }
 
-/* ---- Layout de 5 colunas (arranjo do VS Code): ícones 64px, nomes 240px,
-   meio flexível com chat e registro, contexto 280px.
+/* ---- Layout de 3 colunas: navegação com rótulo (15rem), meio flexível com
+   chat e registro, contexto (17.5rem).
    As colunas têm a altura da janela; só o miolo rola. ---- */
 .estrutura {
   display: grid;
-  grid-template-columns: 64px 240px minmax(0, 1fr) 280px;
+  grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 17.5rem);
   gap: var(--md);
   align-items: stretch;
   /* vh primeiro: navegador antigo ignora a linha seguinte e não fica sem altura. */
@@ -224,38 +227,12 @@ button:focus,
   height: calc(100dvh - 2 * var(--md));
 }
 
-/* Coluna 1: alvo de 48px dentro de 64px, com sobra para o foco de 3px. */
-.barra-icones {
-  display: flex;
-  flex-direction: column;
-  gap: var(--xs);
-  align-items: center;
-}
-.nav-icone-item {
-  display: grid;
-  place-items: center;
-  width: var(--alvo);
-  height: var(--alvo);
-  color: var(--text);
-  border: 2px solid transparent;
-  border-radius: 8px;
-}
-.nav-icone-item:hover { background: var(--surface-2); }
-/* Atual: borda grossa + fundo, nunca só a cor. */
-.nav-icone-item[data-atual="sim"] {
-  /* Espessura também muda (2px → 4px): em preto e branco o item atual continua
-     distinguível, não só pela cor da borda. */
-  border-width: 4px;
-  border-color: var(--primary);
-  background: var(--surface-2);
-}
-
-/* Coluna 2: ícone + rótulo escrito, sempre visível. */
+/* Navegação: ícone + rótulo escrito, sempre visível. */
 .barra-nomes {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  border-right: 2px solid var(--border);
+  gap: 0.25rem;
+  border-right: 0.125rem solid var(--border);
   padding-right: var(--sm);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -267,8 +244,8 @@ button:focus,
   min-height: var(--alvo);
   min-width: var(--alvo);
   padding: 0 var(--sm);
-  border-left: 4px solid transparent;
-  border-radius: 0 8px 8px 0;
+  border-left: 0.25rem solid transparent;
+  border-radius: 0 0.5rem 0.5rem 0;
   color: var(--text);
   font-weight: 600;
   text-decoration: none;
@@ -282,7 +259,7 @@ button:focus,
   font-weight: 700;
 }
 
-.nav-icone { width: 28px; height: 28px; flex: none; }
+.nav-icone { width: 1.75rem; height: 1.75rem; flex: none; }
 
 /* Coluna 3: o Início é o conteúdo (rola se precisar); conversa e registro são
    regiões próprias, cada uma com a sua rolagem. A coluna em si não rola —
@@ -300,7 +277,7 @@ button:focus,
   min-height: 0;
   margin-top: var(--sm);
   padding-top: var(--xs);
-  border-top: 2px solid var(--border);
+  border-top: 0.125rem solid var(--border);
 }
 .conversa-topo {
   display: flex;
@@ -312,7 +289,7 @@ button:focus,
 .conversa-topo .botao { margin-left: auto; }
 
 .area-conversa {
-  height: 200px;
+  height: 12.5rem;
   margin-top: var(--xs);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -325,9 +302,9 @@ button:focus,
 kbd {
   font: var(--tipo-codigo);
   font-weight: 700;
-  padding: 4px 8px;
-  border: 2px solid var(--border);
-  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  border: 0.125rem solid var(--border);
+  border-radius: 0.375rem;
 }
 
 .registro {
@@ -337,7 +314,7 @@ kbd {
   min-height: 0;
   margin-top: var(--sm);
   padding-top: var(--xs);
-  border-top: 2px solid var(--border);
+  border-top: 0.125rem solid var(--border);
 }
 .registro-topo {
   display: flex;
@@ -358,11 +335,11 @@ kbd {
   padding: var(--xs);
   list-style: none;
   background: var(--surface-2);
-  border: 2px solid var(--border);
-  border-radius: 8px;
+  border: 0.125rem solid var(--border);
+  border-radius: 0.5rem;
   font: var(--tipo-codigo);
 }
-.registro-linhas li { padding: 2px 0; }
+.registro-linhas li { padding: 0.125rem 0; }
 
 /* Coluna 4: contexto, 280px, colapsável (o estado fica no localStorage). */
 #contexto {
@@ -372,7 +349,7 @@ kbd {
      mantém as 5 colunas fixas e só o miolo rolando. */
   min-height: 0;
   overscroll-behavior: contain;
-  border-left: 2px solid var(--border);
+  border-left: 0.125rem solid var(--border);
   padding-left: var(--sm);
   padding-right: var(--sm);
 }
@@ -397,12 +374,12 @@ kbd {
 
 /* Recolhida: a coluna vira uma faixa de 96px e o botão fica onde está. */
 .estrutura:has(#contexto[data-recolhido="sim"]) {
-  grid-template-columns: 64px 240px minmax(0, 1fr) 96px;
+  grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 6rem);
 }
 #contexto[data-recolhido="sim"] { padding-left: var(--xs); }
-#contexto[data-recolhido="sim"] .botao { padding: 0 4px; max-width: 100%; }
+#contexto[data-recolhido="sim"] .botao { padding: 0 0.25rem; max-width: 100%; }
 
-@media (max-width: 1100px) {
+@media (max-width: 64rem) {  /* 1024px */
   /* Cinco colunas não cabem: empilha. Nada some — tudo continua alcançável
      pelo Tab e pelos atalhos Alt+1..5. */
   .estrutura {
@@ -412,15 +389,11 @@ kbd {
   .estrutura:has(#contexto[data-recolhido="sim"]) {
     grid-template-columns: minmax(0, 1fr);
   }
-  .barra-icones {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
   .barra-nomes {
     flex-direction: row;
     flex-wrap: wrap;
     border-right: 0;
-    border-bottom: 2px solid var(--border);
+    border-bottom: 0.125rem solid var(--border);
     padding: 0 0 var(--sm);
   }
   #conteudo { overflow: visible; }
@@ -431,17 +404,16 @@ kbd {
   .conversa .botao { margin-left: 0; }
   #contexto {
     border-left: 0;
-    border-top: 2px solid var(--border);
+    border-top: 0.125rem solid var(--border);
     padding: var(--sm) 0 0;
   }
 }
 
 /* Windows Alto Contraste: nada de cor decorativa, só o essencial. */
 @media (forced-colors: active) {
-  .cartao, .aviso, .botao, .registro-linhas { border: 2px solid CanvasText; }
+  .cartao, .aviso, .botao, .registro-linhas { border: 0.125rem solid CanvasText; }
   .nav-item[aria-current] { border-left-color: Highlight; }
-  .nav-icone-item[data-atual="sim"] { border-color: Highlight; }
-  a:focus, button:focus, [tabindex]:focus { outline: 3px solid Highlight; }
+  a:focus, button:focus, [tabindex]:focus { outline: 0.1875rem solid Highlight; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -475,7 +447,7 @@ kbd {
 }
 .dashboard .cartao {
   display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
+  grid-template-columns: 13rem minmax(0, 1fr);
   align-items: center;
   gap: 0 var(--sm);
   padding: var(--xs) var(--sm);
@@ -485,14 +457,14 @@ kbd {
   display: flex;
   flex-wrap: nowrap;
   align-items: baseline;
-  gap: 2px var(--sm);
+  gap: 0.125rem var(--sm);
   min-width: 0;
 }
 /* Uma linha só: o que não couber fica cortado aqui, inteiro na coluna de
    contexto. Assim os cinco cartões nunca empurram a dobra. */
 .cartao-dados .nota {
   margin: 0;
-  flex: 1 1 120px;
+  flex: 1 1 7.5rem;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -510,7 +482,7 @@ kbd {
   min-width: 3ch;
 }
 /* Tecla compacta: o rótulo ao lado é quem diz o que ela faz. */
-.dashboard .atalhos-lista kbd { font: var(--tipo-metadado); font-weight: 700; padding: 2px 6px; }
+.dashboard .atalhos-lista kbd { font: var(--tipo-metadado); font-weight: 700; padding: 0.125rem 0.375rem; }
 
 .estado-lista {
   list-style: none;
@@ -518,7 +490,7 @@ kbd {
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 2px var(--sm);
+  gap: 0.125rem var(--sm);
 }
 .estado-lista li {
   display: flex;
@@ -536,9 +508,9 @@ kbd {
 }
 
 /* Três formas de estado, não só três cores. */
-.selo[data-estado="ok"] { border: 2px solid var(--text); border-radius: 4px; padding: 4px 8px; }
-.selo[data-estado="aviso"] { border: 2px dashed var(--text); border-radius: 4px; padding: 4px 8px; }
-.selo[data-estado="erro"] { border: 4px double var(--text); border-radius: 4px; padding: 4px 8px; }
+.selo[data-estado="ok"] { border: 0.125rem solid var(--text); border-radius: 0.25rem; padding: 0.25rem 0.5rem; }
+.selo[data-estado="aviso"] { border: 0.125rem dashed var(--text); border-radius: 0.25rem; padding: 0.25rem 0.5rem; }
+.selo[data-estado="erro"] { border: 0.25rem double var(--text); border-radius: 0.25rem; padding: 0.25rem 0.5rem; }
 
 .cartao[data-estado="aviso"] { border-style: dashed; }
 
@@ -553,9 +525,9 @@ kbd {
 .atalhos-lista li { display: flex; gap: var(--xs); align-items: baseline; }
 .atalhos-lista kbd {
   font: var(--tipo-codigo);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 4px 8px;
+  border: 0.0625rem solid var(--border);
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.5rem;
   flex: 0 0 auto;
 }
 
@@ -570,11 +542,11 @@ kbd {
 }
 .esqueleto li {
   height: 1.4rem;
-  border: 1px dashed var(--border);
-  border-radius: 4px;
+  border: 0.0625rem dashed var(--border);
+  border-radius: 0.25rem;
 }
 .regiao-erro {
-  border: 4px double var(--text);
-  border-radius: var(--raio, 6px);
+  border: 0.25rem double var(--text);
+  border-radius: var(--raio, 0.375rem);
   padding: var(--sm);
 }
