@@ -44,6 +44,32 @@ python3 autoteste.py
 
 Ele usa o Chromium que o Hermes já tem instalado, via CDP. Não baixa nada.
 
+## Login (Supabase)
+
+O painel pede conta. Duas variáveis ligam o login; **sem elas** ele segue em modo
+local, sem porteiro, como era antes:
+
+```bash
+cp .env.example .env.local   # e preencha:
+# NEXT_PUBLIC_SUPABASE_URL=
+# NEXT_PUBLIC_SUPABASE_ANON_KEY=
+```
+
+- `middleware.ts` valida a sessão no servidor (`getUser`, não `getSession`) e manda
+  quem não entrou para `/entrar`; `/sair` derruba a sessão.
+- `/entrar` é formulário comum (funciona sem JavaScript): e-mail e senha, erro em
+  português, `role="alert"`.
+- Quem cria conta é o administrador — cadastro aberto fica desligado.
+- Cada conta enxerga só as próprias linhas: política `dono` (`auth.uid()`) nas
+  tabelas e o perfil criado por gatilho em `supabase/migrations`.
+
+Prova sem navegador (sobe o Supabase local, uma conta de teste e o painel na 3902):
+
+```bash
+supabase start
+bash test/login-e2e.sh http://127.0.0.1:3902 alice@teste.local senha-forte-123
+```
+
 ## Decisões
 
 - **Sem Tailwind, sem biblioteca de componentes.** O CSS é um arquivo só, com tokens
