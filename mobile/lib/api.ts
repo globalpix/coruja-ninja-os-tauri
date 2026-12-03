@@ -28,7 +28,8 @@ export type LinkClassificado = {
   oQueVaiAcontecer: string;
 };
 
-export const BASE_PADRAO = "http://127.0.0.1:3901";
+/** Endereço da tailnet: o painel escuta no WSL e o `tailscale serve` publica aqui. */
+export const BASE_PADRAO = "https://alien-gpx.amarok-sargas.ts.net";
 
 /** Aceita "192.168.0.10:3901", "http://x", com ou sem barra no fim. */
 export function enderecoValido(bruto: string): boolean {
@@ -90,6 +91,47 @@ export const pergunta = (base: string, texto: string) =>
     { method: "POST", body: JSON.stringify({ pergunta: texto }) },
     290000,
   );
+
+/**
+ * Manda um áudio gravado e recebe o texto. No celular vai `{ uri }` (o arquivo
+ * do gravador); nos testes vai um Blob, e o caminho é o mesmo.
+ * O whisper no CPU leva ~35 s, então o teto aqui é maior que o das outras rotas.
+ */
+export async function mandaVoz(
+  base: string,
+  audio: { uri: string } | Blob,
+  nome = "fala.m4a",
+  ms = 120000,
+): Promise<string> {
+  const corpo = new FormData();
+  if (audio instanceof Blob) {
+    corpo.append("audio", audio, nome);
+  } else {
+    // React Native aceita {uri,name,type} no FormData; o DOM não conhece esse formato.
+    corpo.append("audio", { uri: audio.uri, name: nome, type: "audio/m4a" } as unknown as Blob);
+  }
+
+  let resp: Response;
+  try {
+    // Sem Content-Type manual: o fetch põe o boundary do multipart.
+    resp = await fetch(`${normalizaBase(base)}/api/voz`, {
+      method: "POST",
+      body: corpo,
+      signal: AbortSignal.timeout(ms),
+    });
+  } catch {
+    throw new Error("Não consegui mandar o áudio. Confira o endereço e se o painel está no ar.");
+  }
+
+  const dados: any = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    throw new Error(dados?.erro || `O painel respondeu ${resp.status}.`);
+  }
+  const texto = String(dados?.texto ?? "").trim();
+  if (!texto) throw new Error("O painel transcreveu e não sobrou texto. Fale de novo.");
+  return texto;
+}
+
 
 const numero = (n: number | undefined, singular: string, plural: string) =>
   `${n ?? 0} ${n === 1 ? singular : plural}`;

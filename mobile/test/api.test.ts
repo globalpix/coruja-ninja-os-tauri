@@ -1,16 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   BASE_PADRAO,
   enderecoValido,
   lePainel,
   mandaLink,
+  mandaVoz,
   normalizaBase,
   pergunta,
   resumeEmVoz,
 } from "../lib/api.ts";
 
-const BASE = process.env.CORUJA_PAINEL ?? BASE_PADRAO;
+// Os testes falam com o painel local, não com a tailnet (o WSL não resolve o nome).
+const BASE = process.env.CORUJA_PAINEL ?? "http://127.0.0.1:3901";
 
 test("normalizaBase aceita as formas que a pessoa digita", () => {
   assert.equal(normalizaBase(""), BASE_PADRAO);
@@ -87,4 +90,21 @@ test("/api/link classifica YouTube e recusa rede interna", async (t) => {
 test("um turno de verdade em /api/major", { skip: !process.env.CORUJA_E2E_LLM }, async () => {
   const r = await pergunta(BASE, "responda só: ok");
   assert.ok(r.resposta.length > 0);
+});
+
+test("/api/voz recusa áudio vazio", async (t) => {
+  try {
+    await lePainel(BASE);
+  } catch {
+    t.skip(`painel não está em ${BASE}`);
+    return;
+  }
+  await assert.rejects(() => mandaVoz(BASE, new Blob([])), /vazio/i);
+});
+
+// Whisper local leva ~30 s por áudio: só roda com um arquivo apontado.
+test("áudio vira texto em /api/voz", { skip: !process.env.CORUJA_E2E_VOZ }, async () => {
+  const bytes = await readFile(process.env.CORUJA_E2E_VOZ!);
+  const frase = await mandaVoz(BASE, new Blob([bytes], { type: "audio/ogg" }), "fala.ogg");
+  assert.ok(frase.length > 0, "esperava texto transcrito");
 });
