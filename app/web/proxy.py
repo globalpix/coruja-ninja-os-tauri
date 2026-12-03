@@ -1,6 +1,6 @@
 import http.server, socketserver, urllib.request, os, urllib.parse
 TOKEN = open("/home/fabri/coruja-ninja-os/app/web/.segredo").read().strip()
-UP="http://127.0.0.1:8081"; ROOT=os.environ.get("CORUJA_WEB", "/home/fabri/coruja-ninja-os/app/web")
+UP="http://127.0.0.1:8081"; PAINEL="http://127.0.0.1:3901"; ROOT=os.environ.get("CORUJA_WEB", "/home/fabri/coruja-ninja-os/app/web")
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(s,*a,**k): super().__init__(*a,directory=ROOT,**k)
     def _liberado(s):
@@ -31,7 +31,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             if metodo == "POST":
                 n = int(s.headers.get("Content-Length") or 0)
                 corpo = s.rfile.read(n) if n else b""
-            rq = urllib.request.Request("http://127.0.0.1:3901"+s.path, data=corpo, method=metodo)
+            rq = urllib.request.Request(PAINEL+s.path, data=corpo, method=metodo)
             for h in ("content-type",):
                 if s.headers.get(h): rq.add_header(h, s.headers[h])
             with urllib.request.urlopen(rq, timeout=300) as r:

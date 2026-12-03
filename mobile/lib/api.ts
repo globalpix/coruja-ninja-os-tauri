@@ -29,7 +29,10 @@ export type LinkClassificado = {
 };
 
 /** Endereço da tailnet: o painel escuta no WSL e o `tailscale serve` publica aqui. */
-export const BASE_PADRAO = "https://alien-gpx.amarok-sargas.ts.net";
+export const BASE_PADRAO =
+  typeof window !== "undefined" && window.location
+    ? window.location.origin
+    : "https://alien-gpx.amarok-sargas.ts.net";
 
 /** Aceita "192.168.0.10:3901", "http://x", com ou sem barra no fim. */
 export function enderecoValido(bruto: string): boolean {
@@ -127,9 +130,33 @@ export async function mandaVoz(
   if (!resp.ok) {
     throw new Error(dados?.erro || `O painel respondeu ${resp.status}.`);
   }
-  const texto = String(dados?.texto ?? "").trim();
-  if (!texto) throw new Error("O painel transcreveu e não sobrou texto. Fale de novo.");
-  return texto;
+  // O painel devolve um id na hora (a transcrição leva ~70 s e o túnel corta em 60 s):
+  // daqui para frente cada consulta é rápida e nenhuma é cortada.
+  if (dados?.texto) return String(dados.texto).trim();
+  const id = String(dados?.id ?? "");
+  if (!id) throw new Error("O painel não devolveu nem texto nem identificador.");
+
+  const fim = Date.now() + ms;
+  while (Date.now() < fim) {
+    await new Promise((r) => setTimeout(r, 3000));
+    let r: Response;
+    try {
+      r = await fetch(`${normalizaBase(base)}/api/voz?id=${encodeURIComponent(id)}`, {
+        signal: AbortSignal.timeout(20000),
+      });
+    } catch {
+      continue; // rede oscilou: tenta de novo até o prazo
+    }
+    const d: any = await r.json().catch(() => ({}));
+    if (d?.texto) {
+      const t = String(d.texto).trim();
+      if (!t) throw new Error("O painel transcreveu e não sobrou texto. Fale de novo.");
+      return t;
+    }
+    if (!r.ok && r.status !== 404) throw new Error(d?.erro || `O painel respondeu ${r.status}.`);
+    if (r.status === 404) throw new Error("A transcrição expirou. Fale de novo.");
+  }
+  throw new Error("A transcrição demorou demais. Tente de novo.");
 }
 
 
