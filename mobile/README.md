@@ -1,8 +1,8 @@
 # Coruja no iPhone (Expo)
 
-App mínimo do painel, para o celular: três telas — Falar, Colar link, Status —
-falando com o Mission Control (`app/`, porta 3901). Roda no **Expo Go**, sem
-build nativo e sem conta Apple Developer.
+App mínimo do painel, para o celular: quatro telas — Falar, Telefone, Colar link
+e Status — falando com o Mission Control (`app/`, porta 3901). Roda no **Expo Go**,
+sem build nativo e sem conta Apple Developer.
 
 ## Rodar
 
@@ -80,11 +80,44 @@ passivo, que não instala nada, não muda config e nunca cai para a nuvem.
 Custo: o whisper carrega o modelo a cada áudio, **~25 a 35 s no CPU** (medido
 24,9 s para 10 s de fala). O app avisa por som antes de esperar.
 
+## Modo telefone (mãos livres)
+
+Uma ligação para a Major. Toca uma vez em **Ligar** e não toca mais em nada:
+
+```
+escuta (medidor) → silêncio de 1,2 s fecha o turno → POST /api/voz
+                 → "Você disse: …" → POST /api/major → resposta falada
+                 → abre a escuta de novo
+```
+
+O que decidir o turno mora em `lib/escuta.ts`, puro e testado (`npm test`): o
+medidor do gravador (`isMeteringEnabled`) diz quando há fala; 1,2 s de silêncio
+fecha; 30 s corta quem fala sem parar; 15 s sem ninguém falar encerra a ligação
+em vez de gravar o vazio. Aparelho que não entrega o medidor cai para turno fixo
+de 15 s — pior, mas a ligação não morre.
+
+A conversa continua: as duas últimas trocas viajam dentro da pergunta
+(`montaPergunta`), porque `/api/major` aceita uma mensagem só. Pergunta acima de
+4000 caracteres vai sozinha (a rota recusa o resto).
+
+Limites medidos e sabidos:
+
+- **A espera é o whisper local**: ~70 s para transcrever mais ~30 s do turno.
+  Por isso a tela fala "Só um instante" ao fechar o turno e repete o transcrito.
+- **Sem barge-in**: enquanto a Major fala o microfone fica fechado, senão ela
+  gravaria a própria voz.
+- **Limiar em −40 dB ainda não calibrado no aparelho**: medido em código, não em
+  campo. Sala barulhenta pode precisar de −35; ajuste em `LIMIAR_DB`.
+- **A tela não fica acesa** (`expo-keep-awake` não está instalado): se o iPhone
+  bloquear sozinho no meio da ligação, o iOS suspende o app. Segure o aparelho
+  ou aumente o tempo de bloqueio nos ajustes.
+
 ## O que o app faz
 
 | Tela | O que faz | O que não faz |
 |---|---|---|
 | Falar | grava sua voz, transcreve no painel, pergunta para a Major (`POST /api/major`) e fala a resposta em voz alta | não corrige a transcrição sozinho: o texto fica no campo para editar antes de perguntar |
+| Telefone | ligação de mãos livres: escuta, fecha o turno no silêncio, transcreve, pergunta e fala a resposta — e abre a escuta de novo | não interrompe a Major falando por cima (barge-in): enquanto ela fala o microfone fica fechado |
 | Colar link | lê a área de transferência (`expo-clipboard`) e classifica o link (`POST /api/link`) | não baixa nem resume o link: a rota só classifica |
 | Status | estado dos serviços e tarefas (`GET /api/painel`), resumo falado, endereço do painel | não para tarefas: a ação destrutiva ficou fora do celular |
 
@@ -96,7 +129,7 @@ som** (`expo-speech`, pt-BR), porque o canal do Fabricio é o ouvido.
 ## Testes
 
 ```bash
-npm test                                   # normalização, resumo falado, painel, /api/voz
+npm test                                   # normalização, resumo falado, turno do telefone, painel, /api/voz
 CORUJA_E2E_VOZ=/caminho/fala.ogg npm test   # inclui transcrição de um áudio real (~1 min)
 CORUJA_E2E_LLM=1 npm test                   # inclui um turno de verdade em /api/major (~1 min)
 ```

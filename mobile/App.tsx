@@ -9,11 +9,13 @@ import { cores } from "./estilos";
 import Falar from "./telas/Falar";
 import Link from "./telas/Link";
 import Status from "./telas/Status";
+import Telefone from "./telas/Telefone";
 
-type NomeTela = "falar" | "link" | "status";
+type NomeTela = "falar" | "telefone" | "link" | "status";
 
 const TELAS: { id: NomeTela; nome: string }[] = [
   { id: "falar", nome: "Falar" },
+  { id: "telefone", nome: "Telefone" },
   { id: "link", nome: "Colar link" },
   { id: "status", nome: "Status" },
 ];
@@ -27,7 +29,10 @@ export default function App() {
   useEffect(() => {
     AsyncStorage.getItem(CHAVE)
       .then((salvo) => {
-        if (salvo) setBase(normalizaBase(salvo));
+        // Endereço de loopback salvo pela versão antiga nunca funciona no celular.
+        if (salvo && !/^(https?:\/\/)?(127\.0\.0\.1|localhost)(:|$)/i.test(salvo.trim())) {
+          setBase(normalizaBase(salvo));
+        }
       })
       .catch(() => {
         // Sem armazenamento: fica no endereço desta sessão.
@@ -73,6 +78,7 @@ export default function App() {
 
         <View style={estilos.corpo}>
           {tela === "falar" ? <Falar base={base} avisa={avisa} /> : null}
+          {tela === "telefone" ? <Telefone base={base} /> : null}
           {tela === "link" ? <Link base={base} avisa={avisa} /> : null}
           {tela === "status" ? (
             <Status base={base} defineBase={defineBase} avisa={avisa} />
