@@ -79,3 +79,29 @@ paradas, 420px de verdade) está verde nas duas medições.
 **Fica pendente:** commitar `Inicio.tsx` (confirmação por voz) para o publicado
 ficar igual ao que roda. Enquanto isso, o número do commit publicado muda a cada
 commit de outra sessão.
+
+## 2026-12-03 04:20 — app Expo do painel: a revisão cega não rodou
+
+**Estado do artefato:** `mobile/` no repo. `tsc --noEmit` limpo, `npm test` com
+6 verdes (as chamadas de rede vão no painel de verdade em 127.0.0.1:3901),
+`expo export --platform ios` gerando o bundle (625 módulos), `expo-doctor`
+20/20. Um turno real em `/api/major` passou em 58 s pelo mesmo código que a
+tela usa.
+
+**O que impede o EGM:** as duas rotas de subagente estão sem cota —
+Codex/OpenAI devolveu 429 (volta às 05:39) e o OpenCode free devolveu
+`FreeUsageLimitError`. Sem revisor cego não existe aprovação, por definição.
+
+**O que fiz no lugar (não substitui):** passe adversarial com entradas hostis
+executadas nos testes. Duas falhas reais apareceram e foram corrigidas:
+
+1. Salvar um endereço inválido caía calado no `127.0.0.1:3901` e anunciava
+   "endereço salvo" — mentia. Agora `enderecoValido()` recusa e o app fala o
+   erro.
+2. A tela Falar ficava ~60 s em silêncio durante o turno do agente; para quem
+   não vê a tela isso é indistinguível de travamento. Agora avisa "pensando"
+   antes de esperar (e o envio de link idem).
+
+**O que resolve:** rodar a revisão cega sobre o commit do app depois das 05:39,
+ou com outro provedor configurado.
+
