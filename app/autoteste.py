@@ -1158,6 +1158,46 @@ def main():
             f"{em_tarefas.get('rotulo')}: {em_tarefas.get('marca')}",
         )
 
+        print("\n== Tela de entrada (/entrar): sem barra lateral, campo com foco ==")
+        cdp(
+            alvo["webSocketDebuggerUrl"],
+            "Page.navigate",
+            {"url": URL.rstrip("/") + "/entrar"},
+        )
+        # espera_pronto() procura a barra lateral, que aqui não existe de
+        # propósito: espera o formulário aparecer em vez dela.
+        for _ in range(48):
+            if avalia("!!document.querySelector('#email')"):
+                break
+            time.sleep(0.25)
+        entrada = avalia(
+            """
+            (() => {
+              const main = document.getElementById('conteudo');
+              const email = document.getElementById('email');
+              const r = main ? main.getBoundingClientRect() : null;
+              email.focus();
+              const cs = getComputedStyle(email);
+              return {
+                temBarra: !!document.querySelector('.barra-nomes'),
+                largura: r ? Math.round(r.width) : 0,
+                x: r ? Math.round(r.x) : -1,
+                outline: parseFloat(cs.outlineWidth) || 0,
+                sombra: cs.boxShadow,
+                semRolagem: document.documentElement.scrollWidth <= window.innerWidth + 2
+              };
+            })()
+            """
+        ) or {}
+        ok("o formulário ocupa a largura (não cai na coluna de 11rem)",
+           entrada.get("largura", 0) >= 360,
+           f"{entrada.get('largura')}px em x={entrada.get('x')}")
+        ok("campo de texto recebe o anel de foco duplo",
+           entrada.get("outline", 0) >= 3 or entrada.get("sombra") not in ("none", "", None),
+           f"outline={entrada.get('outline')}px, box-shadow={entrada.get('sombra')}")
+        ok("a entrada não rola na horizontal", entrada.get("semRolagem") is True,
+           str(entrada.get("semRolagem")))
+
         print(f"\n{CHECAGENS - len(FALHAS)}/{CHECAGENS} checagens passaram")
         return 0 if not FALHAS else 1
     finally:

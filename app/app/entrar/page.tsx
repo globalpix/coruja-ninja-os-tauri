@@ -25,7 +25,7 @@ export default async function Entrar({
   return (
     <main id="conteudo" style={{ padding: "var(--lg)", maxWidth: "34rem" }}>
       <h1 style={{ font: "var(--tipo-titulo)" }}>Entrar no Coruja</h1>
-      <p className="muted">
+      <p>
         O painel agora pede a sua conta. É o mesmo e-mail e senha que guardam as
         suas coisas no Supabase.
       </p>
@@ -79,7 +79,7 @@ export default async function Entrar({
         </button>
       </form>
 
-      <p className="muted" style={{ marginTop: "var(--md)" }}>
+      <p style={{ marginTop: "var(--md)" }}>
         Não tem conta? A conta é criada pelo administrador no painel do Supabase —
         o cadastro aberto fica desligado de propósito.
       </p>

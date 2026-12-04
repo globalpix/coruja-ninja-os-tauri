@@ -39,9 +39,10 @@ export default async function RootLayout({
         <a className="pular" href="#conteudo">
           Pular para o conteúdo
         </a>
-        {/* As quatro colunas do grid. As duas primeiras vêm da barra lateral;
-            main e aside vêm como filhos (o MissionControl devolve os dois,
-            sem elemento a mais no meio, para serem itens diretos do grid). */}
+        {/* As três colunas do grid. A navegação vem da barra lateral; main e
+            aside vêm como filhos (o MissionControl devolve os dois, sem
+            elemento a mais no meio, para serem itens diretos do grid). Sem a
+            barra lateral, o CSS dá uma coluna só ao .estrutura. */}
         <div className="estrutura">
           {!naEntrada && <BarraLateral />}
           {children}

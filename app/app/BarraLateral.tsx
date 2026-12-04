@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-// Duas colunas de navegação, como no VS Code: 64px só de ícone (atalho visual),
-// 11rem com ícone e rótulo escrito. Âncoras comuns, sem roteador: teclado,
-// leitor de tela e lupa funcionam de fábrica.
+// Uma navegação só (uma <nav>), com ícone e rótulo escrito lado a lado; 11rem de
+// largura. Âncoras comuns, sem roteador: teclado, leitor de tela e lupa
+// funcionam de fábrica.
 // Ícones: paths do Lucide 1.87 (ISC), copiados inline — quatro ícones não
 // justificam a dependência lucide-react (decisão de 03/12).
 const ITENS = [
