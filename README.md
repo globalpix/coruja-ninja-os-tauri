@@ -24,6 +24,17 @@ segundo cérebro quando você pede.
 - [`docs/concepts_brief.md`](docs/concepts_brief.md) — brief do conceito,
   com as decisões e o que ficou fora do MVP
 
+## Estrutura
+
+Monorepo: cada programa **novo** mora em `apps/`, com um trabalho só. `app/` e
+`mobile/` ficam na raiz até o card que os move (motivo em [`apps/README.md`](apps/README.md)).
+
+- [`apps/`](apps/README.md) — `harness-adapter`, `kanban`, `bibliotecario`
+- [`docs/spec/`](docs/spec/) — a especificação, seção por seção
+- [`docs/DECISAO-MONOREPO-2026-12-03.md`](docs/DECISAO-MONOREPO-2026-12-03.md) —
+  por que a estrutura é esta
+- `app/` — Mission Control, o painel (Next.js, porta 3901)
+
 ## Pilares
 
 1. **Performance** — o critério mais importante
