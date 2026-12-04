@@ -339,7 +339,9 @@ def main():
             ok("a navegação tem nome acessível", bool(lateral["rotulo"]), str(lateral["rotulo"]))
             ok("existe uma única navegação (sem duplicata)", lateral["totalNavs"] == 1,
                f"{lateral['totalNavs']} nav")
-            ok("a navegação tem a largura de 240px", 232 <= lateral["largura"] <= 248,
+            ok(
+                "a navegação tem a largura de 176px (11rem, era 240px)",
+                168 <= lateral["largura"] <= 184,
                f"{lateral['largura']}px")
             itens = lateral["itens"]
             ok("a navegação tem 4 itens", len(itens) == 4, f"{len(itens)} itens")
@@ -429,6 +431,39 @@ def main():
                 item["contraste"] >= 7.0,
                 f"{item['contraste']}:1",
             )
+
+        print("\n== Ícone: contorno parado, preenchido no ativo ==")
+        icones = avalia(
+            """
+            (() => [...document.querySelectorAll('.nav-item')].map(a => {
+              const svg = a.querySelector('svg');
+              return {
+                rotulo: (a.textContent || '').trim(),
+                atual: !!a.getAttribute('aria-current'),
+                marca: svg ? svg.getAttribute('data-preenchido') : null,
+                fill: svg ? svg.getAttribute('fill') : null
+              };
+            }))()
+            """
+        )
+        icones = icones or []
+        ativos = [i for i in icones if i["atual"]]
+        ok(
+            "o item atual é o único com ícone preenchido",
+            len(ativos) == 1 and ativos[0]["marca"] == "sim",
+            "; ".join(f"{i['rotulo']}={i['marca']}" for i in icones),
+        )
+        ok(
+            "os itens parados continuam em contorno",
+            all(i["marca"] == "nao" for i in icones if not i["atual"]),
+            "; ".join(f"{i['rotulo']}={i['marca']}" for i in icones if not i["atual"]),
+        )
+        ok(
+            "preenchido é fill, não só traço grosso",
+            all(i["fill"] == "currentColor" for i in ativos if i["marca"] == "sim")
+            and all(i["fill"] == "none" for i in icones if i["marca"] == "nao"),
+            "; ".join(f"{i['rotulo']}: fill={i['fill']}" for i in icones),
+        )
 
         print("\n== Foco ao tabular: pular → os 4 itens com rótulo ==")
         # Recarrega antes de tabular: o navegador guarda de onde o Tab parou, e a
@@ -525,8 +560,8 @@ def main():
         )
         if isinstance(medidas, dict):
             ok(
-                "coluna de navegação com 240px",
-                232 <= (medidas["nomes"] or {}).get("w", 0) <= 248,
+                "coluna de navegação com 176px (11rem)",
+                168 <= (medidas["nomes"] or {}).get("w", 0) <= 184,
                 f"{(medidas['nomes'] or {}).get('w')}px",
             )
             ok(
@@ -547,7 +582,7 @@ def main():
             )
             ok(
                 "as colunas ocupam a altura da janela",
-                abs((medidas["conteudo"] or {}).get("h", 0) - (medidas["vh"] - 48)) <= 8,
+                abs((medidas["conteudo"] or {}).get("h", 0) - (medidas["vh"] - 32)) <= 8,
                 f"{(medidas['conteudo'] or {}).get('h')}px de {medidas['vh']}px de tela",
             )
             ok(
@@ -1091,10 +1126,12 @@ def main():
                 """
                 (() => {
                   const marcados = [...document.querySelectorAll('.barra-nomes [aria-current]')];
+                  const svg = marcados[0] ? marcados[0].querySelector('svg') : null;
                   return {
                     qtd: marcados.length,
                     rotulo: marcados[0] ? (marcados[0].textContent || '').trim() : null,
-                    valor: marcados[0] ? marcados[0].getAttribute('aria-current') : null
+                    valor: marcados[0] ? marcados[0].getAttribute('aria-current') : null,
+                    marca: svg ? svg.getAttribute('data-preenchido') : null
                   };
                 })()
                 """
@@ -1115,6 +1152,11 @@ def main():
         em_tarefas = atual_marcada() or {}
         ok("em #tarefas, a atual é Tarefas", em_tarefas.get("rotulo") == "Tarefas", str(em_tarefas.get("rotulo")))
         ok("depois de navegar, continua só uma marcada", em_tarefas.get("qtd") == 1, f"{em_tarefas.get('qtd')} marcadas")
+        ok(
+            "o ícone preenchido acompanha a seção atual",
+            em_tarefas.get("marca") == "sim",
+            f"{em_tarefas.get('rotulo')}: {em_tarefas.get('marca')}",
+        )
 
         print(f"\n{CHECAGENS - len(FALHAS)}/{CHECAGENS} checagens passaram")
         return 0 if not FALHAS else 1

@@ -3,6 +3,12 @@
 Planejado em 2026-12-01, a partir da descrição literal do Fabricio.
 Método EGM: elefante escreve, peixinho dourado cego revisa o artefato pronto.
 
+> **Paleta atualizada em 03/12/2026:** o painel não usa mais "Mono Contrast"
+> (preto/branco) e sim o verde `#02110b` / `#3ecf8e` — ver
+> `docs/DECISOES-2026-12-03-DESIGN-E-LOGIN.md` e `DESIGN.md`. Onde este
+> documento diz "Mono Contrast", leia "os tokens do painel"; o argumento
+> (tokens próprios, sem shadcn/Tailwind) não mudou.
+
 ## O que o Fabricio descreveu, na ordem
 
 1. **Sidebar de ícones à esquerda** — estreito, só ícones.

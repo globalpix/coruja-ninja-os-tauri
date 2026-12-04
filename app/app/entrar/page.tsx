@@ -7,11 +7,11 @@ const CAMPO = {
   minHeight: "var(--alvo)",
   padding: "0 var(--sm)",
   fontFamily: "inherit",
-  fontSize: "1.25rem",
+  fontSize: "1.125rem",
   color: "var(--text)",
   background: "var(--bg)",
   border: "2px solid var(--border)",
-  borderRadius: "12px",
+  borderRadius: "var(--raio)",
   width: "100%",
 } as const;
 

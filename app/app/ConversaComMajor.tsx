@@ -106,12 +106,12 @@ export default function ConversaComMajor() {
           minHeight: "var(--alvo)",
           padding: "var(--sm)",
           fontFamily: "inherit",
-          fontSize: "1.25rem",
+          fontSize: "1.125rem",
           lineHeight: 1.6,
           color: "var(--text)",
           background: "var(--surface)",
           border: "2px solid var(--border)",
-          borderRadius: "12px",
+          borderRadius: "var(--raio)",
           resize: "vertical",
         }}
       />
