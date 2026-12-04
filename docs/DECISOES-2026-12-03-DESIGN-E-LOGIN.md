@@ -94,26 +94,33 @@ card de design (não fiz: é edição no segundo cérebro, fora do escopo daqui)
 
 ### Design (`t_67925f19`)
 
-- [ ] `app/app/globals.css`: trocar o bloco `:root` (paleta, escala 8, raio 6,
+- [x] `app/app/globals.css`: trocar o bloco `:root` (paleta, escala 8, raio 6,
       papéis tipográficos em Inter). Atualizar o comentário do topo — ele hoje
       declara Mono Contrast como tema oficial e preto puro como regra do cofre.
-- [ ] `app/app/globals.css`: `--surface-2`, `--accent`; `.selo` de pílula
+- [x] `app/app/globals.css`: `--surface-2`, `--accent`; `.selo` de pílula
       (`62.4375rem`) para 6px; `.cartao` de 8px para 6px; `.botao` de 8px para 6px.
-- [ ] `app/app/globals.css`: coluna lateral `15rem` → `11rem` (duas ocorrências:
+- [x] `app/app/globals.css`: coluna lateral `15rem` → `11rem` (duas ocorrências:
       `.estrutura` e `.estrutura:has(...)`, e a faixa recolhida de `6rem`).
-- [ ] `app/app/globals.css`: `h2 { margin-bottom }` e gaps para 24/32px.
-- [ ] `app/app/layout.tsx`: `themeColor: "#000000"` → `"#02110b"`; carregar Inter
+- [x] `app/app/globals.css`: `h2 { margin-bottom }` e gaps para 24/32px.
+- [x] `app/app/layout.tsx`: `themeColor: "#000000"` → `"#02110b"`; carregar Inter
       com `next/font/google` e aplicar no `<body>`.
-- [ ] `app/app/entrar/page.tsx`: `borderRadius: "12px"` e `fontSize: "1.25rem"`
+- [x] `app/app/entrar/page.tsx`: `borderRadius: "12px"` e `fontSize: "1.25rem"`
       estão escritos na mão (linhas 14-15) — trocar por 6px e por token.
-- [ ] `app/app/BarraLateral.tsx`: 4 paths → paths do Lucide, mesma assinatura
+- [x] `app/app/BarraLateral.tsx`: 4 paths → paths do Lucide, mesma assinatura
       `Icone`.
-- [ ] `DESIGN.md`: reescrever a seção Colors/Shapes/Components com a paleta nova
+- [x] `DESIGN.md`: reescrever a seção Colors/Shapes/Components com a paleta nova
       e os contrastes desta tabela (hoje ele descreve preto puro + ciano).
-- [ ] Cofre: atualizar o item 3 de `99_Sistema/Regras - Docker, seguranca e interface.md`.
-- [ ] Prova: `npm run build` + varrer o painel com a lupa não é automatizável;
+- [x] Cofre: atualizar o item 3 de `99_Sistema/Regras - Docker, seguranca e interface.md`.
+- [x] Prova: `npm run build` + varrer o painel com a lupa não é automatizável;
       o que dá para medir é o contraste — roda o script de
       `docs/design/acessibilidade.md` na paleta nova (esta tabela já é o resultado).
+
+**Feito em 04/12** (`1489dcb` + `b85416f`, roda 2 do peixinho). Prova executada:
+`npm run build` = 0 erro; `python3 autoteste.py http://127.0.0.1:3901/` = **83/83**
+(nav 11rem, alvo ≥44px, foco duplo 3px + anel `rgb(2,17,11)`, ícone preenchido
+acompanha a seção, `/entrar` sem barra lateral e sem rolagem horizontal).
+Pendente só o `git push` (branch com 5 commits à frente) — o ambiente pede
+confirmação interativa, que não existe em execução sem tela.
 
 ### Login (`t_6036ddc3`)
 
