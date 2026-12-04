@@ -153,3 +153,29 @@ card de design (não fiz: é edição no segundo cérebro, fora do escopo daqui)
   não é configuração no painel do Supabase.
 - A conta confirmada e as variáveis de ambiente têm que entrar na mesma sessão
   de trabalho; separadas, o painel volta a pedir login sem ter como entrar.
+
+## 6. Correção de 04/12 — o plano gratuito não deixa trocar o modelo de e-mail
+
+Medido no projeto real: `PATCH /v1/projects/{ref}/config/auth` mandando
+`mailer_templates_invite_content` devolve **400 `entitlement_required`** — "Email
+template modification is not available for free tier projects using the default
+email provider". Então a ideia de pôr `{{ .TokenHash }}` no e-mail de convite é
+**impossível sem SMTP próprio**.
+
+Consequência prática, e é a ordem que vale daqui para frente:
+
+1. O convite sai por um de dois caminhos, com código diferente para cada um:
+   - **link direto** (`admin/generate_link` → `?token_hash=...`), resolvido no
+     servidor — **provado ponta a ponta** em 04/12;
+   - **e-mail do Supabase** (modelo padrão), que volta do `/auth/v1/verify` com a
+     sessão no fragmento `#access_token` — tratado pelo `ConviteHash` no
+     navegador, **não exercitado em navegador** nesta sessão.
+2. Enquanto não houver SMTP próprio, usar o **link direto**. E não chamar
+   `inviteUserByEmail` para `fabricio.dupin@gmail.com`: a conta já existe (não
+   confirmada) e o convite tende a responder "já registrado". `generate_link`
+   reemite o token sem erro.
+3. A tela do convite **precisa** das duas `NEXT_PUBLIC_*` no `.env.local`: o
+   server action fala com o GoTrue. Como a presença dessas variáveis é também o
+   que liga o porteiro do middleware, **a virada e a entrega do link acontecem
+   juntas** — e o token vale 1 hora (`mailer_otp_exp`).
+
