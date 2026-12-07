@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" color="#FFFFFF">
+  <title>Ekko Studio — agent</title>
+  <path d="M32 12c-6.6 0-12 5.4-12 12v8h24v-8c0-6.6-5.4-12-12-12z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/>
+  <path d="M29 24h10" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

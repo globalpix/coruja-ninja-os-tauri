@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" color="#FFFFFF">
+  <title>Ekko Studio — chat</title>
+  <path d="M8 8h48v48H8z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M16 20h20v16H16z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M24 32h8v8h-8z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+</svg>

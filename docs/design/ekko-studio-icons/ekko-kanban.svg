@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" color="#FFFFFF">
+  <title>Ekko Studio — kanban</title>
+  <path d="M16 16h14v32H16z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M34 16h14v32H34z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M20 20h10v4H20z" fill="#7de3ff" fill-rule="evenodd"/>
+  <path d="M38 28h10v4H38z" fill="#5be07a" fill-rule="evenodd"/>
+  <path d="M20 34h10v4H20z" fill="#ffc24b" fill-rule="evenodd"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" color="#FFFFFF">
+  <title>Ekko Studio — memory</title>
+  <path d="M12 16h40v32H12z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M32 24c-4 0-8 2-8 6s4 6 8 6 8-2 8-6-4-6-8-6z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M28 32h8v8h-8z" fill="#FFFFFF" fill-rule="evenodd"/>
+</svg>

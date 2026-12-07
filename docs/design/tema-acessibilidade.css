@@ -1,0 +1,300 @@
+/* ============================================================
+   CORUJA NINJA OS — TEMA DE ACESSIBILIDADE VISUAL
+   Base: tema escuro do VS Code + Design System Coruja Ninja OS
+   Usuário: baixa visão, usa Lupa do Windows (200-400% ampliação)
+   Regras obrigatórias: contorno branco em inputs, 2-4px max,
+   padding interno, pouco glasmorfismo, alto contraste AAA
+   ============================================================ */
+
+/* === Variáveis de cor (Design System Coruja Ninja OS) === */
+:root {
+  /* Fundo e superfície */
+  --color-bg: #000000;
+  --color-surface: #10151c;
+  --color-surface-elevated: #1a2130;
+  --color-border: #5a6b80;
+  --color-border-input: #ffffff;
+
+  /* Texto */
+  --color-text: #ffffff;
+  --color-text-muted: #c8d2de;
+
+  /* Primário e estados */
+  --color-primary: #7de3ff;
+  --color-ok: #5be07a;
+  --color-warn: #ffc24b;
+  --color-broken: #ff7a7a;
+  --color-unknown: #c8d2de;
+
+  /* Foco */
+  --color-focus-inner: #0b0f14;
+  --color-focus-outer: #ffd400;
+
+  /* Tema claro (alternativa) */
+  --color-light-bg: #ffffff;
+  --color-light-surface: #f2f5f9;
+  --color-light-border: #6b7a8c;
+  --color-light-text: #0b0f14;
+  --color-light-text-muted: #3d4a5c;
+  --color-light-primary: #00556b;
+  --color-light-ok: #0f5d2a;
+  --color-light-warn: #6b4400;
+  --color-light-broken: #8a1010;
+
+  /* Tipografia */
+  --font-primary: "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  /* Tamanhos de texto */
+  --text-panel-title: 2rem;
+  --text-card-title: 1.5rem;
+  --text-state-word: 1.5rem;
+  --text-body: 1.25rem;
+  --text-caption: 1.125rem;
+
+  /* Pesos */
+  --font-weight-panel-title: 700;
+  --font-weight-card-title: 600;
+  --font-weight-state-word: 700;
+  --font-weight-body: 500;
+  --font-weight-caption: 500;
+
+  /* Raio de borda */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  /* Espaçamento */
+  --spacing-xs: 8px;
+  --spacing-sm: 16px;
+  --spacing-md: 24px;
+  --spacing-lg: 40px;
+  --spacing-xl: 64px;
+
+  /* Contorno de input (especificação do usuário) */
+  --input-border-width: 3px;       /* entre 2 e 4px */
+  --input-border-color: #ffffff;   /* branco */
+  --input-padding: 12px;           /* padding para respirar */
+  --input-radius: 6px;
+
+  /* Glasmorfismo leve */
+  --glass-bg: rgba(16, 21, 28, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-blur: 10px;
+}
+
+/* === Reset e base === */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-primary);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-body);
+  line-height: 1.5;
+  margin: 0;
+  padding: 0;
+}
+
+/* Garantir que texto não seja selecionado acidentalmente em ampliação */
+p, span, div, h1, h2, h3, h4, h5, h6, li, td, th {
+  overflow-wrap: break-word;
+}
+
+/* === Inputs — ESPECIFICAÇÃO OBRIGATÓRIA DO USUÁRIO === */
+input,
+textarea,
+select,
+[type="text"],
+[type="email"],
+[type="password"],
+[type="number"],
+[type="search"],
+[type="url"],
+[type="tel"],
+[type="date"],
+[type="time"],
+[type="datetime-local"],
+[type="month"],
+[type="color"] {
+  background-color: var(--color-surface);
+  border: var(--input-border-width) solid var(--input-border-color);
+  border-radius: var(--input-radius);
+  color: var(--color-text);
+  font-family: var(--font-primary);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-body);
+  padding: var(--input-padding);
+  width: 100%;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.7;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--color-focus-outer);
+  box-shadow: 0 0 0 4px rgba(255, 212, 0, 0.25);
+  outline: none;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  border-color: var(--color-focus-outer);
+  box-shadow: 0 0 0 4px rgba(255, 212, 0, 0.25);
+  outline: 2px solid var(--color-focus-outer);
+  outline-offset: 2px;
+}
+
+/* === Glasmorfismo leve (especificação do usuário) === */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* === Botões === */
+button {
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  cursor: pointer;
+  font-family: var(--font-primary);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-body);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-elevated);
+}
+
+button:focus-visible {
+  border-color: var(--color-focus-outer);
+  box-shadow: 0 0 0 4px rgba(255, 212, 0, 0.25);
+  outline: 2px solid var(--color-focus-outer);
+  outline-offset: 2px;
+}
+
+button.primary {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-bg);
+}
+
+button.primary:hover {
+  background-color: #5cc8f0;
+  border-color: #5cc8f0;
+}
+
+button.ok {
+  background-color: var(--color-ok);
+  border-color: var(--color-ok);
+  color: var(--color-bg);
+}
+
+button.broken {
+  background-color: var(--color-broken);
+  border-color: var(--color-broken);
+  color: var(--color-bg);
+}
+
+/* === Labels e legendas === */
+label {
+  color: var(--color-text-muted);
+  display: block;
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-caption);
+  margin-bottom: var(--spacing-xs);
+}
+
+/* === Cards e painéis === */
+.card {
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+}
+
+.panel {
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+}
+
+/* === Títulos === */
+h1 {
+  color: var(--color-text);
+  font-size: var(--text-panel-title);
+  font-weight: var(--font-weight-panel-title);
+  margin-bottom: var(--spacing-sm);
+}
+
+h2 {
+  color: var(--color-primary);
+  font-size: var(--text-card-title);
+  font-weight: var(--font-weight-card-title);
+  margin-bottom: var(--spacing-sm);
+}
+
+h3 {
+  color: var(--color-text);
+  font-size: var(--text-state-word);
+  font-weight: var(--font-weight-state-word);
+  margin-bottom: var(--spacing-xs);
+}
+
+/* === Utilitários de contraste === */
+.text-primary { color: var(--color-primary); }
+.text-ok { color: var(--color-ok); }
+.text-warn { color: var(--color-warn); }
+.text-broken { color: var(--color-broken); }
+.text-muted { color: var(--color-text-muted); }
+
+.bg-primary { background-color: var(--color-primary); }
+.bg-ok { background-color: var(--color-ok); }
+.bg-warn { background-color: var(--color-warn); }
+.bg-broken { background-color: var(--color-broken); }
+
+/* === Redução de movimento === */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* === High contrast forçável === */
+.high-contrast {
+  --color-bg: #000000;
+  --color-surface: #10151c;
+  --color-border: #ffffff;
+  --color-text: #ffffff;
+  --color-text-muted: #ffffff;
+}
+
+.high-contrast input,
+.high-contrast textarea,
+.high-contrast select {
+  border-color: #ffffff;
+  border-width: 4px;
+}
