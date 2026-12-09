@@ -195,8 +195,13 @@ export default function Telefone({ base }: { base: string }) {
     setLinhas([]);
     vivo.current = true;
     setLigado(true);
+    setFase("escutando");
     // Sem await: o laço dura a ligação inteira e a tela tem de continuar viva.
-    void laco();
+    void laco().catch(async (e) => {
+      // Falha fora do turno (sessão de áudio, gravador): a ligação não fica muda.
+      await fala(erro(e, "A ligação caiu."), true);
+      encerra();
+    });
   }
 
   // Trocar de aba desmonta a tela: sem isto o microfone seguiria gravando.

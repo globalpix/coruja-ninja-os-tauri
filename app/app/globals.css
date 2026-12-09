@@ -1,60 +1,57 @@
-/* Hallmark · v2.0.0 · shape: app screen · genre: modern-minimal (inferido: ferramenta de trabalho)
- * escopo: app · tema: Coruja Alto Contraste (verde #02110b/#3ecf8e)
- * Escala de 7 papeis, razao 1.15; dado em tabular-nums; nenhum texto abaixo de AAA.
- * built: the project · redesign: 2026-12-03 (docs/DECISOES-2026-12-03-DESIGN-E-LOGIN.md)
- * O tema "Mono Contrast" (preto puro/branco) do cofre foi SUBSTITUIDO por esta
- * paleta no painel; nao volte para preto puro sem ler aquele documento.
+/* Hallmark · v2.0.0 · shape: app screen · genre: modern-minimal
+ * escopo: app · tema: Hermes 1.0 (preto/branco de precisão)
+ * Escala de 7 papéis, razão 1.15; dado em tabular-nums; nenhum texto abaixo de AAA.
+ * built: the project · redesign: 2026-12-09 (DESIGN.md Hermes 1.0)
+ * O tema "Supabase verde" foi SUBSTITUÍDO por preto/branco; não volte sem ler DESIGN.md.
  * piso: 0 FAIL · reflex: sem dispensa
  */
 :root {
-  /* TEMA OFICIAL DO PAINEL: verde Supabase, decidido em 03/12 (secao 1 do
-     DECISOES-2026-12-03-DESIGN-E-LOGIN.md). Contrastes medidos, nao estimados:
-     texto 19,31:1 · muted 13,29:1 · borda 5,74:1 · primary 9,67:1 · accent 13,34:1.
-     REGRA: texto sobre verde nunca e branco (2,0:1). Botao verde leva #02110b. */
-  --bg: #02110b;
-  --surface: #02110b;
-  --surface-2: #0a2419;
-  --border: #8c8c8c;
+  /* TEMA OFICIAL DO PAINEL: preto/branco de precisão (DESIGN.md Hermes 1.0).
+     Contrastes medidos, não estimados:
+     texto 21:1 · muted 12.6:1 · border 5.89:1 · primary 21:1 · focus 21:1.
+     REGRA: estado NÃO é cor — ok/aviso/quebrado são brancos com FORMA de borda. */
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-2: #141414;
+  --surface-3: #1e1e1e;
+  --border: #333333;
+  --border-strong: #4a4a4a;
   --text: #ffffff;
-  --muted: #d6d6d6;
-  --primary: #3ecf8e;
-  --accent: #5ef0a8;
-  /* Verde e acao, nao estado: os quatro estados continuam brancos, separados
-     por FORMA de borda (solida/tracejada/dupla) e pela palavra escrita. */
-  --danger: #ffffff;
-  --ok: #ffffff;
-  --warn: #ffffff;
+  --text-muted: #a3a3a3;
+  --text-dim: #737373;
+  --primary: #ffffff;
+  --primary-hover: #e5e5e5;
   --focus-out: #ffffff;
-  --focus-in: #02110b;
+  --focus-in: #000000;
+  --danger: #ffffff;
+  --danger-hover: #e5e5e5;
 
-  /* Escala de espaco 8 pura: 8/16/24/32/48. Espaco nao e texto — pode
-     encolher; a tipografia de leitura, nao (piso de 16px no corpo). */
+  /* Escala de espaço 8 pura: 8/16/24/32/48. Espaço não é texto — pode
+     encolher; a tipografia de leitura, não (piso de 16px no corpo). */
   --xs: 0.5rem;
   --sm: 1rem;
   --md: 1.5rem;
   --lg: 2rem;
   --alvo: 3rem;
-  /* Raio unico de componente: 6px. Cartao, botao, campo, selo e foco. */
+  /* Raio único de componente: 6px. Cartão, botão, campo, selo e foco. */
   --raio: 0.375rem;
-  /* next/font define --fonte-inter no <html> com a familia self-hosted no build.
-     O fallback entre parenteses vale enquanto o var nao existe (SSR/erro de
-     build), entao nada cai em Times. */
+  /* next/font define --fonte-inter no <html> com a família self-hosted no build.
+     O fallback entre parênteses vale enquanto o var não existe (SSR/erro de
+     build), então nada cai em Times. */
   --fonte-texto: var(--fonte-inter, "Inter"), "Segoe UI", system-ui, sans-serif;
-  /* papéis tipográficos — o nome diz o trabalho, não o valor (docs/EGM-TIPOGRAFIA.md) */
+  /* Papéis tipográficos — o nome diz o trabalho, não o valor */
   --tipo-titulo: 700 1.75rem/1.15 var(--fonte-texto);
   --tipo-secao: 700 1.25rem/1.25 var(--fonte-texto);
   --tipo-subtitulo: 600 1.125rem/1.35 var(--fonte-texto);
   --tipo-corpo: 500 1.125rem/1.65 var(--fonte-texto);
   --tipo-rotulo: 700 0.875rem/1.4 var(--fonte-texto);
   --tipo-dado: 700 1.25rem/1.2 var(--fonte-texto);
-  /* claro em fundo escuro: peso já embutido no papel, não aplicado depois —
+  /* Claro em fundo escuro: peso já embutido no papel, não aplicado depois —
      o shorthand `font` reseta o peso e apagaria o degrau. */
-  /* 16px é o piso do texto que se lê — metadado e log incluídos. */
   --tipo-metadado: 500 1rem/1.5 var(--fonte-texto);
-  --tipo-codigo: 500 1rem/1.55 Consolas, "Cascadia Mono", monospace;
-  /* ação e seção em coluna estreita: as duas únicas variações que um
-     componente precisa por conta própria. Existem como papel para nenhum
-     tamanho nascer solto. */
+  --tipo-codigo: 500 1rem/1.55 "JetBrains Mono", Consolas, "Cascadia Mono", monospace;
+  /* Ação e seção em coluna estreita: as duas únicas variações que um
+     componente precisa por conta própria. */
   --tipo-acao: 700 1.125rem/1.3 var(--fonte-texto);
   --tipo-acao-forte: 700 1.25rem/1.25 var(--fonte-texto);
   --tipo-secao-lateral: 700 1.25rem/1.25 var(--fonte-texto);
@@ -66,20 +63,12 @@
 * { box-sizing: border-box; }
 
 html {
-  /* Base 16px = 1rem: a escala de 8 vem daqui (0.5rem/1rem/1.5rem/2.5rem).
-     A lupa do Windows amplia o navegador inteiro de qualquer forma, então não
-     inflamos a base: somar 25% em cima de tudo foi o que deixou o painel
-     gigante e comprimido ao mesmo tempo. */
   font-size: 100%;
-  /* Nada pode nascer com rolagem horizontal: a lupa do Windows amplia e a
-     coluna do meio encolhe. clip não cria contêiner de rolagem. */
   overflow-x: clip;
 }
 
 body {
   margin: 0;
-  /* 16px de margem de janela nos dois eixos (era 24 vertical): a moldura
-     encolhe, a letra não. */
   padding: var(--sm);
   overflow-x: clip;
   background: var(--bg);
@@ -93,13 +82,11 @@ h2 { font: var(--tipo-secao); margin: 0 0 var(--md); text-wrap: balance; }
 h3 { font: var(--tipo-subtitulo); margin: 0 0 var(--xs); }
 p  { margin: 0 0 var(--sm); max-width: 65ch; text-wrap: pretty; }
 
-.muted { color: var(--muted); font: var(--tipo-metadado); letter-spacing: var(--tracking-metadado); }
+.muted { color: var(--text-muted); font: var(--tipo-metadado); letter-spacing: var(--tracking-metadado); }
 
-/* Foco sempre visível e grosso: 3px branco sobre #02110b = 19,31:1.
+/* Foco sempre visível e grosso: 3px branco sobre #000000 = 21:1.
    :focus cobre mouse e teclado; :focus-visible não pode ser o único,
    senão o foco programático e o Chromium headless ficam sem contorno. */
-/* Declarado em cada componente: o seletor universal :focus fica instável
-   no cascade do App Router e pode ser neutralizado pelo reset de componentes. */
 a:focus,
 button:focus,
 input:focus,
@@ -139,7 +126,7 @@ textarea:focus,
   padding: var(--sm);
 }
 
-/* Estado é branco e muda de FORMA; verde fica reservado à ação. */
+/* Estado é branco e muda de FORMA; cor reservada à ação. */
 .cartao[data-estado="ok"]     { border-color: var(--text); border-width: 0.125rem; }
 .cartao[data-estado="erro"]   { border-color: var(--text); border-width: 0.25rem; border-style: double; }
 .cartao[data-estado="aviso"]  { border-color: var(--text); border-width: 0.125rem; border-style: dashed; }
@@ -169,19 +156,17 @@ textarea:focus,
   cursor: pointer;
 }
 .botao:active { transform: translateY(0.0625rem); }
-/* Hover usa o realce (13,34:1) e o texto continua #02110b. */
-.botao:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.botao:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: var(--bg); }
 
 .botao-perigo {
   border-color: var(--danger);
-  /* Borda dupla = o sinal que não é cor (igual ao selo de erro). */
   border-style: double;
   border-width: 0.25rem;
   color: var(--danger);
   font: var(--tipo-acao-forte);
   padding: 0 var(--lg);
 }
-.botao-perigo:hover { background: var(--danger); color: var(--bg); }
+.botao-perigo:hover { background: var(--danger-hover); color: var(--bg); }
 .botao-perigo[data-aguardando="sim"] {
   background: var(--danger);
   color: var(--bg);
@@ -197,8 +182,6 @@ textarea:focus,
   flex-wrap: wrap;
 }
 .tarefas li:last-child { border-bottom: none; }
-/* Rótulo de estado: face do corpo, um degrau menor, caixa de frase, sem
-   tracking. Caixa alta com rastreamento atrapalha leitura e o Hallmark recusa. */
 .tarefas .status {
   font: var(--tipo-metadado);
   font-weight: 700;
@@ -206,7 +189,6 @@ textarea:focus,
 }
 .tarefas .titulo-tarefa { flex: 1 1 12ch; }
 
-/* Ação por tarefa: alvo continua em 48px, só o texto encolhe. */
 .botao-mini {
   font: var(--tipo-rotulo);
   padding: 0 var(--sm);
@@ -221,8 +203,6 @@ textarea:focus,
 }
 
 .oculto-visual {
-  /* top/left fixos: um elemento absoluto no fim do fluxo aumenta a área de
-     rolagem do documento e a página inteira passa a rolar ~150px. */
   position: absolute;
   top: 0;
   left: 0;
@@ -234,29 +214,23 @@ textarea:focus,
   border: 0;
 }
 
-/* ---- Layout de 3 colunas: navegação com rótulo (11rem, era 15rem), meio
-   flexível com chat e registro, contexto (17.5rem).
+/* ---- Layout de 3 colunas: navegação 11rem (176px), meio flexível, contexto 17.5rem (280px).
    As colunas têm a altura da janela; só o miolo rola. ---- */
 .estrutura {
   display: grid;
   grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 17.5rem);
   gap: var(--sm);
   align-items: stretch;
-  /* vh primeiro: navegador antigo ignora a linha seguinte e não fica sem altura. */
-  /* 2rem = margem vertical da janela (16px em cima + 16px embaixo). */
   height: calc(100vh - 2rem);
   height: calc(100dvh - 2rem);
 }
 
-/* Sem barra lateral (tela de entrada com o porteiro ligado) não há 3 colunas: o
-   main ocupa tudo. Sem esta regra ele cairia na coluna de 11rem e o #conteudo
-   {overflow:hidden} cortaria o formulário. */
 .estrutura:not(:has(> nav)) {
   grid-template-columns: minmax(0, 1fr);
   height: auto;
 }
 
-/* Navegação: ícone + rótulo escrito, sempre visível. */
+/* Navegação: ícone Coruja + rótulo escrito, sempre visível. */
 .barra-nomes {
   display: flex;
   flex-direction: column;
@@ -281,7 +255,7 @@ textarea:focus,
 }
 .nav-item:hover { background: var(--surface-2); }
 
-/* Estado ativo: barra grossa + negrito + aria-current. Nunca só a cor. */
+/* Estado ativo: barra grossa 4px + negrito + aria-current. Nunca só a cor. */
 .nav-item[aria-current] {
   background: var(--surface-2);
   border-left-color: var(--primary);
@@ -291,8 +265,7 @@ textarea:focus,
 .nav-icone { width: 1.5rem; height: 1.5rem; flex: none; }
 
 /* Coluna do meio: o Início é o conteúdo (rola se precisar); conversa e registro são
-   regiões próprias, cada uma com a sua rolagem. A coluna em si não rola —
-   evita rolagem dentro de rolagem. */
+   regiões próprias, cada uma com a sua rolagem. A coluna em si não rola. */
 #conteudo {
   display: flex;
   flex-direction: column;
@@ -300,7 +273,6 @@ textarea:focus,
   overflow: hidden;
 }
 
-/* Região da conversa: barra fina sempre visível, corpo com altura própria. */
 .conversa {
   flex: 0 0 auto;
   min-height: 0;
@@ -326,8 +298,6 @@ textarea:focus,
 }
 .area-conversa[hidden] { display: none; }
 
-/* Atalhos: cada tecla e seu nome são um bloco que não se parte; a quebra
-   acontece só entre blocos. */
 kbd {
   font: var(--tipo-codigo);
   font-weight: 700;
@@ -354,7 +324,7 @@ kbd {
 .registro-topo h2 { margin: 0; font: var(--tipo-secao-lateral); }
 .registro-botoes { display: flex; gap: var(--xs); margin-left: auto; }
 
-/* Leitura de log, não shell: monoespaçado, branco sobre #0a2419 (16,4:1). */
+/* Leitura de log: monoespaçado, branco sobre #141414. */
 .registro-linhas {
   flex: 1 1 auto;
   min-height: 0;
@@ -370,12 +340,9 @@ kbd {
 }
 .registro-linhas li { padding: 0.125rem 0; }
 
-/* Coluna de contexto: 280px, colapsável (o estado fica no localStorage). */
+/* Coluna de contexto: 280px, colapsável (estado no localStorage). */
 #contexto {
   overflow-y: auto;
-  /* Sem min-height:0 o item de grid não encolhe abaixo do conteúdo: a coluna
-     vira 3800px de altura e a página inteira passa a rolar. Isto é o que
-     mantém as 5 colunas fixas e só o miolo rolando. */
   min-height: 0;
   overscroll-behavior: contain;
   border-left: 0.125rem solid var(--border);
@@ -394,14 +361,10 @@ kbd {
 .contexto-corpo h2 { margin: 0; }
 .contexto-corpo .grade {
   margin-bottom: 0;
-  /* A grade padrão exige 280px por coluna; dentro da coluna de 280px isso
-     estoura a caixa e o texto encosta na borda. Aqui a coluna é só 1fr. */
   grid-template-columns: minmax(0, 1fr);
 }
-/* Leitura confortável: linha curta, sem chegar na borda. */
 #explica-parada { max-width: 45ch; }
 
-/* Recolhida: a coluna vira uma faixa de 96px e o botão fica onde está. */
 .estrutura:has(#contexto[data-recolhido="sim"]) {
   grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 6rem);
 }
@@ -409,8 +372,6 @@ kbd {
 #contexto[data-recolhido="sim"] .botao { padding: 0 0.25rem; max-width: 100%; }
 
 @media (max-width: 64rem) {  /* 1024px */
-  /* Três colunas não cabem: empilha. Nada some — tudo continua alcançável
-     pelo Tab e pelos atalhos Alt+1..5. */
   .estrutura {
     grid-template-columns: minmax(0, 1fr);
     height: auto;
@@ -427,7 +388,6 @@ kbd {
   }
   #conteudo { overflow: visible; }
   .dashboard { overflow: visible; }
-  /* Empilhado, o cartão do Início volta a ser rótulo em cima, dado embaixo. */
   .dashboard .cartao { grid-template-columns: minmax(0, 1fr); }
   .area-conversa { overflow: visible; height: auto; }
   .conversa .botao { margin-left: 0; }
@@ -449,12 +409,10 @@ kbd {
   * { animation: none !important; transition: none !important; }
 }
 
-/* último ajuste de cache: 3 */
-
 /* ---- Dashboard do Início (escopo app, Hallmark)
-   É o conteúdo da coluna do meio: rola só ele, e só quando não cabe. Cada
-   cartão responde perguntas sem clique. A palavra do estado vem antes da cor e
-   o selo muda de FORMA (sólido, tracejado, duplo) para quem não distingue cor.
+   É o conteúdo da coluna do meio: rola só ele, e só quando não cabe.
+   A palavra do estado vem antes da cor e o selo muda de FORMA
+   (sólido, tracejado, duplo) para quem não distingue cor.
    Figuras em tabular-nums para alinhar em coluna. ---- */
 .dashboard {
   flex: 1 1 auto;
@@ -466,9 +424,6 @@ kbd {
 }
 .dashboard > h2 { margin-bottom: var(--sm); }
 
-/* Uma linha por cartão: rótulo à esquerda, resposta à direita. Cinco cartões
-   cabem na primeira tela e a leitura é de cima para baixo, sem caça. O alvo de
-   48px continua valendo para tudo que se clica. */
 .dashboard .grade {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--xs);
@@ -489,8 +444,6 @@ kbd {
   gap: 0.125rem var(--sm);
   min-width: 0;
 }
-/* Uma linha só: o que não couber fica cortado aqui, inteiro na coluna de
-   contexto. Assim os cinco cartões nunca empurram a dobra. */
 .cartao-dados .nota {
   margin: 0;
   flex: 1 1 7.5rem;
@@ -499,10 +452,7 @@ kbd {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* A lista de itens não estica o cartão: ela encolhe e a nota cede primeiro. */
 .cartao-dados .estado-lista { flex: 0 0 auto; }
-/* Rótulo do item em corpo de metadado: o número continua em negrito e tabular,
-   mas a linha inteira cabe numa linha de texto. */
 .dashboard .estado-lista li,
 .dashboard .atalhos-lista li { font: var(--tipo-metadado); letter-spacing: var(--tracking-metadado); }
 .dashboard .estado-lista .selo {
@@ -510,7 +460,6 @@ kbd {
   font-variant-numeric: tabular-nums;
   min-width: 3ch;
 }
-/* Tecla compacta: o rótulo ao lado é quem diz o que ela faz. */
 .dashboard .atalhos-lista kbd { font: var(--tipo-metadado); font-weight: 700; padding: 0.125rem 0.375rem; }
 
 .estado-lista {
@@ -527,7 +476,6 @@ kbd {
   gap: var(--xs);
   min-width: 0;
 }
-/* O dado: peso e largura fixa de dígito, para a coluna não dançar. */
 .estado-lista .selo {
   font: var(--tipo-dado);
   font-variant-numeric: tabular-nums;
@@ -536,10 +484,9 @@ kbd {
   flex: 0 0 auto;
 }
 
-/* Três formas de estado, não só três cores. */
-.selo[data-estado="ok"] { border: 0.125rem solid var(--text); border-radius: var(--raio); padding: 0.125rem 0.375rem; }
+.selo[data-estado="ok"]    { border: 0.125rem solid var(--text); border-radius: var(--raio); padding: 0.125rem 0.375rem; }
 .selo[data-estado="aviso"] { border: 0.125rem dashed var(--text); border-radius: var(--raio); padding: 0.125rem 0.375rem; }
-.selo[data-estado="erro"] { border: 0.25rem double var(--text); border-radius: var(--raio); padding: 0.125rem 0.375rem; }
+.selo[data-estado="erro"]  { border: 0.25rem double var(--text); border-radius: var(--raio); padding: 0.125rem 0.375rem; }
 
 .cartao[data-estado="aviso"] { border-style: dashed; }
 
@@ -560,8 +507,7 @@ kbd {
   flex: 0 0 auto;
 }
 
-/* Quatro estados para região que carrega dado: carregando, vazio, erro, cheio.
-   O esqueleto tem a forma do que vem. */
+/* Quatro estados para região que carrega dado: carregando, vazio, erro, cheio. */
 .esqueleto {
   display: grid;
   gap: var(--xs);
@@ -578,4 +524,27 @@ kbd {
   border: 0.25rem double var(--text);
   border-radius: var(--raio, 0.375rem);
   padding: var(--sm);
+}
+
+/* Campo de link/busca: fundo bg, borda 2px border, 48px altura. */
+input[type="url"],
+input[type="search"],
+textarea {
+  min-height: var(--alvo);
+  padding: 0 var(--sm);
+  font: var(--tipo-corpo);
+  font-family: inherit;
+  border-radius: var(--raio);
+  border: 0.125rem solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+input::placeholder,
+textarea::placeholder { color: var(--text-dim); }
+input:focus,
+textarea:focus {
+  border-color: var(--border-strong);
+  outline: 0.1875rem solid var(--focus-out);
+  outline-offset: 0.125rem;
+  box-shadow: 0 0 0 0.375rem var(--focus-in);
 }

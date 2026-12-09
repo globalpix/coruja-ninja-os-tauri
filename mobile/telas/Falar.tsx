@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -35,6 +35,8 @@ export default function Falar({
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [gravando, setGravando] = useState(false);
+  // O pedido de permissão é assíncrono: dois toques seguidos abririam dois gravadores.
+  const abrindo = useRef(false);
 
   async function enviar(frase = digitado) {
     const limpo = frase.trim();
@@ -58,16 +60,17 @@ export default function Falar({
   }
 
   async function gravar() {
-    if (ocupado) return;
+    if (ocupado || abrindo.current) return;
+    abrindo.current = true;
     setErro("");
-    const permissao = await requestRecordingPermissionsAsync();
-    if (!permissao.granted) {
-      const msg = "Preciso da permissão de microfone. Nos ajustes do iPhone, libere o microfone para o Expo Go.";
-      setErro(msg);
-      avisa(msg);
-      return;
-    }
     try {
+      const permissao = await requestRecordingPermissionsAsync();
+      if (!permissao.granted) {
+        const msg = "Preciso da permissão de microfone. Nos ajustes do iPhone, libere o microfone para o Expo Go.";
+        setErro(msg);
+        avisa(msg);
+        return;
+      }
       // Sessão de gravação: sem isto o iOS trata a entrada como reprodução.
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await gravador.prepareToRecordAsync();
@@ -78,6 +81,8 @@ export default function Falar({
       const msg = e instanceof Error ? e.message : "Não consegui abrir o microfone.";
       setErro(msg);
       avisa(msg);
+    } finally {
+      abrindo.current = false;
     }
   }
 

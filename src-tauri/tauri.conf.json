@@ -1,0 +1,99 @@
+{
+  "$schema": "https://schema.tauri.app/config/2.0.0-rc",
+  "productName": "Coruja",
+  "version": "0.1.0",
+  "identifier": "com.coruja.ninja",
+  "build": {
+    "frontendDist": "../app/out",
+    "devUrl": "http://localhost:3901",
+    "beforeDevCommand": "cd ../app && npm run dev",
+    "beforeBuildCommand": "cd ../app && npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Coruja",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 600,
+        "resizable": true,
+        "fullscreen": false,
+        "visible": false,
+        "decorations": true,
+        "transparent": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://localhost:3901 http://localhost:8642 ws://localhost:3901 ws://localhost:8642; font-src 'self' data:;"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "certificateThumbprint": null,
+      "digestAlgorithm": "sha256",
+      "timestampUrl": "",
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "headerImage": null,
+        "licenseFile": null,
+        "displayLanguageSelector": false,
+        "multiLanguageInstaller": false
+      }
+    },
+    "macOS": {
+      "entitlements": null,
+      "exceptionDomain": "",
+      "frameworks": [],
+      "providerShortName": null,
+      "signingIdentity": null,
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "deb": {
+        "depends": ["libwebkit2gtk-4.1-0", "libayatana-appindicator3-1", "librsvg2-common"]
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    }
+  },
+  "plugins": {
+    "fs": {
+      "scope": {
+        "allow": [
+          "$APPDATA/**",
+          "$HOME/**",
+          "$DOCUMENTS/**"
+        ],
+        "deny": []
+      }
+    },
+    "shell": {
+      "scope": {
+        "allow": [
+          {
+            "name": "whisper",
+            "cmd": "whisper",
+            "args": ["*"]
+          },
+          {
+            "name": "git",
+            "cmd": "git",
+            "args": ["*"]
+          }
+        ],
+        "deny": []
+      }
+    }
+  }
+}

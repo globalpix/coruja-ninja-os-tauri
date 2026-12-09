@@ -3,6 +3,8 @@ const nextConfig = {
   reactStrictMode: true,
   // Painel local: sem telemetria, sem imagens remotas.
   poweredByHeader: false,
+  output: 'export',
+  images: { unoptimized: true },
   async headers() {
     return [
       {

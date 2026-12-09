@@ -20,7 +20,7 @@ export const viewport: Viewport = {
   // Zoom liberado: a lupa do Windows e o zoom do navegador precisam funcionar.
   maximumScale: 5,
   userScalable: true,
-  themeColor: "#02110b",
+  themeColor: "#000000",
 };
 
 export default async function RootLayout({

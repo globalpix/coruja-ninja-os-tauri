@@ -1,0 +1,84 @@
+# cargo-deny configuration for Coruja Ninja OS
+# Checks: licenses, advisories, bans, sources
+
+[advisories]
+# Vulnerability database to use (rustsec is default)
+db = "rustsec"
+# Path to the database (optional, will fetch from GitHub if not specified)
+# db-path = "path/to/advisory-db"
+# Ignore specific advisories by ID (use sparingly with justification)
+# ignore = ["RUSTSEC-2024-XXXX"]
+# Severity threshold: ignore advisories below this level
+# severity-threshold = "medium" # Options: low, medium, high, critical
+
+[licenses]
+# Allow these licenses (SPDX identifiers)
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Unicode-DFS-2016",
+  "Zlib",
+  "MIT-0",
+  "BlueOak-1.0.0",
+  "CC0-1.0",
+  "Unlicense",
+  "0BSD",
+]
+# Deny these licenses explicitly
+deny = [
+  "GPL-2.0",
+  "GPL-3.0",
+  "AGPL-3.0",
+  "LGPL-2.0",
+  "LGPL-3.0",
+  "MPL-2.0",
+  "CDDL-1.0",
+  "EPL-1.0",
+  "SSPL-1.0",
+]
+# Allow specific crates with otherwise denied licenses (with justification)
+# allow-exceptions = [
+#   { name = "crate-name", version = "=1.0.0", justification = "Required for X" }
+# ]
+# Flag licenses that are not in allow/deny lists
+unlicensed = "deny"
+# Confidence threshold for license detection
+confidence-threshold = 0.8
+
+[bans]
+# Deny specific crates or versions
+deny = [
+  # Example: { name = "problematic-crate", version = "*" }
+]
+# Allow specific versions of denied crates (rare)
+# allow = [{ name = "crate-name", version = "=1.0.0" }]
+# Skip certain crates from bans checking
+# skip = ["crate-name"]
+# Deny crates with multiple versions in the dependency tree
+multiple-versions = "warn"
+# Deny crates that are yanked
+yanked = "deny"
+# Highlight crates that haven't been updated in a long time
+# unmaintained = { threshold = 730 } # 2 years in days
+
+[sources]
+# Allow crates from these registries
+allow = [
+  "crates.io",
+]
+# Deny crates from specific registries
+# deny = ["registry-name"]
+# Allow specific crates from denied registries
+# allow-exceptions = [{ name = "crate-name", registry = "registry-name" }]
+
+[output]
+# Output format: json, text, sarif
+format = "text"
+# Show more details
+verbose = true
+# Output file (optional)
+# file = "cargo-deny-report.txt"

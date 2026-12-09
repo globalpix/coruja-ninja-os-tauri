@@ -36,6 +36,9 @@ export default function Status({
     void carregar();
   }, [carregar]);
 
+  // O endereço vem do armazenamento do aparelho depois da montagem: o campo acompanha.
+  useEffect(() => setEndereco(base), [base]);
+
   function salvarEndereco() {
     if (!enderecoValido(endereco)) {
       const msg = "Esse endereço não parece certo. Use algo como http://192.168.0.10:3901.";

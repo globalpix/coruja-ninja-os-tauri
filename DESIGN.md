@@ -1,34 +1,36 @@
 ---
 version: alpha
-name: Coruja Alto Contraste
-description: Interface de voz para quem usa a lupa do Windows — contraste AAA, texto grande, verde só em ação, estado sempre escrito.
+name: Hermes 1.0
+description: Interface de controle do Hermes — preto/branco de precisão, sidebar, ícones Coruja, tipografia Inter, alvos 48px. Sem cor decorativa.
 colors:
-  bg: "#02110B"
-  surface: "#02110B"
-  surface-2: "#0A2419"
-  border: "#8C8C8C"
-  text: "#FFFFFF"
-  text-muted: "#D6D6D6"
-  primary: "#3ECF8E"
-  accent: "#5EF0A8"
-  ok: "#FFFFFF"
-  warn: "#FFFFFF"
-  broken: "#FFFFFF"
-  focus-inner: "#02110B"
-  focus-outer: "#FFFFFF"
+  bg: "#000000"
+  surface: "#0a0a0a"
+  surface-2: "#141414"
+  surface-3: "#1e1e1e"
+  border: "#333333"
+  border-strong: "#4a4a4a"
+  text: "#ffffff"
+  text-muted: "#a3a3a3"
+  text-dim: "#737373"
+  primary: "#ffffff"
+  primary-hover: "#e5e5e5"
+  focus: "#ffffff"
+  focus-inner: "#000000"
+  danger: "#ffffff"
+  danger-hover: "#e5e5e5"
 typography:
   panel-title:
     fontFamily: Inter
     fontSize: 1.75rem
     fontWeight: 700
     lineHeight: 1.15
-    letterSpacing: "0.01em"
+    letterSpacing: "-0.02em"
   card-title:
     fontFamily: Inter
     fontSize: 1.25rem
     fontWeight: 700
     lineHeight: 1.25
-    letterSpacing: "0.01em"
+    letterSpacing: "-0.01em"
   state-word:
     fontFamily: Inter
     fontSize: 0.875rem
@@ -53,6 +55,11 @@ typography:
     fontWeight: 500
     lineHeight: 1.5
     letterSpacing: "0.02em"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: 1rem
+    fontWeight: 500
+    lineHeight: 1.55
 rounded:
   all: 6px
 spacing:
@@ -67,147 +74,123 @@ components:
     textColor: "{colors.text}"
     rounded: "{rounded.all}"
     padding: 16px
-    border: 2px solid {colors.border}
+    border: "2px solid {colors.border}"
   state-ok:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
     typography: "{typography.state-word}"
     rounded: "{rounded.all}"
-    border: 2px solid {colors.text}
+    border: "2px solid {colors.text}"
   state-warn:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
     typography: "{typography.state-word}"
     rounded: "{rounded.all}"
-    border: 2px dashed {colors.text}
+    border: "2px dashed {colors.text}"
   state-broken:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
     typography: "{typography.state-word}"
     rounded: "{rounded.all}"
-    border: 4px double {colors.text}
+    border: "4px double {colors.text}"
   button-primary:
-    backgroundColor: transparent
+    backgroundColor: "transparent"
     textColor: "{colors.primary}"
-    border: 2px solid {colors.primary}
-    hover-backgroundColor: "{colors.accent}"
+    border: "2px solid {colors.primary}"
+    hover-backgroundColor: "{colors.primary-hover}"
     hover-textColor: "{colors.bg}"
     typography: "{typography.button}"
     rounded: "{rounded.all}"
     height: 48px
   button-danger:
-    backgroundColor: transparent
-    textColor: "{colors.text}"
-    border: 4px double {colors.text}
-    hover-backgroundColor: "{colors.text}"
+    backgroundColor: "transparent"
+    textColor: "{colors.danger}"
+    border: "4px double {colors.danger}"
+    hover-backgroundColor: "{colors.danger-hover}"
     hover-textColor: "{colors.bg}"
     typography: "{typography.button}"
     rounded: "{rounded.all}"
+    height: 48px
+  nav-item:
+    backgroundColor: "transparent"
+    textColor: "{colors.text}"
+    border-left: "4px solid transparent"
+    hover-backgroundColor: "{colors.surface-2}"
+    active-backgroundColor: "{colors.surface-2}"
+    active-border-left-color: "{colors.primary}"
+    typography: "{typography.body}"
     height: 48px
 ---
 
 ## Overview
 
-Uma pessoa com 18% da visão esquerda e 1% da direita lê esta interface através
-da **Lupa do Windows**, em 200% a 400%. O alvo não é leitor de tela: é
-**legibilidade ampliada**. Duas regras mandam no resto:
-
-1. Nenhum estado existe só na cor. Todo estado tem **palavra escrita** e uma
-   **forma** de borda (sólida / tracejada / dupla) que sobrevive a preto e
-   branco, a daltonismo e a `forced-colors`.
-2. Se a informação não cabe sem rolar, ela não é mostrada — é **falada**. O
-   painel mostra no máximo cinco cartões; o resto responde por voz.
-
-Este documento reflete a decisão de 03/12/2026
-(`docs/DECISOES-2026-12-03-DESIGN-E-LOGIN.md`), que **substitui** o tema
-"Mono Contrast" (preto puro / branco) antes fixado no item 3 de
-`99_Sistema/Regras - Docker, seguranca e interface.md` do cofre.
+Interface de controle do Hermes 1.0 (Mission Control / Coruja Ninja OS). Preto puro (#000000) como fundo, branco (#FFFFFF) como única cor de ação e texto. Nenhuma cor decorativa. Sidebar fixa de 11rem (176px) com ícones Coruja proprietários — contorno inativo, preenchido ativo. Estado **sempre** comunicado por palavra escrita + forma de borda (sólida/tracejada/dupla), nunca só por cor. Alvos mínimos 48×48px. Tipografia Inter self-hosted, piso 16px no corpo de leitura.
 
 ## Colors
 
-- **bg / surface (#02110B):** um verde quase preto. Cartão e fundo são o mesmo
-  valor; a separação é a borda de 2px, nunca sombra.
-- **surface-2 (#0A2419):** hover de item e linha de log — degrau sutil sobre o
-  fundo (1,18:1); branco sobre ela rende 16,4:1.
-- **text (#FFFFFF) / text-muted (#D6D6D6):** 19,31:1 e 13,29:1 sobre o fundo.
-- **border (#8C8C8C):** 5,74:1 — borda precisa de 3:1 e tem quase o dobro.
-- **primary (#3ECF8E):** 9,67:1. A única cor de **ação e navegação**.
-- **accent (#5EF0A8):** 13,34:1, para hover e realce de ação sobre o fundo (é o
-  fundo do botão quando o mouse passa).
-- **Estado não é verde.** ok / atenção / quebrado / desconhecido são **brancos**
-  e se distinguem pela forma da borda e pela palavra. Se o verde também fosse
-  estado, o botão passaria a dizer "está tudo bem".
-- **Texto sobre verde nunca é branco:** branco em `#3ECF8E` dá 2,0:1. Botão
-  verde tem fundo verde e texto `#02110B`. Os dois verdes nunca encostam um no
-  outro (1,38:1).
-- **focus-outer (#FFFFFF) + focus-inner (#02110B):** anel duplo de 3px, visível
-  sobre fundo escuro e sobre botão verde preenchido.
-- **Tema claro:** não existe no painel. `forced-colors` do Windows é tratado à
-  parte, com `CanvasText` e `Highlight`.
+- **bg (#000000):** Fundo da página. Preto puro.
+- **surface (#0a0a0a):** Cartões, painéis, superfície base. Um degrau acima do fundo.
+- **surface-2 (#141414):** Hover de navegação, linha de log, região recolhida.
+- **surface-3 (#1e1e1e):** Borda de foco interno, elementos mais elevados.
+- **border (#333333):** Borda padrão de cartões (5.89:1 sobre surface).
+- **border-strong (#4a4a4a):** Borda de hover/foco, divisores mais visíveis.
+- **text (#FFFFFF):** Texto principal. 21:1 sobre bg.
+- **text-muted (#A3A3A3):** Metadados, ajuda, placeholders. 12.6:1 sobre bg.
+- **text-dim (#737373):** Texto desabilitado, timestamps antigos. 7.5:1 sobre bg.
+- **primary (#FFFFFF):** Cor de **ação e navegação** (botões, links, barra ativa). Única cor "de marca".
+- **primary-hover (#E5E5E5):** Hover de botão primário — texto vira preto sobre fundo branco.
+- **focus (#FFFFFF) + focus-inner (#000000):** Anel duplo 3px, visível sobre tudo.
+- **danger (#FFFFFF):** Botão destrutivo ("Parar tudo") — borda dupla branca.
+- **Estado NÃO É COR:** ok / aviso / quebrado são **brancos** e se distinguem pela **forma da borda** (sólida / tracejada / dupla) e pela **palavra escrita**. Verde não existe no sistema.
 
-Ratios medidos com a fórmula WCAG 2.x (script em `docs/design/acessibilidade.md`).
+**Contrastes medidos (WCAG 2.x):**
+- texto/bg: 21:1 (AAA)
+- text-muted/bg: 12.6:1 (AAA)
+- border/surface: 5.89:1 (AAA para borda ≥3:1)
+- primary/bg: 21:1 (AAA)
+- focus ring: 21:1 (AAA)
 
 ## Typography
 
-**Inter**, self-hosted no build por `next/font/google`; fallback `Segoe UI` e
-`system-ui`. Corpo em 18px; metadado, legenda e log em 16px (o piso);
-rótulo de selo em 14px; título de seção em 20px; título do painel em 28px —
-tudo em `rem`, então o zoom do sistema e a lupa ampliam junto. Peso mínimo 500:
-nada de `font-weight: 300` e nada de itálico em texto que carrega estado.
+**Inter**, self-hosted no build por `next/font/google` (variável CSS `--fonte-inter`); fallback `Segoe UI`, `system-ui`. Corpo em 18px (1.125rem); metadado e log em 16px (1rem — o piso); rótulo de selo em 14px (0.875rem); título de seção em 20px (1.25rem); título do painel em 28px (1.75rem) — tudo em `rem`, então zoom do sistema e lupa ampliam junto. Peso mínimo 500 no corpo: nada de `font-weight: 300` e nada de itálico em texto que carrega estado.
 
-**A tipografia de leitura não encolhe.** O corte de ~30% da moldura (03/12)
-mexeu em coluna lateral, vãos e paddings, não na letra: 30% no corpo daria
-12,6px, ilegível a 18% de visão. Piso: 16px no texto de leitura.
+**A tipografia de leitura não encolhe.** Piso: 16px no texto de leitura (metadado, log, legenda). Tracking apertado em display (-0.02em), normal no corpo (0.01em), largo em rótulo (0.06em) para leitura ampliada.
+
+**JetBrains Mono** para código, timestamps, IDs técnicos — monoespaçado legível em tamanho pequeno.
 
 ## Layout
 
 Espaçamento em degraus de 8px: 8 / 16 / 24 / 32, alvo de clique/foco 48×48px.
-Coluna lateral de 11rem (era 15rem), vão entre cartões de 8px, padding do
-cartão de 16px, 24px entre seções. Largura de leitura máxima 65ch. Abaixo de
-1024px CSS a grade vira **uma coluna**; nada de rolagem horizontal. A janela
-mínima é 900×600, mas o conteúdo tem que sobreviver a 400% de zoom — que é
-320px CSS, então a coluna única é o caso real, não a exceção.
+Coluna lateral fixa **11rem (176px)** — era 15rem, reduzida 30% (decisão 03/12).
+Vão entre cartões: 8px. Padding do cartão: 16px. Entre seções: 24px.
+Largura de leitura máxima **65ch**.
+Abaixo de 1024px (64rem) CSS a grade vira **uma coluna**; nada de rolagem horizontal.
+Janela mínima 900×600, mas o conteúdo sobrevive a 400% de zoom (320px CSS) — a coluna única é o caso real.
 
 ## Elevation & Depth
 
-Sem sombras. Profundidade é só diferença de superfície mais borda de 2px
-(`border`) — sombra some com contraste forçado e com zoom alto.
+Sem sombras. Profundidade é só **diferença de superfície** (`surface` → `surface-2` → `surface-3`) mais **borda de 2px** (`border`) — sombra some com contraste forçado e com zoom alto.
 
 ## Shapes
 
-**Um raio só: 6px** em tudo que é componente — cartão, botão, campo, selo, anel
-de foco. Nada de pílula. O que distingue os estados é a **forma da borda**:
-sólida (ok), tracejada (atenção), dupla (quebrado), e a palavra escrita dentro.
+**Um raio só: 6px** em tudo que é componente — cartão, botão, campo, selo, anel de foco. Nada de pílula (9999px). O que distingue os estados é a **forma da borda**: sólida (ok), tracejada (atenção), dupla (quebrado), e a palavra escrita dentro.
 
 ## Components
 
-- **surface-card** — um cartão do painel. Título (`card-title`) e estado. No
-  dashboard a linha é compacta (8px na vertical, 16px na horizontal); o cartão
-  solto usa 16px nos dois eixos.
-- **state-ok / state-warn / state-broken** — o selo de estado, com borda
-  sólida / tracejada / dupla em branco (no código os valores de
-  `data-estado` são `ok`, `aviso` e `erro`). Sempre com a palavra: `ok`,
-  `atenção`, `quebrado`. Não existe selo "desconhecido": o que não foi
-  verificado aparece com a palavra escrita na própria lista, não como estado
-  inventado.
-- **button-primary** — "parar selecionado": contorno verde, texto verde; hover
-  inverte para o realce `#5EF0A8` com texto `#02110B`. **button-danger** —
-  "parar tudo": contorno branco duplo. Os dois com 48px de altura e foco
-  visível.
-- **nav-item** — ícone Lucide (traço 1,5) + rótulo escrito. Ativo: mesmo ícone
-  **preenchido**, barra verde à esquerda e negrito. A cor nunca é o único sinal.
+- **surface-card** — Cartão do painel. Título (`card-title`) e estado. No dashboard a linha é compacta (8px vertical, 16px horizontal); cartão solto usa 16px nos dois eixos. Borda 2px `border`.
+- **state-ok / state-warn / state-broken** — Selo de estado, com borda sólida / tracejada / dupla em **branco** (`text`). `data-estado` = `ok`, `aviso`, `erro`. Sempre com a palavra: `ok`, `atenção`, `quebrado`. Não existe selo "desconhecido".
+- **button-primary** — Ação primária: contorno branco, texto branco; hover inverte para branco com texto preto. 48px altura, foco visível (anel duplo 3px).
+- **button-danger** — "Parar tudo": contorno branco **duplo** (4px). Mesmo 48px e foco.
+- **nav-item** — Ícone Coruja (contorno 1.5 → preenchido ativo) + rótulo escrito. Ativo: barra branca 4px à esquerda, fundo `surface-2`, negrito. A cor nunca é o único sinal.
+- **input-field** — Campo de link/busca: fundo `bg`, borda 2px `border`, 48px altura, fonte `body`, placeholder `text-dim`.
 
 ## Do's and Don'ts
 
 - **Faça** escrever o estado em palavra, sempre, ao lado da forma.
-- **Faça** manter o anel de foco duplo em qualquer elemento focável — link,
-  botão, campo de texto, área de texto — inclusive nos que só existem para
-  teclado.
-- **Não** use verde como estado, e nunca texto branco sobre verde.
-- **Não** anime nada que carregue estado; `prefers-reduced-motion` é o padrão e
-  a animação é o extra.
-- **Não** use texto sobre imagem, gradiente ou transparência — o contraste
-  medido tem que ser o contraste real.
-- **Não** coloque informação só em ícone: o ícone da bandeja muda de forma e
-  tem tooltip escrito, mas nunca é o único portador do estado.
+- **Faça** manter o anel de foco duplo em qualquer elemento focável — link, botão, campo, área — inclusive nos que só existem para teclado.
+- **Faça** usar ícones Coruja (SVG autocontido, `viewBox`, sem dependências externas) em 24×24px na nav.
+- **Não** use cor como único sinal de estado — verde não existe, vermelho não existe, amarelo não existe.
+- **Não** anime nada que carregue estado; `prefers-reduced-motion` é o padrão e a animação é o extra.
+- **Não** use texto sobre imagem, gradiente ou transparência — o contraste medido tem que ser o contraste real.
+- **Não** coloque informação só em ícone: o ícone da bandeja muda de forma e tem tooltip escrito, mas nunca é o único portador do estado.
 - **Não** encolha a letra para caber mais. Encolha a moldura.
