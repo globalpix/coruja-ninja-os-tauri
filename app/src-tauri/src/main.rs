@@ -145,6 +145,9 @@ pub fn run() {
             // Config
             desktop::get_config,
             desktop::set_config,
+            // Auth
+            desktop::auth_entrar,
+            desktop::auth_aceitar_convite,
             // Ticket
             ticket::get_hermes_ticket,
             ticket::check_hermes_cli,

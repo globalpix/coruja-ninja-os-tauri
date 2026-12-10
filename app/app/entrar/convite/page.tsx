@@ -1,7 +1,8 @@
-import { aceitarConvite } from "./acoes";
-import ConviteHash from "./ConviteHash";
+"use client";
 
-export const dynamic = "force-static";
+import { useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import ConviteHash from "./ConviteHash";
 
 const CAMPO = {
   minHeight: "var(--alvo)",
@@ -15,83 +16,107 @@ const CAMPO = {
   width: "100%",
 } as const;
 
-// Dois caminhos de propósito, porque o e-mail de convite do plano gratuito não
-// aceita modelo próprio: o padrão volta do /auth/v1/verify com a sessão no
-// fragmento da URL (tratado no ConviteHash, no navegador), e o caminho
-// ?token_hash= é o que serve quando houver SMTP próprio, resolvido no servidor.
-export default async function Convite({
+export default function Convite({
   searchParams,
 }: {
   searchParams: Promise<{ token_hash?: string; type?: string; erro?: string }>;
 }) {
-  const { token_hash, type, erro } = await searchParams;
-  const token = type === "invite" ? token_hash : undefined;
+  const [carregando, setCarregando] = useState(false);
+  const [erroLocal, setErroLocal] = useState<string | null>(null);
+
+  async function aoEnviar(evento: React.FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    setCarregando(true);
+    setErroLocal(null);
+
+    const form = new FormData(evento.currentTarget as HTMLFormElement);
+    const token = String(form.get("token_hash") ?? "");
+    const senha = String(form.get("senha") ?? "");
+    const senha2 = String(form.get("senha2") ?? "");
+
+    if (senha.length < 8) {
+      setErroLocal("A senha precisa de pelo menos 8 caracteres.");
+      setCarregando(false);
+      return;
+    }
+    if (senha !== senha2) {
+      setErroLocal("As duas senhas não são iguais.");
+      setCarregando(false);
+      return;
+    }
+
+    try {
+      await invoke("auth_aceitar_convite", { token, senha });
+      window.location.href = "/";
+    } catch (e) {
+      setErroLocal(e instanceof Error ? e.message : "Falha ao aceitar convite");
+      setCarregando(false);
+    }
+  }
 
   return (
     <main id="conteudo" style={{ padding: "var(--lg)", maxWidth: "34rem" }}>
       <h1 style={{ font: "var(--tipo-titulo)" }}>Definir a senha do Coruja</h1>
 
-      {erro && (
+      {erroLocal && (
         <p
           className="cartao"
           data-estado="erro"
           role="alert"
           style={{ marginBottom: "var(--md)" }}
         >
-          {erro}
+          {erroLocal}
         </p>
       )}
 
-      {!token ? (
-        <ConviteHash estiloCampo={CAMPO} />
-      ) : (
-        <>
-          <p className="muted">
-            A sua conta já existe. Falta escolher a senha que vai abrir o painel — no
-            mínimo 8 caracteres.
-          </p>
+      <form onSubmit={aoEnviar} style={{ display: "grid", gap: "var(--md)", marginTop: "var(--md)" }}>
+        <input type="hidden" name="token_hash" value="" />
 
-          <form
-            action={aceitarConvite}
-            style={{ display: "grid", gap: "var(--md)", marginTop: "var(--md)" }}
-          >
-            <input type="hidden" name="token_hash" value={token} />
+        <div style={{ display: "grid", gap: "var(--xs)" }}>
+          <label htmlFor="senha" style={{ font: "var(--tipo-subtitulo)" }}>
+            Senha nova
+          </label>
+          <input
+            id="senha"
+            name="senha"
+            type="password"
+            autoComplete="new-password"
+            autoFocus
+            required
+            disabled={carregando}
+            style={CAMPO}
+          />
+        </div>
 
-            <div style={{ display: "grid", gap: "var(--xs)" }}>
-              <label htmlFor="senha" style={{ font: "var(--tipo-subtitulo)" }}>
-                Senha nova
-              </label>
-              <input
-                id="senha"
-                name="senha"
-                type="password"
-                autoComplete="new-password"
-                autoFocus
-                required
-                style={CAMPO}
-              />
-            </div>
+        <div style={{ display: "grid", gap: "var(--xs)" }}>
+          <label htmlFor="senha2" style={{ font: "var(--tipo-subtitulo)" }}>
+            Repita a senha
+          </label>
+          <input
+            id="senha2"
+            name="senha2"
+            type="password"
+            autoComplete="new-password"
+            required
+            disabled={carregando}
+            style={CAMPO}
+          />
+        </div>
 
-            <div style={{ display: "grid", gap: "var(--xs)" }}>
-              <label htmlFor="senha2" style={{ font: "var(--tipo-subtitulo)" }}>
-                Repita a senha
-              </label>
-              <input
-                id="senha2"
-                name="senha2"
-                type="password"
-                autoComplete="new-password"
-                required
-                style={CAMPO}
-              />
-            </div>
-
-            <button type="submit" className="botao" style={{ justifySelf: "start" }}>
-              Salvar senha e entrar
-            </button>
-          </form>
-        </>
-      )}
+        <button
+          type="submit"
+          disabled={carregando}
+          style={{
+            ...CAMPO,
+            font: "var(--tipo-subtitulo)",
+            fontWeight: 600,
+            cursor: carregando ? "not-allowed" : "pointer",
+            opacity: carregando ? 0.7 : 1,
+          }}
+        >
+          {carregando ? "Salvando…" : "Salvar senha e entrar"}
+        </button>
+      </form>
     </main>
   );
 }

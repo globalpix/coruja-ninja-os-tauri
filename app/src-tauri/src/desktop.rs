@@ -9,6 +9,9 @@ use tauri::{AppHandle, Emitter, Manager, State, Window};
 use tokio::sync::RwLock;
 use tracing::{debug, error, info, warn};
 
+// Supabase client for auth
+use supabase::Client as SupabaseClient;
+
 // ============================================================================
 // Application State
 // ============================================================================
@@ -581,6 +584,81 @@ pub async fn set_config(
 
 trait IntoTauriResult {
     fn into(self) -> Result<serde_json::Value, String>;
+}
+
+impl<T: serde::Serialize> IntoTauriResult for Result<T, HermesError> {
+    fn into(self) -> Result<serde_json::Value, String> {
+        self.map(|v| serde_json::to_value(v).unwrap())
+            .map_err(|e| e.to_string())
+    }
+}
+
+// ============================================================================
+// Auth Commands
+// ============================================================================
+
+#[tauri::command]
+pub async fn auth_entrar(
+    state: State<'_, Arc<AppState>>,
+    email: String,
+    senha: String,
+) -> Result<String, String> {
+    let supabase_url = std::env::var("NEXT_PUBLIC_SUPABASE_URL")
+        .map_err(|_| "NEXT_PUBLIC_SUPABASE_URL not set")?;
+    let supabase_key = std::env::var("NEXT_PUBLIC_SUPABASE_ANON_KEY")
+        .map_err(|_| "NEXT_PUBLIC_SUPABASE_ANON_KEY not set")?;
+
+    let supabase = SupabaseClient::new(&supabase_url, &supabase_key)
+        .map_err(|e| format!("Failed to create Supabase client: {}", e))?;
+
+    let response = supabase
+        .auth()
+        .sign_in_with_password(&email, &senha)
+        .await
+        .map_err(|e| format!("Auth error: {}", e))?;
+
+    if let Some(session) = response.session {
+        // Store session tokens in keyring or app state
+        // For now, just return success
+        Ok("Login successful".to_string())
+    } else {
+        Err("Login failed: no session returned".to_string())
+    }
+}
+
+#[tauri::command]
+pub async fn auth_aceitar_convite(
+    state: State<'_, Arc<AppState>>,
+    token: String,
+    senha: String,
+) -> Result<String, String> {
+    let supabase_url = std::env::var("NEXT_PUBLIC_SUPABASE_URL")
+        .map_err(|_| "NEXT_PUBLIC_SUPABASE_URL not set")?;
+    let supabase_key = std::env::var("NEXT_PUBLIC_SUPABASE_ANON_KEY")
+        .map_err(|_| "NEXT_PUBLIC_SUPABASE_ANON_KEY not set")?;
+
+    let supabase = SupabaseClient::new(&supabase_url, &supabase_key)
+        .map_err(|e| format!("Failed to create Supabase client: {}", e))?;
+
+    // Verify the invite token
+    let verify_response = supabase
+        .auth()
+        .verify_otp(&token, "invite")
+        .await
+        .map_err(|e| format!("Verify OTP error: {}", e))?;
+
+    if let Some(session) = verify_response.session {
+        // Update password
+        let update_response = supabase
+            .auth()
+            .update_user(supabase::UserAttributes::new().password(&senha))
+            .await
+            .map_err(|e| format!("Update password error: {}", e))?;
+
+        Ok("Convite aceito e senha definida".to_string())
+    } else {
+        Err("Falha ao verificar convite".to_string())
+    }
 }
 
 impl<T: serde::Serialize> IntoTauriResult for Result<T, HermesError> {

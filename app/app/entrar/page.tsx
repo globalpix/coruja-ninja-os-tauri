@@ -1,7 +1,7 @@
-import { redirect } from "next/navigation";
-import { entrar } from "./acoes";
+"use client";
 
-export const dynamic = "force-static";
+import { useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
 
 const CAMPO = {
   minHeight: "var(--alvo)",
@@ -15,12 +15,40 @@ const CAMPO = {
   width: "100%",
 } as const;
 
-export default async function Entrar({
+export default function Entrar({
   searchParams,
 }: {
   searchParams: Promise<{ erro?: string; de?: string }>;
 }) {
-  const { erro, de } = await searchParams;
+  const [carregando, setCarregando] = useState(false);
+  const [erroLocal, setErroLocal] = useState<string | null>(null);
+
+  async function aoEnviar(evento: React.FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    setCarregando(true);
+    setErroLocal(null);
+
+    const form = new FormData(evento.currentTarget as HTMLFormElement);
+    const email = String(form.get("email") ?? "").trim();
+    const senha = String(form.get("senha") ?? "");
+    const de = String(form.get("de") ?? "/");
+
+    if (!email || !senha) {
+      setErroLocal("Preencha e-mail e senha.");
+      setCarregando(false);
+      return;
+    }
+
+    try {
+      await invoke("auth_entrar", { email, senha });
+      window.location.href = de;
+    } catch (e) {
+      setErroLocal(e instanceof Error ? e.message : "Falha ao entrar");
+      setCarregando(false);
+    }
+  }
+
+  const { erro: erroUrl } = { erro: null } as { erro?: string };
 
   return (
     <main id="conteudo" style={{ padding: "var(--lg)", maxWidth: "34rem" }}>
@@ -30,19 +58,19 @@ export default async function Entrar({
         suas coisas no Supabase.
       </p>
 
-      {erro && (
+      {(erroUrl || erroLocal) && (
         <p
           className="cartao"
           data-estado="erro"
           role="alert"
           style={{ marginBottom: "var(--md)" }}
         >
-          {erro}
+          {erroUrl || erroLocal}
         </p>
       )}
 
-      <form action={entrar} style={{ display: "grid", gap: "var(--md)" }}>
-        <input type="hidden" name="de" value={de ?? "/"} />
+      <form onSubmit={aoEnviar} style={{ display: "grid", gap: "var(--md)" }}>
+        <input type="hidden" name="de" value="/" />
 
         <div style={{ display: "grid", gap: "var(--xs)" }}>
           <label htmlFor="email" style={{ font: "var(--tipo-subtitulo)" }}>
@@ -56,6 +84,7 @@ export default async function Entrar({
             autoComplete="username"
             autoFocus
             required
+            disabled={carregando}
             style={CAMPO}
           />
         </div>
@@ -70,12 +99,23 @@ export default async function Entrar({
             type="password"
             autoComplete="current-password"
             required
+            disabled={carregando}
             style={CAMPO}
           />
         </div>
 
-        <button type="submit" className="botao" style={{ justifySelf: "start" }}>
-          Entrar
+        <button
+          type="submit"
+          disabled={carregando}
+          style={{
+            ...CAMPO,
+            font: "var(--tipo-subtitulo)",
+            fontWeight: 600,
+            cursor: carregando ? "not-allowed" : "pointer",
+            opacity: carregando ? 0.7 : 1,
+          }}
+        >
+          {carregando ? "Entrando…" : "Entrar"}
         </button>
       </form>
 
