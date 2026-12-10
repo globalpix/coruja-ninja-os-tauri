@@ -34,8 +34,7 @@
       "menu": [
         { "id": "open", "text": "Abrir", "action": "open" },
         { "id": "quit", "text": "Sair", "action": "quit" }
-      ],
-      "iconAsTemplate": true
+      ]
     }
   },
   "bundle": {
