@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { executaAcao } from "@/lib/painel";
 
-export const dynamic = "force-dynamic";
-
 export async function POST(pedido: Request) {
   let corpo: { acao?: unknown; ids?: unknown };
   try {
