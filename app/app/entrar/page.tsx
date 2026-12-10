@@ -15,11 +15,12 @@ const CAMPO = {
   width: "100%",
 } as const;
 
-export default function Entrar({
+export default async function Entrar({
   searchParams,
 }: {
   searchParams: Promise<{ erro?: string; de?: string }>;
 }) {
+  const { erro: erroUrl } = await searchParams;
   const [carregando, setCarregando] = useState(false);
   const [erroLocal, setErroLocal] = useState<string | null>(null);
 
@@ -47,8 +48,6 @@ export default function Entrar({
       setCarregando(false);
     }
   }
-
-  const { erro: erroUrl } = { erro: null } as { erro?: string };
 
   return (
     <main id="conteudo" style={{ padding: "var(--lg)", maxWidth: "34rem" }}>

@@ -16,11 +16,13 @@ const CAMPO = {
   width: "100%",
 } as const;
 
-export default function Convite({
+export default async function Convite({
   searchParams,
 }: {
   searchParams: Promise<{ token_hash?: string; type?: string; erro?: string }>;
 }) {
+  const { erro: erroUrl, token_hash, type } = await searchParams;
+  const token = type === "invite" ? token_hash : undefined;
   const [carregando, setCarregando] = useState(false);
   const [erroLocal, setErroLocal] = useState<string | null>(null);
 
@@ -58,65 +60,69 @@ export default function Convite({
     <main id="conteudo" style={{ padding: "var(--lg)", maxWidth: "34rem" }}>
       <h1 style={{ font: "var(--tipo-titulo)" }}>Definir a senha do Coruja</h1>
 
-      {erroLocal && (
+      {(erroUrl || erroLocal) && (
         <p
           className="cartao"
           data-estado="erro"
           role="alert"
           style={{ marginBottom: "var(--md)" }}
         >
-          {erroLocal}
+          {erroUrl || erroLocal}
         </p>
       )}
 
-      <form onSubmit={aoEnviar} style={{ display: "grid", gap: "var(--md)", marginTop: "var(--md)" }}>
-        <input type="hidden" name="token_hash" value="" />
+      {!token ? (
+        <ConviteHash estiloCampo={CAMPO} />
+      ) : (
+        <form onSubmit={aoEnviar} style={{ display: "grid", gap: "var(--md)", marginTop: "var(--md)" }}>
+          <input type="hidden" name="token_hash" value={token} />
 
-        <div style={{ display: "grid", gap: "var(--xs)" }}>
-          <label htmlFor="senha" style={{ font: "var(--tipo-subtitulo)" }}>
-            Senha nova
-          </label>
-          <input
-            id="senha"
-            name="senha"
-            type="password"
-            autoComplete="new-password"
-            autoFocus
-            required
+          <div style={{ display: "grid", gap: "var(--xs)" }}>
+            <label htmlFor="senha" style={{ font: "var(--tipo-subtitulo)" }}>
+              Senha nova
+            </label>
+            <input
+              id="senha"
+              name="senha"
+              type="password"
+              autoComplete="new-password"
+              autoFocus
+              required
+              disabled={carregando}
+              style={CAMPO}
+            />
+          </div>
+
+          <div style={{ display: "grid", gap: "var(--xs)" }}>
+            <label htmlFor="senha2" style={{ font: "var(--tipo-subtitulo)" }}>
+              Repita a senha
+            </label>
+            <input
+              id="senha2"
+              name="senha2"
+              type="password"
+              autoComplete="new-password"
+              required
+              disabled={carregando}
+              style={CAMPO}
+            />
+          </div>
+
+          <button
+            type="submit"
             disabled={carregando}
-            style={CAMPO}
-          />
-        </div>
-
-        <div style={{ display: "grid", gap: "var(--xs)" }}>
-          <label htmlFor="senha2" style={{ font: "var(--tipo-subtitulo)" }}>
-            Repita a senha
-          </label>
-          <input
-            id="senha2"
-            name="senha2"
-            type="password"
-            autoComplete="new-password"
-            required
-            disabled={carregando}
-            style={CAMPO}
-          />
-        </div>
-
-        <button
-          type="submit"
-          disabled={carregando}
-          style={{
-            ...CAMPO,
-            font: "var(--tipo-subtitulo)",
-            fontWeight: 600,
-            cursor: carregando ? "not-allowed" : "pointer",
-            opacity: carregando ? 0.7 : 1,
-          }}
-        >
-          {carregando ? "Salvando…" : "Salvar senha e entrar"}
-        </button>
-      </form>
+            style={{
+              ...CAMPO,
+              font: "var(--tipo-subtitulo)",
+              fontWeight: 600,
+              cursor: carregando ? "not-allowed" : "pointer",
+              opacity: carregando ? 0.7 : 1,
+            }}
+          >
+            {carregando ? "Salvando…" : "Salvar senha e entrar"}
+          </button>
+        </form>
+      )}
     </main>
   );
 }
