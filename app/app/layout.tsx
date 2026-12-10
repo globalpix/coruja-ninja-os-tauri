@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import { Inter } from "next/font/google";
 import BarraLateral from "./BarraLateral";
 import "./globals.css";
@@ -23,15 +22,11 @@ export const viewport: Viewport = {
   themeColor: "#000000",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  // A tela de entrada não tem painel atrás: a barra lateral só atrapalharia o
-  // tab do leitor de tela. O caminho vem do middleware (x-caminho).
-  const caminho = (await headers()).get("x-caminho") ?? "";
-  const naEntrada = caminho.startsWith("/entrar");
   return (
     <html lang="pt-BR" className={inter.variable}>
       <body>
@@ -44,7 +39,7 @@ export default async function RootLayout({
             elemento a mais no meio, para serem itens diretos do grid). Sem a
             barra lateral, o CSS dá uma coluna só ao .estrutura. */}
         <div className="estrutura">
-          {!naEntrada && <BarraLateral />}
+          <BarraLateral />
           {children}
         </div>
       </body>

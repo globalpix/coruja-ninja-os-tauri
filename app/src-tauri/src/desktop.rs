@@ -9,10 +9,6 @@ use tauri::{AppHandle, Emitter, Manager, State, Window};
 use tokio::sync::RwLock;
 use tracing::{debug, error, info, warn};
 
-// Simple in-memory auth state for mock auth
-use std::collections::HashMap;
-use tokio::sync::Mutex;
-
 // ============================================================================
 // Application State
 // ============================================================================
@@ -23,8 +19,6 @@ pub struct AppState {
     pub ws_client: Arc<HermesWsClient>,
     pub audio_capture: Arc<RwLock<Option<AudioCaptureHandle>>>,
     pub widget_window: Arc<RwLock<Option<Window>>>,
-    // Mock auth state
-    pub auth_state: Arc<Mutex<HashMap<String, String>>>,
 }
 
 impl AppState {
@@ -41,7 +35,6 @@ impl AppState {
             ws_client,
             audio_capture: Arc::new(RwLock::new(None)),
             widget_window: Arc::new(RwLock::new(None)),
-            auth_state: Arc::new(Mutex::new(HashMap::new())),
         }
     }
 }
@@ -598,42 +591,35 @@ impl<T: serde::Serialize> IntoTauriResult for Result<T, HermesError> {
 }
 
 // ============================================================================
-// Auth Commands (Mock)
+// Auth Commands (No-op - login disabled)
 // ============================================================================
 
 #[tauri::command]
 pub async fn auth_entrar(
-    state: State<'_, Arc<AppState>>,
-    email: String,
-    senha: String,
+    _state: State<'_, Arc<AppState>>,
+    _email: String,
+    _senha: String,
 ) -> Result<String, String> {
-    // Mock: accept any email/senha, store in mock state
-    let mut auth = state.auth_state.lock().await;
-    auth.insert("email".to_string(), email);
-    auth.insert("logged_in".to_string(), "true".to_string());
-    Ok("Login successful".to_string())
+    // Login disabled - direct access
+    Ok("Direct access enabled".to_string())
 }
 
 #[tauri::command]
 pub async fn auth_aceitar_convite(
-    state: State<'_, Arc<AppState>>,
+    _state: State<'_, Arc<AppState>>,
     _token: String,
     _senha: String,
 ) -> Result<String, String> {
-    // Mock: accept any convite
-    let mut auth = state.auth_state.lock().await;
-    auth.insert("convite_aceito".to_string(), "true".to_string());
-    auth.insert("logged_in".to_string(), "true".to_string());
-    Ok("Convite aceito e senha definida".to_string())
+    // Invite system disabled
+    Ok("Convite system disabled".to_string())
 }
 
 #[tauri::command]
 pub async fn auth_sair(
-    state: State<'_, Arc<AppState>>,
+    _state: State<'_, Arc<AppState>>,
 ) -> Result<String, String> {
-    let mut auth = state.auth_state.lock().await;
-    auth.clear();
-    Ok("Sair realizado".to_string())
+    // Logout disabled - direct access
+    Ok("Direct access enabled".to_string())
 }
 
 impl<T: serde::Serialize> IntoTauriResult for Result<T, HermesError> {
