@@ -1,12 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { invoke } from "@tauri-apps/api/core";
 
 export default function Sair() {
-  const router = useRouter();
-
   useEffect(() => {
     async function sair() {
       try {
@@ -14,10 +11,10 @@ export default function Sair() {
       } catch (e) {
         console.error("Erro ao sair:", e);
       }
-      router.push("/entrar");
+      window.location.href = "/entrar";
     }
     sair();
-  }, [router]);
+  }, []);
 
   return (
     <main id="conteudo" style={{ padding: "var(--lg)", maxWidth: "34rem", textAlign: "center" }}>
