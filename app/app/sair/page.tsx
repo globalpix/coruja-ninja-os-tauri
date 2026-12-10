@@ -2,16 +2,17 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { autenticacaoLigada, clienteServidor } from "@/lib/supabase";
+import { invoke } from "@tauri-apps/api/core";
 
 export default function Sair() {
   const router = useRouter();
 
   useEffect(() => {
     async function sair() {
-      if (autenticacaoLigada()) {
-        const sb = await clienteServidor();
-        await sb.auth.signOut();
+      try {
+        await invoke("auth_sair");
+      } catch (e) {
+        console.error("Erro ao sair:", e);
       }
       router.push("/entrar");
     }

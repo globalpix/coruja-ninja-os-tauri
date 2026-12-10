@@ -9,8 +9,9 @@ use tauri::{AppHandle, Emitter, Manager, State, Window};
 use tokio::sync::RwLock;
 use tracing::{debug, error, info, warn};
 
-// Supabase client for auth
-use supabase::Client as SupabaseClient;
+// Simple in-memory auth state for mock auth
+use std::collections::HashMap;
+use tokio::sync::Mutex;
 
 // ============================================================================
 // Application State
@@ -22,6 +23,8 @@ pub struct AppState {
     pub ws_client: Arc<HermesWsClient>,
     pub audio_capture: Arc<RwLock<Option<AudioCaptureHandle>>>,
     pub widget_window: Arc<RwLock<Option<Window>>>,
+    // Mock auth state
+    pub auth_state: Arc<Mutex<HashMap<String, String>>>,
 }
 
 impl AppState {
@@ -38,6 +41,7 @@ impl AppState {
             ws_client,
             audio_capture: Arc::new(RwLock::new(None)),
             widget_window: Arc::new(RwLock::new(None)),
+            auth_state: Arc::new(Mutex::new(HashMap::new())),
         }
     }
 }
@@ -594,7 +598,7 @@ impl<T: serde::Serialize> IntoTauriResult for Result<T, HermesError> {
 }
 
 // ============================================================================
-// Auth Commands
+// Auth Commands (Mock)
 // ============================================================================
 
 #[tauri::command]
@@ -603,62 +607,33 @@ pub async fn auth_entrar(
     email: String,
     senha: String,
 ) -> Result<String, String> {
-    let supabase_url = std::env::var("NEXT_PUBLIC_SUPABASE_URL")
-        .map_err(|_| "NEXT_PUBLIC_SUPABASE_URL not set")?;
-    let supabase_key = std::env::var("NEXT_PUBLIC_SUPABASE_ANON_KEY")
-        .map_err(|_| "NEXT_PUBLIC_SUPABASE_ANON_KEY not set")?;
-
-    let supabase = SupabaseClient::new(&supabase_url, &supabase_key)
-        .map_err(|e| format!("Failed to create Supabase client: {}", e))?;
-
-    let response = supabase
-        .auth()
-        .sign_in_with_password(&email, &senha)
-        .await
-        .map_err(|e| format!("Auth error: {}", e))?;
-
-    if let Some(session) = response.session {
-        // Store session tokens in keyring or app state
-        // For now, just return success
-        Ok("Login successful".to_string())
-    } else {
-        Err("Login failed: no session returned".to_string())
-    }
+    // Mock: accept any email/senha, store in mock state
+    let mut auth = state.auth_state.lock().await;
+    auth.insert("email".to_string(), email);
+    auth.insert("logged_in".to_string(), "true".to_string());
+    Ok("Login successful".to_string())
 }
 
 #[tauri::command]
 pub async fn auth_aceitar_convite(
     state: State<'_, Arc<AppState>>,
-    token: String,
-    senha: String,
+    _token: String,
+    _senha: String,
 ) -> Result<String, String> {
-    let supabase_url = std::env::var("NEXT_PUBLIC_SUPABASE_URL")
-        .map_err(|_| "NEXT_PUBLIC_SUPABASE_URL not set")?;
-    let supabase_key = std::env::var("NEXT_PUBLIC_SUPABASE_ANON_KEY")
-        .map_err(|_| "NEXT_PUBLIC_SUPABASE_ANON_KEY not set")?;
+    // Mock: accept any convite
+    let mut auth = state.auth_state.lock().await;
+    auth.insert("convite_aceito".to_string(), "true".to_string());
+    auth.insert("logged_in".to_string(), "true".to_string());
+    Ok("Convite aceito e senha definida".to_string())
+}
 
-    let supabase = SupabaseClient::new(&supabase_url, &supabase_key)
-        .map_err(|e| format!("Failed to create Supabase client: {}", e))?;
-
-    // Verify the invite token
-    let verify_response = supabase
-        .auth()
-        .verify_otp(&token, "invite")
-        .await
-        .map_err(|e| format!("Verify OTP error: {}", e))?;
-
-    if let Some(session) = verify_response.session {
-        // Update password
-        let update_response = supabase
-            .auth()
-            .update_user(supabase::UserAttributes::new().password(&senha))
-            .await
-            .map_err(|e| format!("Update password error: {}", e))?;
-
-        Ok("Convite aceito e senha definida".to_string())
-    } else {
-        Err("Falha ao verificar convite".to_string())
-    }
+#[tauri::command]
+pub async fn auth_sair(
+    state: State<'_, Arc<AppState>>,
+) -> Result<String, String> {
+    let mut auth = state.auth_state.lock().await;
+    auth.clear();
+    Ok("Sair realizado".to_string())
 }
 
 impl<T: serde::Serialize> IntoTauriResult for Result<T, HermesError> {
