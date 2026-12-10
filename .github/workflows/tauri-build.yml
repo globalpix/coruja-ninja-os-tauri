@@ -18,6 +18,11 @@ jobs:
         uses: baptiste0928/cargo-install@v3
         with:
           crate: cargo-xwin
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+          cache-dependency-path: app/pnpm-lock.yaml
       - uses: pnpm/action-setup@v4
         with:
           version: 9
