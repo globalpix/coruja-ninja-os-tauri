@@ -4,7 +4,7 @@ import MissionControl from "./MissionControl";
 import { lePainel } from "@/lib/painel";
 
 // Sem cache: o painel precisa mostrar o estado de agora, não o de cinco minutos atrás.
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 export default async function Page() {
   const painel = await lePainel();

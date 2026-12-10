@@ -1,7 +1,7 @@
 import { aceitarConvite } from "./acoes";
 import ConviteHash from "./ConviteHash";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 const CAMPO = {
   minHeight: "var(--alvo)",

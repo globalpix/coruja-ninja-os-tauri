@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { autenticacaoLigada, clienteServidor } from "@/lib/supabase";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 // Sair por link (GET) e não por formulário: a URL é o que sobra para quem navega
 // por atalho, favorito ou leitor de tela.

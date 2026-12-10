@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { entrar } from "./acoes";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 const CAMPO = {
   minHeight: "var(--alvo)",
