@@ -28,13 +28,6 @@
     ],
     "security": {
       "csp": "default-src 'self' data: blob:; connect-src 'self' ws://127.0.0.1:9119 wss://127.0.0.1:9119 http://127.0.0.1:8642 https://127.0.0.1:8642 http://127.0.0.1:9119 https://127.0.0.1:9119; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:;"
-    },
-    "trayIcon": {
-      "iconPath": "icons/tray-icon.png",
-      "menu": [
-        { "id": "open", "text": "Abrir", "action": "open" },
-        { "id": "quit", "text": "Sair", "action": "quit" }
-      ]
     }
   },
   "bundle": {
