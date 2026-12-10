@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 
-export const dynamic = "force-dynamic";
 // Um turno completo do agente leva ~29 s medidos aqui: o teto tem que caber.
 export const maxDuration = 300;
 

@@ -6,7 +6,6 @@ import { extname, join } from "node:path";
 import { promisify } from "node:util";
 import { NextResponse } from "next/server";
 
-export const dynamic = "force-dynamic";
 // Whisper local no CPU leva ~35 s por áudio (carrega o modelo a cada chamada).
 export const maxDuration = 120;
 

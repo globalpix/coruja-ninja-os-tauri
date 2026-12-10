@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { executaAcao, leTarefas } from "@/lib/painel";
 
-export const dynamic = "force-dynamic";
 
 const A_PARA = new Set(["running", "ready"]);
 
