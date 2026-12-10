@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-static";
+
 /**
  * Classifica um link colado no campo largo, sem buscar nada ainda.
  * Só http/https, e nada de IP privado: o painel não pode virar SSRF.
