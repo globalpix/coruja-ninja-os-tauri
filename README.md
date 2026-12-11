@@ -86,7 +86,70 @@ cd app && npm run dev
 cargo tauri dev
 ```
 
-### Build de Produção
+## 🔨 Scripts de Build (Novo - Simplificados)
+
+Criei scripts para buildar sem dor de cabeça. São 3 arquivos na raiz:
+
+| Script             | Plataforma             | Uso                  |
+| ------------------ | ---------------------- | -------------------- |
+| `build.ps1`      | Windows (PowerShell)   | `.\build.ps1`      |
+| `build-linux.sh` | Linux/WSL (bash)       | `./build-linux.sh` |
+| `build.sh`       | Unificado (detecta SO) | `./build.sh both`  |
+
+### Comandos Rápidos
+
+**PowerShell (Windows):**
+
+```powershell
+# Build Windows completo
+.\build.ps1
+
+# Rápido (sem limpar, sem instalar deps)
+.\build.ps1 --skip-clean --skip-deps
+```
+
+**Bash (WSL/Linux):**
+
+```bash
+# Build os dois (Windows + Linux)
+./build.sh both
+
+# Só Linux, rápido
+./build.sh linux --skip-clean --skip-deps
+
+# Build Linux direto
+./build-linux.sh --skip-clean --skip-deps
+```
+
+### O Que Cada Script Faz
+
+| Etapa                   | Descrição                                                                   |
+| ----------------------- | ----------------------------------------------------------------------------- |
+| **Limpeza**       | Apaga `.next/`, `target/`, `node_modules/.cache`                        |
+| **Dependências** | Roda `pnpm install --frozen-lockfile` (só se `node_modules` não existe) |
+| **Build Tauri**   | Roda `pnpm tauri build` (compila Rust + Next.js + empacota)                 |
+
+### Opções
+
+| Flag             | Efeito                               |
+| ---------------- | ------------------------------------ |
+| `--skip-clean` | Pula limpeza (mais rápido)          |
+| `--skip-deps`  | Pula `pnpm install` (mais rápido) |
+
+### Binários Gerados
+
+```
+app/src-tauri/target/release/bundle/
+├── nsis/           # Windows .exe (NSIS installer)
+├── msi/            # Windows .msi
+├── appimage/       # Linux .AppImage
+├── deb/            # Linux .deb (Ubuntu/Debian)
+└── tar.gz/         # Linux tarball genérico
+```
+
+---
+
+## 🔧 Build de Produção (Original)
 
 ```bash
 # Build frontend
@@ -194,35 +257,36 @@ O pipeline roda no GitHub Actions (`.github/workflows/ci.yml`):
 ### Stages
 
 1. **Security Scan** (ubuntu-latest)
+
    - cargo audit
    - cargo deny
    - truffleHog + git-secrets
    - SBOM generation
-
 2. **Rust Tests** (ubuntu-latest + windows-latest)
+
    - fmt + clippy
    - unit + integration tests
    - Release build
    - Binary security scan
-
 3. **Frontend Tests** (ubuntu-latest)
+
    - TypeScript check
    - Jest unit tests
    - axe-core accessibility
    - Build
-
 4. **Integration Tests** (ubuntu-latest)
+
    - WebSocket round-trip
    - REST CRUD (MSW)
    - Widget tests (hotkey, mic, STT)
-
 5. **Release** (tags `v*` on ubuntu + windows)
+
    - Release build
    - Binary scan
    - SHA256 checksums
    - GitHub Release upload
-
 6. **Documentation** (ubuntu-latest)
+
    - Rust docs (`cargo doc`)
    - README/SECURITY/API checks
 
@@ -247,6 +311,7 @@ TAURI_DEV_SERVER_URL=http://localhost:3901
 ### Tauri Config
 
 Edite `src-tauri/tauri.conf.json`:
+
 - `identifier`: `com.coruja.ninja`
 - `build.frontendDist`: `../app/out`
 - `build.devUrl`: `http://localhost:3901`
@@ -263,19 +328,23 @@ cargo build --features cli,test
 ## Troubleshooting
 
 ### "cargo tauri dev" falha
+
 - Verificar se `app` roda na porta 3901: `curl http://localhost:3901`
 - Linux: instalar deps `sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`
 
 ### "Microfone não funciona"
+
 - Verificar permissões do Windows: Configurações → Privacidade → Microfone
 - VoiceStudio deve estar rodando antes do Coruja
 
 ### "Testes de acessibilidade falham"
+
 - Verificar contraste 7:1 no `globals.css`
 - `focus-visible` com 3px outline
 - Sem `color-only` indicators
 
 ### "Binary scan encontra falsos positivos"
+
 - Strings como "password" em comentários/strings de erro são OK
 - Apenas credenciais reais (API keys, tokens) são problema
 
